@@ -1,0 +1,62 @@
+# sim
+
+Run a target's plant models for interactive use, or read simulation history.
+
+## Example
+
+```sh
+logicly sim --target echo
+logicly sim list
+logicly sim follow <sim-id>
+```
+
+## What to know
+
+The target must be an emulator, declare at least one model and have managed Python ready. A simulation allows operator tag writes but excludes test runs and other simulations on that controller.
+
+Ctrl+C stops a simulation started by `sim` and exits `0`. Ctrl+C in `sim follow` stops following without stopping the simulation. A viewer-started simulation continues after its page closes. Stop it from the target's simulation panel.
+
+Completed reports survive daemon restarts. Logs are bounded and report omitted frames. A simulation has no test verdict and does not automatically restore tags. See [Plant models](Plant-models).
+
+## sim
+
+```text
+logicly sim [OPTIONS]
+```
+
+### Options
+
+| Name                | Description                                           |
+| ------------------- | ----------------------------------------------------- |
+| `--target <TARGET>` | Which registered target (default: the one registered) |
+
+### Commands
+
+| Name     | Description                                                                                  |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `list`   | The workspace's sims: each one playing, and the last to end on each target with how it ended |
+| `follow` | Follow a sim another client started, printing its lines as logicly sim does, until it ends   |
+
+## sim list
+
+```text
+logicly sim list [OPTIONS]
+```
+
+The workspace's sims: each one playing, and the last to end on each target with how it ended
+
+## sim follow
+
+```text
+logicly sim follow [OPTIONS] <ID>
+```
+
+Follow a sim another client started, printing its lines as logicly sim does, until it ends
+
+### Arguments
+
+| Name   | Description                        |
+| ------ | ---------------------------------- |
+| `<ID>` | The sim's id, as sim list names it |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json
+version: 2
+description: Motor seals in after Start and stops on Stop
+defaults:
+  within: 2s
+  poll: 100ms
+
+preconditions:
+  - set: { Motor.Cmd.Start: 0, Motor.Cmd.Stop: 1 }
+  - expect: { Motor.Sts.Running: 0 }
+  - set: { Motor.Cmd.Stop: 0 }
+
+steps:
+  - set: { Motor.Cmd.Start: 1 }
+  - expect: { Motor.Sts.Running: 1 }
+  - set: { Motor.Cmd.Start: 0 }
+  - expect: { Motor.Sts.Running: 1 }
+    holds: 2s
+  - set: { Motor.Cmd.Stop: 1 }
+  - expect: { Motor.Sts.Running: 0 }
+    within: 1s

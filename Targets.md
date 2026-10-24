@@ -1,0 +1,64 @@
+# Connect a target
+
+A **target** is a saved name for a controller or emulator address.
+Register it once, then use its name in the viewer, commands and Python scripts.
+
+## Register and probe
+
+Open the workspace's **Targets** page and choose **Register a target**.
+Enter a name, address and controller slot. Select **Via** if a Windows engine owns the connection.
+
+Terminal equivalent:
+
+```sh
+logicly target add echo 192.0.2.10 --slot 0 --via studio
+logicly target probe echo
+```
+
+Replace `192.0.2.10` with the controller's reachable address and `studio` with your enrolled engine name.
+For the local engine, omit `--via` entirely.
+
+Probe reports:
+
+| Field    | What to check                                                               |
+| -------- | --------------------------------------------------------------------------- |
+| Identity | Product name, serial number and firmware match the intended controller      |
+| Class    | `emulator` or `hardware`, determined from the controller's reply            |
+| Mode     | `run`, `program`, `test`, `faulted` or `unknown`                            |
+| Pairing  | This target name still identifies the controller first seen under that name |
+
+The first probe pairs the name with the controller. A later identity mismatch blocks writes.
+Read the refusal and confirm the replacement controller before changing the named pairing entry.
+Changing firmware alone does not change the pairing.
+
+## Choose a target
+
+Select **Target** in the project header before going online.
+In commands, use `--target echo`. If exactly one target is registered, most commands choose it automatically.
+With several targets, name one explicitly.
+
+```sh
+logicly target list
+logicly target mode --target echo
+```
+
+Reading mode needs only tag connectivity. Changing mode needs Studio support and passes the hardware write gate:
+
+```sh
+logicly target mode --target echo --set program
+logicly target mode --target echo --set run
+```
+
+## Change or remove a registration
+
+Run `target add` again with the same name and all the intended settings to replace its entry.
+It reports the old entry. Include any models and `--via` you still need.
+
+```sh
+logicly target remove echo
+```
+
+Removal disconnects the saved name, not the controller itself.
+Use [Echo operations](Echo-controllers) to delete an Echo controller.
+
+**Next:** [Live tags](Live-tags) · [Hardware writes](Hardware-writes) · [All target options](CLI-target)

@@ -1,0 +1,77 @@
+# project
+
+Create a simulation copy or remove a project from a workspace.
+
+## Example
+
+```sh
+logicly project sim Conveyor --name ConveyorSim --processor controllogix-5580 --revision 38.11
+logicly project remove ConveyorSim
+```
+
+## What to know
+
+`sim` creates or rebuilds `.logicly/derived/<name>` and its L5X. It removes physical I/O modules and redirects supported module references to generated controller tags. Derivation and validation refusals preserve the previous build. A post-install error can leave the new build in place; read the reported paths and recovery message.
+
+Model files need managed Python. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
+
+`remove` unregisters the project and clears its pins. Files remain unless `--delete-tree` is supplied. `--force` permits deletion of files Git cannot recover. History remains. Active downloads block removal.
+
+## project
+
+```text
+logicly project [OPTIONS] <COMMAND>
+```
+
+### Commands
+
+| Name     | Description                                                                         |
+| -------- | ----------------------------------------------------------------------------------- |
+| `remove` | Take a project out of the register, which is what undoes an explode. Its tree stays |
+| `sim`    | Rebuild a generated Echo simulation project from its registered parent              |
+
+## project remove
+
+```text
+logicly project remove [OPTIONS] <NAME>
+```
+
+Take a project out of the register, which is what undoes an explode. Its tree stays
+
+### Arguments
+
+| Name     | Description                        |
+| -------- | ---------------------------------- |
+| `<NAME>` | The registered project to take out |
+
+### Options
+
+| Name            | Description                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--delete-tree` | Delete the exploded tree too: only one inside the workspace root, never the root or .logicly/, holding or inside no other project's tree, and not a repository of its own |
+| `--force`       | With --delete-tree, delete a tree holding files git cannot bring back                                                                                                     |
+
+## project sim
+
+```text
+logicly project sim [OPTIONS] <PARENT>
+```
+
+Rebuild a generated Echo simulation project from its registered parent
+
+### Arguments
+
+| Name       | Description                      |
+| ---------- | -------------------------------- |
+| `<PARENT>` | Registered production controller |
+
+### Options
+
+| Name                      | Description                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `--name <NAME>`           | Simulation controller name (default: &lt;parent&gt;Sim)                         |
+| `--model <MODEL>...`      | Model files declaring owned controller tags                                     |
+| `--processor <PROCESSOR>` | Echo family compactlogix-5380 or controllogix-5580 (or their supported catalog) |
+| `--revision <REVISION>`   | Processor major.minor revision (no downgrade)                                   |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

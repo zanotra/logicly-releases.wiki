@@ -1,0 +1,1 @@
+[Logicly user guide](Home) · [Command reference](Command-reference) · [Downloads](https://github.com/zanotra/logicly-releases/releases/latest) · [Help and feedback](https://github.com/zanotra/logicly-releases/issues)

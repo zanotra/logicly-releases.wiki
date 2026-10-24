@@ -1,0 +1,73 @@
+# Work with an AI agent
+
+Your agent edits the workspace files. Logicly gives you a shared view of those edits and a way to check them.
+
+## Connect your agent
+
+From the workspace folder:
+
+```sh
+logicly skills install
+```
+
+This installs Logicly's instructions into `.claude/skills`.
+For an agent that reads another location, supply its skills directory:
+
+```sh
+logicly skills install --into .agents/skills
+```
+
+Open the agent in the workspace folder.
+Run the installation command again after a Logicly upgrade.
+Keep your project conventions outside the bundled skill directory, because installation replaces that directory.
+
+## Give the agent a specific task
+
+1. Select the relevant rung or tag in the viewer.
+2. Choose **Pin**.
+3. Add a short note describing the expected behavior.
+4. Ask the agent to read `.logicly/context.md`.
+
+For the Conveyor example, start with an explanation request:
+
+> Read the pinned rung. Explain how Motor.Stop stops the line and how LineRunning stays on after StartPressed becomes false.
+
+For an edit, describe the observable result:
+
+> Add a controller BOOL named RunPermissive. Require it in the seal-in rung so the line stops when it becomes false. Validate the change and show me the modified rung.
+
+The agent should read the project's `TREE.md`, make the complete edit, then validate it.
+Rung logic and its new tag declaration belong in the same change.
+
+## Review what changed
+
+1. Open **Changes** on the ladder.
+2. Check the new logic and tag definitions.
+3. Read the findings and coverage statement.
+4. Run a behavior test when the change affects behavior.
+
+An agent can bring a rung into view with:
+
+```sh
+logicly show MainProgram/Main:0
+```
+
+That changes the viewer location, not the online state.
+
+## Pins, notes and images
+
+Pins are shared by the workspace and survive restarts.
+Logicly regenerates `.logicly/context.md` when pins change. Do not edit that file directly.
+A missing object is marked **Gone** so the note remains visible.
+
+Use **Copy as context** for a one-time chat message.
+Use **Annotate** to mark a screenshot and save or copy the PNG.
+For a removed rung, pin its baseline row in Changes. The pin keeps the original commit and text.
+
+## Controller work
+
+An agent can read tags and run permitted operations.
+Hardware writes require a person to [arm the target](Hardware-writes).
+An arm does not expire automatically. Disarm the target when the session ends.
+
+[Pin commands](CLI-pin) · [Skill installation](CLI-skills) · [Python automation](Python-automation)

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-fragment-v2.schema.json
+version: 2
+description: Stop one motor and release its stop command
+params: [motor]
+steps:
+  - set: { '$motor.Cmd.Start': 0, '$motor.Cmd.Stop': 1 }
+  - expect: { '$motor.Sts.Running': 0 }
+    within: 2s
+  - set: { '$motor.Cmd.Stop': 0 }

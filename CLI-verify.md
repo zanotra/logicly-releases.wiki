@@ -1,0 +1,34 @@
+# verify
+
+Compile the project in Studio and keep the result.
+
+## Example
+
+```sh
+logicly verify --project Conveyor --agent studio
+logicly verify --project Conveyor --last
+```
+
+## What to know
+
+Validation runs before Studio opens the project. `--last` reads the saved result without starting a verification.
+
+Studio may report only one error per build. Fix it and verify again. A result belongs to the recorded tree hash. The viewer marks it stale after edits.
+
+Exit codes: `0` verified, `1` validation or Studio failure, `2` operation unavailable, `130` cancelled. Cancelling records no verdict. See [Studio operations](Studio-operations).
+
+## verify
+
+```text
+logicly verify [OPTIONS]
+```
+
+### Options
+
+| Name                  | Description                                                               |
+| --------------------- | ------------------------------------------------------------------------- |
+| `--project <PROJECT>` | Which registered project to compile (default: the one implied)            |
+| `--last`              | Print the last recorded verdict for the project instead of asking for one |
+| `--agent <AGENT>`     | Which enrolled engine agent to compile on (default: the first that can)   |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

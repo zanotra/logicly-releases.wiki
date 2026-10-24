@@ -1,0 +1,108 @@
+# Run tests
+
+A test spec writes controller tags and checks sampled values over time.
+Use it to show that the program starts, stops and holds state as intended.
+
+## 1. Prepare the example
+
+Download [MotorBench.L5X](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/MotorBench.L5X) and [motor-seal-in.yaml](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/tests/specs/motor-seal-in.yaml).
+Import the L5X into a workspace and save the spec as `tests/specs/motor-seal-in.yaml`.
+
+```sh
+logicly workspace add ./motor-tests
+cd motor-tests
+logicly explode /path/to/MotorBench.L5X
+```
+
+The example contains one seal-in rung using `Motor.Cmd.Start`, `Motor.Cmd.Stop` and `Motor.Sts.Running`.
+It targets a Compact GuardLogix 5380. Load it onto a matching supported Echo controller using Studio or [Logicly download](Studio-operations).
+Register that target as `echo` and put it in Run mode.
+If you need a different processor, review the [simulation-project requirements](Simulation-projects) first.
+
+## 2. Read the spec
+
+```yaml
+version: 2
+description: Motor seals in after Start and stops on Stop
+defaults:
+  within: 2s
+  poll: 100ms
+
+preconditions:
+  - set: { Motor.Cmd.Start: 0, Motor.Cmd.Stop: 1 }
+  - expect: { Motor.Sts.Running: 0 }
+  - set: { Motor.Cmd.Stop: 0 }
+
+steps:
+  - set: { Motor.Cmd.Start: 1 }
+  - expect: { Motor.Sts.Running: 1 }
+  - set: { Motor.Cmd.Start: 0 }
+  - expect: { Motor.Sts.Running: 1 }
+    holds: 2s
+  - set: { Motor.Cmd.Stop: 1 }
+  - expect: { Motor.Sts.Running: 0 }
+    within: 1s
+```
+
+The preconditions deliberately stop the motor and verify it stopped.
+That gives the Start assertion a real transition to test, even if a previous session left the motor running.
+
+| Window   | Use it when              | Passes when                                                |
+| -------- | ------------------------ | ---------------------------------------------------------- |
+| `within` | A state should arrive    | One sample satisfies all conditions before the deadline    |
+| `holds`  | A state should stay true | Every sample satisfies all conditions for the whole window |
+
+`within` can pass immediately if the condition is already true.
+`holds` fails immediately if it is not true yet. Use `within`, then `holds`, when both arrival and persistence matter.
+
+## 3. Validate offline
+
+```sh
+logicly test validate tests/specs/motor-seal-in.yaml --project MotorBench
+```
+
+This checks YAML, supported fields, names, fragment references and controller tag base symbols.
+It needs no target. Read the coverage statement: a member typo or an invalid runtime value can still fail during execution.
+
+## 4. Run
+
+```sh
+logicly test run tests/specs/motor-seal-in.yaml --project MotorBench --target echo
+```
+
+Or open **Runs**, select the project, spec and target, and choose **Run**.
+The launcher also shows target models, **Fail fast** and a starting Echo snapshot where available.
+
+The whole project and all selected specs validate before the target is reached.
+The run reserves the controller against other writers. Hardware requires an arm.
+This seal-in test needs no plant model because the rung itself owns the running bit.
+
+## Run a group of tests
+
+```sh
+logicly test run tests/specs --project MotorBench --target echo --fail-fast
+```
+
+A directory is a **harness**: every `.yaml` and `.yml` file below it, recursively, in alphabetical path order.
+Keep shared fragments outside it, for example in `tests/fragments/`.
+With `--fail-fast`, execution stops after the first non-passing case, including within an `each` spec. Unreached cases are recorded as `not-run`.
+
+Use `-` instead of a path to read an unsaved spec from standard input.
+A saved path is easier to rerun and compare later.
+
+## Time and cleanup
+
+Durations use controller time. Echo tests step the clock; other targets use wall time.
+The report states which clock and sampling interval were used.
+A 100 ms poll can miss a shorter pulse or violation. A pass describes the samples, not every controller scan.
+
+By default, each case restores what it set when it ends, including after a failure.
+On supported Echo runs, this is a full starting-snapshot restore.
+Elsewhere it restores only tags written by the spec, not changes made by logic, a model or the physical plant.
+`restore: false` leaves the case's changes in place.
+Read any restore or clock-cleanup failure before relying on the final state.
+
+Ctrl+C on `test run` requests cancellation and waits for cleanup.
+Closing the viewer does not cancel a run. Use its **Cancel** action or `logicly test cancel <id>`.
+
+**Next:** [Read results](Results-and-history) · [Every spec field](Test-spec-reference) · [Test command options](CLI-test)

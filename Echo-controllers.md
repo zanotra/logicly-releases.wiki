@@ -1,0 +1,63 @@
+# Echo controllers
+
+Create and manage FactoryTalk Logix Echo controllers from Logicly.
+The selected Windows engine must have Echo and its SDK available.
+
+## Create a controller
+
+On the Targets page, choose **Register a target > New Echo controller**.
+Choose the family, firmware, address, chassis and slot, then **Create and register**.
+
+```sh
+logicly echo list --via studio
+logicly echo create echo --family controllogix-5580 --firmware 38 --chassis Demo --slot 0 --address 192.0.2.10 --via studio
+```
+
+Replace the address with an unused address reachable from that Windows machine.
+Creation also registers the target with the correct **Via** setting.
+The available families and firmware depend on the installed Echo release.
+
+Load a matching [simulation project](Simulation-projects), then put the controller into Run mode.
+
+## Save a starting state
+
+```sh
+logicly echo snapshot save echo Ready
+logicly echo snapshot list echo
+logicly echo snapshot restore echo Ready
+```
+
+A snapshot includes logic, tag data, time and execution state.
+Saving and restoring restart the controller. Saving while paused is refused.
+Restore returns its clock to PC time. Multi-controller snapshots are not supported by this interface.
+
+Use **Start from** in the test launcher, or `logicly test run ... --from Ready`, to run from a saved snapshot.
+The named snapshot is kept for later use.
+
+## Pause and step time
+
+```sh
+logicly echo clock echo
+logicly echo pause echo
+logicly echo step echo 500ms
+logicly echo resume echo
+```
+
+Pausing stops execution while leaving tag access available.
+Step requires a paused controller and advances by the specified duration.
+Resume synchronizes with PC time.
+
+A test run owns the controller clock while running. The status bar identifies the run, and manual clock changes are disabled.
+Interactive simulations run on wall-clock polls; see [Plant models](Plant-models).
+
+## Remove a snapshot or controller
+
+```sh
+logicly echo snapshot delete echo Ready
+logicly echo remove echo
+```
+
+Removing a controller deletes it, unregisters its target and removes its chassis if empty.
+Active tests, simulations or downloads block removal.
+
+[Every Echo option](CLI-echo) · [Run tests](Run-tests)

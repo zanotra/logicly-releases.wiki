@@ -1,0 +1,32 @@
+# implode
+
+Validate the project and export an L5X or ACD.
+
+## Example
+
+```sh
+logicly implode --project Conveyor -o Conveyor-reviewed.L5X
+logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
+```
+
+## What to know
+
+Errors stop the export. There is no skip-validation option. Warnings do not block it. The default output is `<Project>.L5X`, or `<Project>.ACD` with `--acd`, in the current directory.
+
+ACD output needs Studio and its SDK. A clean export is not a Studio verification or a behavior-test result. See [Validate and export](Validate-and-export).
+
+## implode
+
+```text
+logicly implode [OPTIONS]
+```
+
+### Options
+
+| Name                     | Description                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `--project <PROJECT>`    | Which registered project to read (default: the one implied)                                      |
+| `-o, --output <out.l5x>` | Where the L5X goes (default: ./&lt;ProjectName&gt;.L5X, or ./&lt;ProjectName&gt;.ACD with --acd) |
+| `--acd`                  | Bring back an ACD a Studio can open, saved by Studio from the L5X                                |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -1,0 +1,29 @@
+# index
+
+List project contents and refresh the saved cross-reference index.
+
+## Example
+
+```sh
+logicly index --project Conveyor
+```
+
+## What to know
+
+The index is saved under `.logicly/index/<Project>.json`. The daemon also refreshes it after file changes. It includes programs, routines, tags, add-on instructions and references.
+
+Cross-references cover ladder and supported structured-text references. They do not cover FBD or SFC logic. Tag names shared by several scopes share an index entry. Use scoped inspection when needed.
+
+## index
+
+```text
+logicly index [OPTIONS]
+```
+
+### Options
+
+| Name                  | Description                                                  |
+| --------------------- | ------------------------------------------------------------ |
+| `--project <PROJECT>` | Which registered project to index (default: the one implied) |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

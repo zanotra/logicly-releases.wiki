@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json
+version: 2
+description: Stop wins even when Start remains active
+each:
+  start: [0, 1]
+preconditions:
+  - use: tests/fragments/motor-stopped.yaml
+    with: { motor: Motor }
+steps:
+  - set: { Motor.Cmd.Stop: 1, Motor.Cmd.Start: $start }
+  - expect: { Motor.Sts.Running: 0 }
+    holds: 1s

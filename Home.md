@@ -1,1 +1,58 @@
-Welcome to the logicly-releases wiki!
+# Logicly user guide
+
+Logicly helps you work on Studio 5000 projects with a coding agent, an editor or Python scripts.
+Import a project, review its ladder, check changes and test behavior on an emulator or controller.
+
+**New to Logicly?** [Install the app](Install-and-update), then [open your first project](First-project).
+
+![Conveyor project open in Logicly, with ladder, project tree and a pinned note](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/ladder.png)
+
+## Start here
+
+| I want to...                    | Read                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| Install Logicly or update it    | [Install and update](Install-and-update)                                     |
+| Try a small example             | [First project](First-project)                                               |
+| Learn the screen                | [Viewer tour](Viewer-tour)                                                   |
+| Ask an AI agent to change logic | [Work with an AI agent](AI-agent)                                            |
+| Review and export a change      | [Review changes](Review-changes), [Validate and export](Validate-and-export) |
+
+## Connect and test
+
+| I want to...                           | Read                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| Connect a controller or emulator       | [Targets](Targets), [Live tags](Live-tags)                               |
+| Use Studio or Echo on another computer | [Windows engine](Windows-engine)                                         |
+| Verify or download a project           | [Studio operations](Studio-operations)                                   |
+| Create an Echo controller              | [Echo controllers](Echo-controllers)                                     |
+| Test a project without physical I/O    | [Simulation projects](Simulation-projects), [Plant models](Plant-models) |
+| Check behavior with repeatable tests   | [Run tests](Run-tests), [Results and history](Results-and-history)       |
+
+## Reference
+
+- [Every CLI command and option](Command-reference)
+- [Every test-spec field](Test-spec-reference)
+- [Python automation and API](Python-automation)
+- [Settings and keyboard shortcuts](Settings-and-shortcuts)
+- [Workspace files and configuration](Files-and-configuration)
+- [Troubleshooting](Troubleshooting)
+- [Terms used in this guide](Glossary)
+
+## What you need
+
+| Task                                                                 | Requirements                                        |
+| -------------------------------------------------------------------- | --------------------------------------------------- |
+| Import L5X, view, edit, validate and export                          | Logicly on Windows, macOS or Linux                  |
+| Compare changes with earlier versions                                | Git, with a first commit in the workspace           |
+| Read and write controller tags                                       | A reachable Logix controller or emulator            |
+| Use ACD files, Studio verification, downloads or revision conversion | Windows with Studio 5000 and the Logix Designer SDK |
+| Manage Echo controllers, snapshots and time                          | Windows with FactoryTalk Logix Echo and its SDK     |
+| Run Python scripts or plant models                                   | `logicly python prepare` for the installed release  |
+
+You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
+Logicly does not include Rockwell software or licenses.
+
+This guide covers **Logicly 0.8.1**. Screenshots show that release running generic examples.
+Use `logicly --version` to check your installation.
+
+[Download Logicly](https://github.com/zanotra/logicly-releases/releases/latest) · [Report a problem](https://github.com/zanotra/logicly-releases/issues)

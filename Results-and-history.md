@@ -1,0 +1,101 @@
+# Results and history
+
+Open **Runs** to see current and completed tests, Studio verifications and downloads for a workspace.
+Open a test run for its cases, steps, observed values, models, timing and cleanup results.
+
+## Understand a result
+
+| Result         | Meaning                                                                            | Test command exit      |
+| -------------- | ---------------------------------------------------------------------------------- | ---------------------- |
+| `pass`         | Every sampled assertion passed                                                     | `0`                    |
+| `fail`         | An assertion in `steps` failed                                                     | `1`                    |
+| `setup-failed` | Preconditions or `require` did not establish a valid starting state                | `2`                    |
+| `error`        | The case could not execute, such as a refused write, unreadable tag or model fault | `2`                    |
+| `not-run`      | The case was not executed after cancellation, fail-fast or a model fault           | No independent verdict |
+
+The run uses its worst result: `error`, then `setup-failed`, then `fail`, then `pass`, then `not-run`.
+A failed step aborts that case; dependent steps are shown as skipped.
+Fail-fast operates on cases, including later `each` combinations within one spec.
+An operational error is not evidence that the ladder's behavior failed.
+
+Check the report in this order:
+
+1. **Project and target:** the intended program, controller identity and project hash.
+2. **First non-passing step:** expected condition and actual readings.
+3. **Timing:** poll interval, controller time and wall time.
+4. **Models:** names, log, tick rate, skipped polls or faults.
+5. **Cleanup:** restored tags or snapshot, clock restoration and run-end errors.
+
+A validation refusal before reaching the target creates no run record.
+A journal write failure is reported separately from a test that already happened.
+
+## Read and follow from a terminal
+
+```sh
+logicly test runs
+logicly test show <run-id>
+logicly test follow <run-id>
+logicly test cancel <run-id>
+```
+
+Use a full ID or unique prefix for saved records.
+Ctrl+C in `follow` stops following, not the run.
+`cancel` acknowledges the request before cleanup completes; keep following until the run settles.
+
+## Rerun and compare
+
+Use **Re-run** on a run page for the same specs, target and fail-fast setting.
+The new run reads files from disk again, so edits are included.
+Use the failed-case action, or:
+
+```sh
+logicly test run --failed-from <run-id>
+logicly test diff <before-id> <after-id>
+```
+
+Failed-case reruns select the previous non-passing cases and report cases that disappeared or cannot be recovered.
+Comparison aligns cases and identifies regressions, improvements and added or removed cases.
+`test diff` exits `1` if it finds a regression, otherwise `0`.
+The viewer also provides run selection and comparison controls.
+
+A spec's workspace-relative path is its identity in history.
+Renaming or moving the file creates a new identity; parameter values distinguish cases of an `each` spec.
+
+## Read all kinds of history
+
+```sh
+logicly history list --since 2d
+logicly history list --kind run --verdict fail --verdict error
+logicly history show <record-id>
+```
+
+History reads local workspace records without a running daemon.
+Filter by kind, project, target, verdict or time using the [history options](CLI-history).
+Simulation records have no project or verdict, so those filters exclude them.
+
+Verification results name the engine, revisions, import warnings and tree hash.
+The viewer marks a verdict stale after the tree changes.
+Load records identify the last successful download. **Correlate** checks the current controller independently.
+
+## Simulation history
+
+Open the target's simulation panel for its current, latest and earlier simulations.
+Or use:
+
+```sh
+logicly sim list
+logicly sim follow <sim-id>
+```
+
+Completed simulations remain readable after daemon restarts within history limits.
+Logs are bounded and state when frames were omitted.
+They show model execution, not a test verdict.
+
+## Keep evidence
+
+Workspace journals rotate at 8 MiB and retain one previous file.
+Copy reports and needed run artifacts elsewhere when you need longer retention.
+Malformed journal lines are reported with their file and line number rather than silently skipped.
+See [Files and configuration](Files-and-configuration) for the local paths.
+
+[Test commands](CLI-test) · [History commands](CLI-history)

@@ -1,0 +1,238 @@
+# Test spec reference
+
+Use YAML specs for repeatable tag writes and assertions.
+Start with [Run tests](Run-tests), then use this page to look up every supported field.
+Download the [spec schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json) and [fragment schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-fragment-v2.schema.json) for editor completion.
+
+## Document fields
+
+| Field           | Required | Meaning                                                                     |
+| --------------- | -------- | --------------------------------------------------------------------------- |
+| `version`       | Yes      | `1` or `2`. Use `2` for names, fragments, `require`, `capture` or `restore` |
+| `description`   | No       | Plain-language purpose, shown in reports                                    |
+| `defaults`      | No       | Default assertion window and polling interval                               |
+| `each`          | No, v2   | Named value lists. Runs one case per combination                            |
+| `require`       | No, v2   | List of conditions checked once before any case writes                      |
+| `restore`       | No, v2   | Defaults to `true`. `false` leaves changes in place                         |
+| `preconditions` | No       | Steps that establish the starting state                                     |
+| `steps`         | Yes      | One or more test steps                                                      |
+
+Unknown fields are refused. The spec never names its target or models; select the target when running it.
+Version 1 uses the same basic steps and always restores.
+
+## Defaults and durations
+
+```yaml
+defaults:
+  within: 5s
+  poll: 100ms
+```
+
+These are also the fallback values when `defaults` is absent.
+Durations are whole counts of milliseconds or seconds: `0ms`, `500ms`, `2s`, `1500ms`.
+`poll` must be above zero. Fractions, minutes and scan counts are not duration forms.
+Time is controller time, stepped on supported Echo runs and wall time elsewhere.
+
+## Steps
+
+Every entry has exactly one action:
+
+| Action        | Example                                   | Meaning                                                            |
+| ------------- | ----------------------------------------- | ------------------------------------------------------------------ |
+| `set`         | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                             |
+| `expect`      | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                        |
+| `wait`        | `wait: 500ms`                             | Delay                                                              |
+| `capture`, v2 | `capture: { before: Count }`              | Read values once for later use as `$before`                        |
+| `use`, v2     | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters |
+
+`preconditions` accepts the same step grammar as `steps`.
+A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
+Unreadable or unwritable tags cause `error`.
+
+A `set` has no automatic read-back. Running logic can overwrite the value legitimately.
+Use a following assertion for the state that matters.
+
+## Assertion windows
+
+```yaml
+- expect: { Motor.Sts.Running: 1 }
+  within: 2s
+- expect: { Motor.Sts.Running: 1 }
+  holds: 2s
+```
+
+Put `within` or `holds` beside `expect`, never both.
+With neither, `defaults.within` applies.
+`within` succeeds on the first sample where all conditions match.
+`holds` requires them to match at every sample for the full duration.
+A shorter-than-poll event can be missed.
+
+## Conditions
+
+A bare value is exact equality. The long form takes one comparator:
+
+| Comparator  | Meaning                                   | Values                                        |
+| ----------- | ----------------------------------------- | --------------------------------------------- |
+| `eq`        | Equal                                     | BOOL, number or STRING                        |
+| `ne`        | Not equal                                 | BOOL, number or STRING                        |
+| `gt`        | Greater than                              | Number                                        |
+| `gte`       | Greater than or equal                     | Number                                        |
+| `lt`        | Less than                                 | Number                                        |
+| `lte`       | Less than or equal                        | Number                                        |
+| `tolerance` | Allowed difference on either side of `eq` | Nonnegative number, beside REAL equality only |
+
+```yaml
+- expect:
+    Tank.Level: { gte: 80.0 }
+- expect:
+    Tank.Level: { eq: 85.0, tolerance: 2.5 }
+- expect:
+    Recipe.Name: { ne: Flushing }
+```
+
+These examples require matching tags in your project.
+For REAL arithmetic, use tolerance rather than exact equality.
+To assert a band continuously, use separate lower and upper limit conditions on suitable tags or split the checks into explicit steps.
+Do not repeat a YAML map key: YAML cannot express two conditions under the same repeated tag key.
+
+### Compare two current tags
+
+```yaml
+- expect:
+    Measured: { eq: { tag: Predicted }, tolerance: 0.5 }
+  holds: 2s
+```
+
+Every comparator accepts `{ tag: Address }` as its right-hand operand.
+Both addresses are read in the same polling sample each time, although that is not an atomic PLC scan.
+Known numeric types compare with numeric types, BOOL with BOOL, and STRING with STRING.
+Ordering still requires numbers. `eq: Predicted` compares literal text, not a tag.
+
+## Values and addresses
+
+| Type    | YAML value                |
+| ------- | ------------------------- |
+| BOOL    | `0`, `1`, `true`, `false` |
+| Integer | `12`, `-3`                |
+| REAL    | `85.0`                    |
+| STRING  | `"Small batch"`           |
+
+Specs address controller-scope atomic tags, members, integer bits and constant array elements:
+
+```yaml
+- set:
+    Motor.Cmd.Start: 1
+    'Data[3]': 12
+    Status.3: 0
+```
+
+Quote subscripted addresses in flow maps, such as `{ 'Data[3]': 12 }`.
+Multi-dimensional elements use `Grid[1,2]`.
+Whole structures, whole arrays, dynamic indexes, program-scope tags and module addresses such as `Local:1:I.Data.3` are not supported.
+Drive the program's buffered inputs rather than physical module I/O.
+
+## Parameterized cases: each
+
+```yaml
+version: 2
+each:
+  n: [0, 1, 2]
+steps:
+  - set: { 'Motors[$n].Cmd.Start': 1 }
+  - expect: { 'Motors[$n].Sts.Running': 1 }
+```
+
+This requires a `Motors` controller array in your project.
+Each combination of values makes one case. The first name varies slowest.
+Whole-value substitution preserves its number, BOOL or text type; substitution within text uses its text form.
+Quote zero-padded values, such as `"05"`, to preserve the zero.
+Duplicate values and combinations that produce ambiguous case names are refused.
+
+Names start with a letter or `_`, then contain letters, digits or `_`.
+Each name is defined once. Write `$$` for a literal `$`.
+There is no arithmetic: `"$n + 1"` is not evaluated.
+
+## Require a starting condition
+
+```yaml
+require:
+  - TestEnabled: 1
+  - Motor.Sts.Running: 0
+```
+
+`require` is a list of condition maps, with the same comparators as `expect` but no time window.
+All cases' requirements are read once before any case writes.
+If any requirement fails, every case of that spec is `setup-failed` and nothing is written.
+Use preconditions when the test should establish the state instead of requiring it already exists.
+
+## Capture a value
+
+```yaml
+steps:
+  - capture: { before: Count }
+  - wait: 1s
+  - expect: { Count: { gt: $before } }
+```
+
+A captured name holds the earlier value; it does not track later changes.
+It can be used only after capture, as a whole value in `set` or a condition.
+It cannot appear in an address or embedded text such as `"Batch $before"`.
+Captures made in preconditions remain available in steps.
+
+## Restore
+
+`restore: true` is the default, including on a failed or cancelled case.
+Supported Echo runs restore their starting snapshot, including program state changed by logic.
+Other targets restore only the tags the spec set. Model writes and physical effects are not undone.
+`restore: false` skips case restoration; clock and run shutdown cleanup still apply.
+Read the restore and cleanup outcomes in the result.
+
+## Shared fragments
+
+Save shared setup sequences outside harness roots, usually under `tests/fragments/`:
+
+```yaml
+version: 2
+description: Stop one motor and release its stop command
+params: [motor]
+steps:
+  - set: { '$motor.Cmd.Start': 0, '$motor.Cmd.Stop': 1 }
+  - expect: { '$motor.Sts.Running': 0 }
+    within: 2s
+  - set: { '$motor.Cmd.Stop': 0 }
+```
+
+Use it in a spec:
+
+```yaml
+preconditions:
+  - use: tests/fragments/motor-stopped.yaml
+    with: { motor: Motor }
+```
+
+| Fragment field | Required | Meaning                                     |
+| -------------- | -------- | ------------------------------------------- |
+| `version`      | Yes      | `2`                                         |
+| `description`  | No       | Sequence purpose                            |
+| `params`       | No       | Names supplied by each `use`                |
+| `steps`        | Yes      | One or more `set`, `expect` or `wait` steps |
+
+A fragment has no `each`, `capture`, `require`, `restore`, `defaults`, preconditions or nested `use`.
+It has no independent verdict.
+
+The `use` path starts at the workspace root and must contain only named relative path components, with no leading `/`, `.` or `..`.
+`with` must supply every declared parameter and no extra ones.
+A spec's `each` names can be passed through `with`; a capture can supply a value but cannot become an address.
+
+Expanded steps inherit their phase, restore policy and default window from the spec.
+Reports name the fragment source alongside the compiled step index.
+A fragment inside a harness root is refused because the harness would otherwise list it as a test.
+
+## What validation proves
+
+`logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol.
+It checks known comparator types for captures and live tag operands.
+It does not fully resolve member paths, array bounds or all literal values against tag types.
+Only execution checks whether the controller can answer those addresses and meet the conditions in time.
+
+[Download complete specs](Examples) · [Run tests](Run-tests) · [Test commands](CLI-test)

@@ -1,0 +1,61 @@
+# Settings and shortcuts
+
+Open **Settings** from the header.
+Each section states whether it applies to everyone using the daemon or only this browser/app.
+
+![Ladder appearance settings with a live preview](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/settings.png)
+
+## Settings sections
+
+| Section       | Use it for                                                     | Saved for        |
+| ------------- | -------------------------------------------------------------- | ---------------- |
+| Ladder        | Theme, color overrides, fonts, text sizes and display defaults | Server           |
+| Engines       | Local engine, enrolled Windows engines and capability status   | Server           |
+| HTTPS         | Current certificate, daemon CA download and custom certificate | Server           |
+| Python        | Managed environment status and preparation                     | Server           |
+| Updates       | Availability and automatic check preference                    | Server           |
+| Notifications | Completion alerts for long jobs started here                   | This browser/app |
+
+## Ladder appearance
+
+Select a dark or light preset and inspect the preview before continuing.
+The presets include Logicly, High Contrast, Gruvbox, Nord, Catppuccin Mocha and Solarized variants.
+Expand **Colour overrides** to customize individual colors or reset overrides.
+
+Choose an installed ladder font and text sizes for tags, comments, descriptions, instructions, values and rung numbers.
+Sizes are pixels at 100% ladder zoom. The preview includes a change, a finding and live values so you can check each state.
+
+Display settings choose heavier energized strokes and the default visibility of descriptions and contact values.
+The routine toolbar can change those views per tab.
+Ladder zoom belongs to this browser, not the shared server theme.
+
+## Keyboard shortcuts
+
+| Key                    | Action                                            | Where                                   |
+| ---------------------- | ------------------------------------------------- | --------------------------------------- |
+| `Ctrl+K` or `Cmd+K`    | Open search                                       | Project view                            |
+| `Alt+[`                | Show or hide Project panel                        | Outside editable text                   |
+| `Alt+]`                | Show or hide Inspector                            | Outside editable text                   |
+| `Tab`, `Shift+Tab`     | Move between controls                             | Anywhere                                |
+| `Up`, `Down`           | Previous or next rung                             | Ladder focused                          |
+| `Left`, `Right`        | Move between a rung and its elements              | Ladder focused                          |
+| `Page Up`, `Page Down` | Move by a visible page of rungs                   | Ladder focused                          |
+| `Home`, `End`          | First or last rung                                | Ladder focused                          |
+| `Ctrl+E`               | Open the focused element's first declared operand | Ladder element focused                  |
+| `Menu` or `Shift+F10`  | Open context menu                                 | Focused rung, element or supported item |
+| `]`, then `c`          | Next change                                       | Ladder focused, Changes on              |
+| `[`, then `c`          | Previous change                                   | Ladder focused, Changes on              |
+| `Escape`               | Close an open menu or dialog                      | Menu/dialog                             |
+
+On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.
+The tree also supports arrow-key navigation and Enter to open an item.
+Middle-click a view tab to close it. Its context menu offers splitting, moving and bulk close actions.
+
+## Notifications
+
+Enable **Tell me when a long job finishes**, then grant browser permission if requested.
+Alerts cover verifications, runs, imports and downloads started in that window.
+Click an alert to open its result.
+Desktop alerts use the operating system's notification settings; browser alerts need a secure origin.
+
+[Viewer tour](Viewer-tour) · [Network access](Network-access)

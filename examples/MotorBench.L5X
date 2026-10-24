@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.01" TargetName="MotorBench" TargetType="Controller" ContainsContext="false" Owner="logicly" ExportOptions="NoRawData L5KData DecoratedData ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Target" Name="MotorBench" ProcessorType="5069-L306ERS2" MajorRev="38" MinorRev="11" ProjectCreationDate="Mon Aug 17 16:17:43 2026" SFCExecutionControl="CurrentActive" SFCRestartPosition="MostRecent" SFCLastScan="DontScan" ProjectSN="16#0000_0000" MatchProjectToController="false" CanUseRPIFromProducer="false" InhibitAutomaticFirmwareUpdate="0" PassThroughConfiguration="EnabledWithAppend" DownloadProjectDocumentationAndExtendedProperties="true" DownloadProjectCustomProperties="true" ReportMinorOverflow="false" EtherNetIPMode="A1/A2: Dual-IP" AutoDiagsEnabled="true" WebServerEnabled="false" DataExchangeId="{FD5CC692-4DDB-4C2E-BABC-D0BC2E4B1758}">
+    <RedundancyInfo Enabled="false" KeepTestEditsOnSwitchOver="false" />
+    <Security Code="0" ChangesToDetect="16#ffff_ffff_ffff_ffff" />
+    <SafetyInfo SafetyLocked="false" SignatureRunModeProtect="false" ConfigureSafetyIOAlways="false" SafetyLevel="SIL2/PLd" />
+    <DataTypes>
+      <DataType Name="MotorCmd" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="ZZZZZZZZZZMotorCmd0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write" />
+          <Member Name="Start" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="0" ExternalAccess="Read/Write" />
+          <Member Name="Stop" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="1" ExternalAccess="Read/Write" />
+        </Members>
+      </DataType>
+      <DataType Name="MotorDevice" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="Cmd" DataType="MotorCmd" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write" />
+          <Member Name="Sts" DataType="MotorSts" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write" />
+        </Members>
+      </DataType>
+      <DataType Name="MotorSts" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="ZZZZZZZZZZMotorSts0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write" />
+          <Member Name="Running" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorSts0" BitNumber="0" ExternalAccess="Read/Write" />
+        </Members>
+      </DataType>
+      <DataType Name="OemHandshake" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="Watchdog" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write" />
+        </Members>
+      </DataType>
+    </DataTypes>
+    <Modules>
+      <Module Name="Local" CatalogNumber="5069-L306ERS2" Vendor="1" ProductType="14" ProductCode="235" Major="38" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">
+        <EKey State="Disabled" />
+        <Ports>
+          <Port Id="1" Address="0" Type="5069" Upstream="false" SafetyNetwork="16#0000_4df0_0159_d15a">
+            <Bus Size="9" />
+          </Port>
+          <Port Id="3" Type="Ethernet" Upstream="false" SafetyNetwork="16#0000_4df0_0159_d15b">
+            <Bus />
+          </Port>
+          <Port Id="4" Type="Ethernet" Upstream="false" SafetyNetwork="16#0000_4df0_0159_d15c">
+            <Bus />
+          </Port>
+        </Ports>
+      </Module>
+    </Modules>
+    <AddOnInstructionDefinitions />
+    <Tags>
+      <Tag Name="Motor" Class="Standard" TagType="Base" DataType="MotorDevice" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+        <Description><![CDATA[The one device the bench holds: commands in, status out, sealed in by Main.]]></Description>
+        <Data Format="L5K"><![CDATA[[[0],[0]]]]></Data>
+        <Data Format="Decorated">
+          <Structure DataType="MotorDevice">
+            <StructureMember Name="Cmd" DataType="MotorCmd">
+              <DataValueMember Name="Start" DataType="BOOL" Value="0" />
+              <DataValueMember Name="Stop" DataType="BOOL" Value="0" />
+            </StructureMember>
+            <StructureMember Name="Sts" DataType="MotorSts">
+              <DataValueMember Name="Running" DataType="BOOL" Value="0" />
+            </StructureMember>
+          </Structure>
+        </Data>
+      </Tag>
+      <Tag Name="Oem" Class="Standard" TagType="Base" DataType="OemHandshake" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+        <Description><![CDATA[The handshake with the OEM machine downstream: its watchdog, which the peer rolls.]]></Description>
+        <Data Format="L5K"><![CDATA[[0]]]></Data>
+        <Data Format="Decorated">
+          <Structure DataType="OemHandshake">
+            <DataValueMember Name="Watchdog" DataType="INT" Radix="Decimal" Value="0" />
+          </Structure>
+        </Data>
+      </Tag>
+    </Tags>
+    <Programs>
+      <Program Name="MainProgram" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">
+        <Tags />
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment><![CDATA[Seal the motor in until Stop. The motor-seal-in example spec drives this logic.]]></Comment>
+                <Text><![CDATA[[XIC(Motor.Cmd.Start) ,XIC(Motor.Sts.Running) ]XIO(Motor.Cmd.Stop)OTE(Motor.Sts.Running);]]></Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+      <Program Name="SafetyProgram" TestEdits="false" MainRoutineName="MainRoutine" Disabled="false" Class="Safety" UseAsFolder="false">
+        <Tags />
+        <Routines>
+          <Routine Name="MainRoutine" Type="RLL" />
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks>
+      <Task Name="MainTask" Type="PERIODIC" Rate="50" Priority="10" Watchdog="50" DisableUpdateOutputs="false" InhibitTask="false" Class="Standard">
+        <ScheduledPrograms>
+          <ScheduledProgram Name="MainProgram" />
+        </ScheduledPrograms>
+      </Task>
+      <Task Name="SafetyTask" Type="PERIODIC" Rate="20" Priority="10" Watchdog="20" DisableUpdateOutputs="false" InhibitTask="false" Class="Safety">
+        <ScheduledPrograms>
+          <ScheduledProgram Name="SafetyProgram" />
+        </ScheduledPrograms>
+      </Task>
+    </Tasks>
+    <CST MasterID="0" />
+    <WallClockTime LocalTimeAdjustment="0" TimeZone="0" />
+    <Trends />
+    <TimeSynchronize Priority1="128" Priority2="128" PTPEnable="false" />
+    <EthernetPorts>
+      <EthernetPort Port="1" Label="A1" PortEnabled="true" />
+      <EthernetPort Port="2" Label="A2" PortEnabled="true" />
+    </EthernetPorts>
+    <OpcUaInfo EnabledPorts="" />
+  </Controller>
+</RSLogix5000Content>

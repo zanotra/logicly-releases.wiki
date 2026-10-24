@@ -1,0 +1,360 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-fragment-v2.schema.json",
+  "title": "logicly test spec fragment, version 2",
+  "description": "A shared sequence of set, expect and wait steps, inserted by a spec with use and with. See https://github.com/zanotra/logicly-releases/wiki/Test-spec-reference. Run logicly test validate on the spec that uses the fragment.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 2,
+      "description": "The format major this fragment is written for: 2."
+    },
+    "description": {
+      "type": "string",
+      "description": "What the sequence brings about."
+    },
+    "params": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "description": "The names a use gives values to, standing as $name in the steps. None where absent."
+    },
+    "steps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/fragmentStep"
+      },
+      "description": "The sequence: an ordered list of set, expect and wait steps."
+    }
+  },
+  "required": ["version", "steps"],
+  "additionalProperties": false,
+  "definitions": {
+    "fragmentStep": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/setStep"
+        },
+        {
+          "$ref": "#/definitions/expectStep"
+        },
+        {
+          "$ref": "#/definitions/waitStep"
+        }
+      ]
+    },
+    "setStep": {
+      "type": "object",
+      "properties": {
+        "set": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/tagAddress"
+          },
+          "additionalProperties": {
+            "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
+            "type": ["boolean", "number", "string"]
+          },
+          "description": "Tags and the values to write, sequentially in listed order. No read-back: asserting state is what expect is for.",
+          "minProperties": 1
+        }
+      },
+      "required": ["set"],
+      "additionalProperties": false
+    },
+    "tagAddress": {
+      "type": "string",
+      "pattern": "^(?!__proto__$)(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?(\\.((\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?|[0-9]+))*$",
+      "description": "An atomic tag, a dotted member path or an array element: Motor, Motor.Sts.Running, Data[3]. No whole-UDT or whole-array form, and no module addressing: specs drive the buffer tags a testable program reads its physical I/O from. In a flow mapping, quote a subscripted address: { 'Data[3]': 1 }. From version 2, an each name stands in it as $n: Tank[$n].Out.Valve."
+    },
+    "expectStep": {
+      "description": "An expect runs under one window: within or holds, never both.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "expect": {
+              "$ref": "#/definitions/conditions"
+            }
+          },
+          "required": ["expect"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expect": {
+              "$ref": "#/definitions/conditions"
+            },
+            "within": {
+              "$ref": "#/definitions/duration"
+            }
+          },
+          "required": ["expect", "within"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expect": {
+              "$ref": "#/definitions/conditions"
+            },
+            "holds": {
+              "$ref": "#/definitions/duration"
+            }
+          },
+          "required": ["expect", "holds"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/tagAddress"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/condition"
+      },
+      "description": "Conditions, ANDed over the one window. A bare value is equality.",
+      "minProperties": 1
+    },
+    "condition": {
+      "description": "A bare value is equality. A comparison is one operator (eq, ne, gt, gte, lt, lte) and, beside a numeric eq, an optional tolerance. Ordering operators take numbers only: STRING compares with eq and ne.",
+      "oneOf": [
+        {
+          "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
+          "type": ["boolean", "number", "string"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eq": {
+              "anyOf": [
+                {
+                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
+                  "type": ["boolean", "number", "string"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["eq"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eq": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": ["eq", "tolerance"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ne": {
+              "anyOf": [
+                {
+                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
+                  "type": ["boolean", "number", "string"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "not": {}
+            }
+          },
+          "required": ["ne"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "not": {}
+            }
+          },
+          "required": ["gt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gte": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "not": {}
+            }
+          },
+          "required": ["gte"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lt": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "not": {}
+            }
+          },
+          "required": ["lt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lte": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "$ref": "#/definitions/tagAddress"
+                    }
+                  },
+                  "required": ["tag"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "tolerance": {
+              "not": {}
+            }
+          },
+          "required": ["lte"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "duration": {
+      "description": "A whole count of ms or s: 500ms, 2s, in controller time: the wall clock on hardware, the stepped clock of an Echo controller. There is no scan-cycle unit.",
+      "type": "string",
+      "pattern": "^([0-9]+)(ms|s)$"
+    },
+    "waitStep": {
+      "type": "object",
+      "properties": {
+        "wait": {
+          "$ref": "#/definitions/duration"
+        }
+      },
+      "required": ["wait"],
+      "additionalProperties": false
+    }
+  }
+}
