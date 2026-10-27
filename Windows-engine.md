@@ -60,8 +60,13 @@ The Windows service is named `LogiclyEngineAgent` and defaults to LocalSystem.
 Use `--account` when Studio activation or network access requires another account.
 Installation asks for that account's password interactively.
 
-After updating the Windows CLI and engine, run the installation command again to stage the new engine and restart the service.
-On reinstall, omitted token and CA settings are retained.
+To upgrade, run `logicly upgrade --version <the daemon's release>` in an elevated Windows terminal.
+It asks before stopping a running service, because that ends any engine operation the daemon has routed through it; a script passes `--yes`.
+It replaces the CLI, reinstalls the service with the new engine, and starts it again if it was running.
+The new engine has 90 seconds to report itself connected; otherwise the previous engine is put back and started, and the command says so.
+
+Running `logicly agent install` again does the service's part alone.
+On reinstall, omitted daemon, token and CA settings are retained.
 
 Use `logicly agent status` for the service state and log location.
 Use `logicly agent uninstall` in an elevated Windows terminal to remove the service.

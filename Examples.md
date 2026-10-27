@@ -2,7 +2,7 @@
 
 These are generic projects for learning Logicly.
 Download each file using **Save link as**, preserving the folder layout shown below.
-They target Logicly 0.8.1.
+The examples target Logicly 0.9.0, including its Python SDK.
 
 ## Conveyor: browse and edit
 
@@ -55,10 +55,10 @@ They need no plant model.
 
 ## Motor feedback: model behavior
 
-- [motor_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/tests/models/motor_feedback.py)
+- [motor_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/models/motor_feedback.py)
 - [bench_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/bench_feedback.py)
 
-Save the model as `tests/models/motor_feedback.py` and the bench script at the workspace root.
+Save the model as `models/motor_feedback.py` and the bench script at the workspace root.
 
 ```sh
 logicly python run bench_feedback.py
@@ -84,9 +84,9 @@ The specs include public schema URLs for compatible YAML editors.
 
 ## What was checked
 
-The L5X files were validated and exported with Logicly 0.8.1.
+The L5X files were imported, validated and exported with Logicly 0.9.0.
 The specs were validated against MotorBench, including fragment expansion.
-The rename and offline bench scripts were run with the release's managed Python.
+The rename and offline bench scripts were run with the 0.9.0 Python kit.
 These checks do not claim an Echo or physical-controller execution of the downloadable tests.
 
 [Test spec reference](Test-spec-reference) · [Python automation](Python-automation)

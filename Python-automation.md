@@ -3,6 +3,29 @@
 Use Python for repeatable project edits, live tag operations and plant models.
 The managed environment includes the matching Logicly SDK, NumPy and PyYAML.
 
+## Migrate from the 0.8.1 SDK
+
+Logicly 0.9.0 replaced the SDK's root API with six namespaces: `logicly.project`,
+`logicly.workspace`, `logicly.target`, `logicly.model`, `logicly.bench` and `logicly.errors`.
+Scripts and models written for 0.8.1 do not run on 0.9.0 until they are migrated.
+
+This is a breaking interface change. Operations take an explicit resource first, names and keyword
+arguments use camelCase, and classes use PascalCase. Resource fields remain readable; Python
+protocols and model callbacks such as `with`, iteration, `setup` and `tick` keep their spelling.
+There are no compatibility aliases. Migrate scripts and their models together:
+
+| Previous API                                       | Namespaced API                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Root `transform`, `connect`, `Model`, `bench`      | `logicly.project.transform`, `logicly.workspace.connect`, `logicly.model.Model`, `logicly.bench.create` |
+| Workspace and target methods                       | `logicly.workspace.getTarget(workspace, name)` and `logicly.target.<operation>(target, ...)`            |
+| Tree, routine, rung and declaration methods        | Resource-first functions in the [project reference](Python-project-reference)                           |
+| Model `watch`, `tags`, `interval`, `tick_deadline` | `watchTags`, `ownedTags`, `intervalSeconds`, `tickDeadlineSeconds`                                      |
+| `turn.write(tag, value)`                           | `logicly.model.write(turn, {tag: value})`                                                               |
+| Bench `tags=`, `.set`, `.run_until`                | `initialValues=`, `logicly.bench.setValues`, `logicly.bench.runUntil`                                   |
+| Root exceptions, `Findings`, `Unmet`               | `logicly.errors`, `ValidationFailed`, `ExpectationFailed`                                               |
+
+CLI flags, YAML specs, project files and recorded run formats keep their existing spelling.
+
 ## Prepare Python
 
 ```sh
@@ -41,16 +64,16 @@ Logicly-hosted models use the managed environment.
 ```python
 import logicly
 
-with logicly.transform("Conveyor", dry_run=True) as tree:
-    tree.tags.rename("LineRunning", "ConveyorRunning", scope="controller")
+with logicly.project.transform("Conveyor", dryRun=True) as tree:
+    logicly.project.renameTag(tree, "LineRunning", "ConveyorRunning", scope="controller")
 
 print(tree.report)
 ```
 
 Run this from the workspace containing the Conveyor tree.
 The dry run validates and reports proposed files without saving.
-Inspect `unreached`, `discarded` and warnings as well as the file list.
-Remove `dry_run=True` only when you intend to apply the edit.
+Inspect `unreachedReferences`, `discardedValues` and warnings as well as `affectedFiles`.
+Remove `dryRun=True` only when you intend to apply the edit.
 
 Transforms run in process and need no daemon, engine or controller.
 Validation errors and exceptions inside the block save nothing.
@@ -61,27 +84,27 @@ A file-save failure can be partial and reports the exact files written and not w
 ```python
 import logicly
 
-with logicly.connect() as workspace:
-    target = workspace.target("echo")
-    for reading in target.read(["Motor.Cmd.Start", "Motor.Sts.Running"]).values():
+with logicly.workspace.connect() as workspace:
+    target = logicly.workspace.getTarget(workspace, "echo")
+    for reading in logicly.target.read(target, ["Motor.Cmd.Start", "Motor.Sts.Running"]).values():
         print(reading)
 ```
 
-`connect()` selects the current workspace and finds the daemon as the CLI does.
+`logicly.workspace.connect()` selects the current workspace and finds the daemon as the CLI does.
 Pass a registered workspace name to select it explicitly.
 It never arms a hardware target.
 
-For a series of writes, use `with target.hold("run"):` to exclude other writers.
+For a series of writes, use `with logicly.target.hold(target, "run"):` to exclude other writers.
 The hold is released when the block exits. It grants no hardware permission and restores no values.
 Use YAML tests when you need a recorded verdict and automatic case restoration.
 
 ## API reference
 
-| Area                                       | Reference                               |
-| ------------------------------------------ | --------------------------------------- |
-| Rungs, tags, types and checked file saves  | [Project API](Python-project-reference) |
-| Sessions, reads, writes, watches and holds | [Target API](Python-target-reference)   |
-| Plant models and offline model benches     | [Model API](Python-model-reference)     |
-| Refusals, validation and partial outcomes  | [Errors](Python-errors)                 |
+| Area                                         | Reference                               |
+| -------------------------------------------- | --------------------------------------- |
+| Rungs, tags, types and checked file saves    | [Project API](Python-project-reference) |
+| Workspaces, reads, writes, watches and holds | [Target API](Python-target-reference)   |
+| Plant models and offline model benches       | [Model API](Python-model-reference)     |
+| Refusals, validation and partial outcomes    | [Errors](Python-errors)                 |
 
 [Download scripts](Examples) · [Python command](CLI-python)

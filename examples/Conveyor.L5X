@@ -1,267 +1,315 @@
-﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.01" TargetName="Conveyor" TargetType="Controller" ContainsContext="false" Owner="logicly" ExportOptions="NoRawData L5KData DecoratedData Dependencies ForceProtectedEncoding AllProjDocTrans">
-  <Controller Use="Target" Name="Conveyor" ProcessorType="1756-L85E" MajorRev="38" MinorRev="11" ProjectCreationDate="Thu Aug 20 16:15:43 2026" SFCExecutionControl="CurrentActive" SFCRestartPosition="MostRecent" SFCLastScan="DontScan" ProjectSN="16#0000_0000" MatchProjectToController="false" CanUseRPIFromProducer="false" InhibitAutomaticFirmwareUpdate="0" PassThroughConfiguration="EnabledWithAppend" DownloadProjectDocumentationAndExtendedProperties="true" DownloadProjectCustomProperties="true" ReportMinorOverflow="false" AutoDiagsEnabled="true" WebServerEnabled="false" DataExchangeId="{E3DB62AE-D5B1-4BEC-A5DC-F0200D5ABD02}">
-    <RedundancyInfo Enabled="false" KeepTestEditsOnSwitchOver="false" />
-    <Security Code="0" ChangesToDetect="16#ffff_ffff_ffff_ffff" />
-    <SafetyInfo />
-    <DataTypes>
-      <DataType Name="MotorCmd" Family="NoFamily" Class="User">
-        <Members>
-          <Member Name="ZZZZZZZZZZMotorCmd0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write" />
-          <Member Name="Start" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="0" ExternalAccess="Read/Write" />
-          <Member Name="Stop" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="1" ExternalAccess="Read/Write" />
-        </Members>
-      </DataType>
-    </DataTypes>
-    <Modules>
-      <Module Name="Local" CatalogNumber="1756-L85E" Vendor="1" ProductType="14" ProductCode="168" Major="38" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">
-        <EKey State="Disabled" />
-        <Ports>
-          <Port Id="1" Address="0" Type="ICP" Upstream="false">
-            <Bus Size="17" />
-          </Port>
-          <Port Id="2" Type="Ethernet" Upstream="false">
-            <Bus />
-          </Port>
-        </Ports>
-      </Module>
-      <Module Name="Inputs" CatalogNumber="1756-IB16" Vendor="1" ProductType="7" ProductCode="11" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false" DataExchangeId="{3C57CC77-9C74-44EA-8166-003898ECA89A}">
-        <EKey State="Disabled" />
-        <Ports>
-          <Port Id="1" Address="1" Type="ICP" Upstream="true" />
-        </Ports>
-        <Communications CommMethod="536870913">
-          <ConfigTag ConfigSize="24" ExternalAccess="Read/Write" OpcUaAccess="None">
-            <Data Format="L5K"><![CDATA[[28,16,0,0,0,0,1,1,1,1,1,1,1,1,-1,-1]]]></Data>
-            <Data Format="Decorated">
-              <Structure DataType="AB:1756_DI:C:1">
-                <DataValueMember Name="FilterOffOn_0_7" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOnOff_0_7" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOffOn_8_15" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOnOff_8_15" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOffOn_16_23" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOnOff_16_23" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOffOn_24_31" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="FilterOnOff_24_31" DataType="SINT" Radix="Decimal" Value="1" />
-                <DataValueMember Name="COSOnOffEn" DataType="DINT" Radix="Binary" Value="2#1111_1111_1111_1111_1111_1111_1111_1111" />
-                <DataValueMember Name="COSOffOnEn" DataType="DINT" Radix="Binary" Value="2#1111_1111_1111_1111_1111_1111_1111_1111" />
-              </Structure>
-            </Data>
-          </ConfigTag>
-          <Connections>
-            <Connection Name="StandardInput" RPI="20000" Type="Input" EventID="0" ProgrammaticallySendEventTrigger="false">
-              <InputTag ExternalAccess="Read/Write" OpcUaAccess="None">
-                <Data Format="Decorated">
-                  <Structure DataType="AB:1756_DI:I:0">
-                    <DataValueMember Name="Fault" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                    <DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                  </Structure>
-                </Data>
-              </InputTag>
-            </Connection>
-          </Connections>
-        </Communications>
-        <ExtendedProperties>
-          <public>
-            <ConfigID>111</ConfigID>
-            <CatNum>1756-IB16</CatNum>
-          </public>
-        </ExtendedProperties>
-      </Module>
-      <Module Name="Outputs" CatalogNumber="1756-OB16E" Vendor="1" ProductType="7" ProductCode="16" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false" AutoDiagsEnabled="true" DataExchangeId="{B19B1577-CBB7-4461-ACD7-51AC1BE848A5}">
-        <EKey State="Disabled" />
-        <Ports>
-          <Port Id="1" Address="2" Type="ICP" Upstream="true" />
-        </Ports>
-        <Communications CommMethod="536870914">
-          <ConfigTag ConfigSize="24" ExternalAccess="Read/Write" OpcUaAccess="None">
-            <Data Format="L5K"><![CDATA[[28,18,0,0,0,0,0,0,0,0]]]></Data>
-            <Data Format="Decorated">
-              <Structure DataType="AB:1756_DO:C:0">
-                <DataValueMember Name="ProgToFaultEn" DataType="BOOL" Value="0" />
-                <DataValueMember Name="FaultMode" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                <DataValueMember Name="FaultValue" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                <DataValueMember Name="ProgMode" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                <DataValueMember Name="ProgValue" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-              </Structure>
-            </Data>
-          </ConfigTag>
-          <Connections>
-            <Connection Name="Fused" RPI="20000" Type="Output" EventID="0" ProgrammaticallySendEventTrigger="false">
-              <InputTag ExternalAccess="Read/Write" OpcUaAccess="None">
-                <Data Format="Decorated">
-                  <Structure DataType="AB:1756_DO_Fused:I:0">
-                    <DataValueMember Name="Fault" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                    <DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                    <ArrayMember Name="CSTTimestamp" DataType="DINT" Dimensions="2" Radix="Decimal">
-                      <Element Index="[0]" Value="0" />
-                      <Element Index="[1]" Value="0" />
-                    </ArrayMember>
-                    <DataValueMember Name="FuseBlown" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                  </Structure>
-                </Data>
-              </InputTag>
-              <OutputTag ExternalAccess="Read/Write" OpcUaAccess="None">
-                <Data Format="L5K"><![CDATA[[0]]]></Data>
-                <Data Format="Decorated">
-                  <Structure DataType="AB:1756_DO:O:0">
-                    <DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000" />
-                  </Structure>
-                </Data>
-              </OutputTag>
-            </Connection>
-          </Connections>
-        </Communications>
-        <ExtendedProperties>
-          <public>
-            <Vendor>Rockwell Automation/Allen-Bradley</Vendor>
-            <CatNum>1756-OB16E</CatNum>
-            <ConfigID>701</ConfigID>
-            <ADDAVersion>1</ADDAVersion>
-          </public>
-        </ExtendedProperties>
-      </Module>
-    </Modules>
-    <AddOnInstructionDefinitions>
-      <AddOnInstructionDefinition Name="Debounce" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2024-01-01T00:00:00.000Z" CreatedBy="Not Available" EditedDate="2026-08-20T06:15:48.505Z" EditedBy="Not Available" SoftwareRevision="v38.00">
-        <Parameters>
-          <Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only" />
-          <Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only" />
-          <Parameter Name="In" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
-            <DefaultData Format="L5K"><![CDATA[0]]></DefaultData>
-            <DefaultData Format="Decorated">
-              <DataValue DataType="BOOL" Radix="Decimal" Value="0" />
-            </DefaultData>
-          </Parameter>
-          <Parameter Name="Out" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
-            <DefaultData Format="L5K"><![CDATA[0]]></DefaultData>
-            <DefaultData Format="Decorated">
-              <DataValue DataType="BOOL" Radix="Decimal" Value="0" />
-            </DefaultData>
-          </Parameter>
-        </Parameters>
-        <LocalTags>
-          <LocalTag Name="Timer" DataType="TIMER" ExternalAccess="Read/Write">
-            <DefaultData Format="L5K"><![CDATA[[0,0,0]]]></DefaultData>
-            <DefaultData Format="Decorated">
-              <Structure DataType="TIMER">
-                <DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0" />
-                <DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0" />
-                <DataValueMember Name="EN" DataType="BOOL" Value="0" />
-                <DataValueMember Name="TT" DataType="BOOL" Value="0" />
-                <DataValueMember Name="DN" DataType="BOOL" Value="0" />
-              </Structure>
-            </DefaultData>
-          </LocalTag>
-        </LocalTags>
-        <Routines>
-          <Routine Name="Logic" Type="RLL">
-            <RLLContent>
-              <Rung Number="0" Type="N">
-                <Comment><![CDATA[Hold the input for the debounce window.]]></Comment>
-                <Text><![CDATA[XIC(In)TON(Timer,?,?)OTE(Out);]]></Text>
-              </Rung>
-            </RLLContent>
-          </Routine>
-        </Routines>
-      </AddOnInstructionDefinition>
-    </AddOnInstructionDefinitions>
-    <Tags>
-      <Tag Name="LineRunning" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-        <Description><![CDATA[True while the line is sealed in.]]></Description>
-        <Data Format="L5K"><![CDATA[0]]></Data>
-        <Data Format="Decorated">
-          <DataValue DataType="BOOL" Radix="Decimal" Value="0" />
-        </Data>
-      </Tag>
-      <Tag Name="Motor" TagType="Base" DataType="MotorCmd" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-        <Data Format="L5K"><![CDATA[[0]]]></Data>
-        <Data Format="Decorated">
-          <Structure DataType="MotorCmd">
-            <DataValueMember Name="Start" DataType="BOOL" Value="0" />
-            <DataValueMember Name="Stop" DataType="BOOL" Value="0" />
-          </Structure>
-        </Data>
-      </Tag>
-      <Tag Name="MotorStart" TagType="Alias" Radix="Decimal" AliasFor="Motor.Start" ExternalAccess="Read/Write" OpcUaAccess="None" DataExchangeId="{38813235-EDC8-4E3B-93FB-3C6385DF55BA}" />
-    </Tags>
-    <Programs>
-      <Program Name="Diagnostics" TestEdits="false" MainRoutineName="Scan" Disabled="false" UseAsFolder="false">
-        <Tags />
-        <Routines>
-          <Routine Name="Scan" Type="RLL">
-            <RLLContent>
-              <Rung Number="0" Type="N">
-                <Comment><![CDATA[Placeholder.
-Diagnostics land here once the line runs.]]></Comment>
-                <Text><![CDATA[NOP();]]></Text>
-              </Rung>
-            </RLLContent>
-          </Routine>
-        </Routines>
-      </Program>
-      <Program Name="MainProgram" TestEdits="false" MainRoutineName="Main" Disabled="false" UseAsFolder="false">
-        <Tags>
-          <Tag Name="StartPressed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-            <Data Format="L5K"><![CDATA[0]]></Data>
-            <Data Format="Decorated">
-              <DataValue DataType="BOOL" Radix="Decimal" Value="0" />
-            </Data>
-          </Tag>
-        </Tags>
-        <Routines>
-          <Routine Name="Totals" Type="ST">
-            <STContent>
-              <Line Number="0"><![CDATA[IF LineRunning THEN]]></Line>
-              <Line Number="1"><![CDATA[    Motor.Start := 1;]]></Line>
-              <Line Number="2"><![CDATA[END_IF;]]></Line>
-            </STContent>
-          </Routine>
-          <Routine Name="IOMap" Type="RLL">
-            <RLLContent>
-              <Rung Number="0" Type="N">
-                <Comment><![CDATA[The start button is a card bit, and the logic runs on a tag, so read one into the other.]]></Comment>
-                <Text><![CDATA[XIC(Local:1:I.Data.0)OTE(StartPressed);]]></Text>
-              </Rung>
-              <Rung Number="1" Type="N">
-                <Comment><![CDATA[And the other way for the contactor: the tag the logic sets drives the card bit.]]></Comment>
-                <Text><![CDATA[XIC(Motor.Start)OTE(Local:2:O.Data.0);]]></Text>
-              </Rung>
-            </RLLContent>
-          </Routine>
-          <Routine Name="Main" Type="RLL">
-            <RLLContent>
-              <Rung Number="0" Type="N">
-                <Comment><![CDATA[Seal the line in until the stop button is pressed.]]></Comment>
-                <Text><![CDATA[[XIC(StartPressed) ,XIC(LineRunning) ]XIO(Motor.Stop)OTE(LineRunning);]]></Text>
-              </Rung>
-              <Rung Number="1" Type="N">
-                <Text><![CDATA[XIC(LineRunning)OTE(Motor.Start);]]></Text>
-              </Rung>
-              <Rung Number="2" Type="N">
-                <Comment><![CDATA[Read the start input and update the contactor output.]]></Comment>
-                <Text><![CDATA[JSR(IOMap,0);]]></Text>
-              </Rung>
-            </RLLContent>
-          </Routine>
-        </Routines>
-      </Program>
-    </Programs>
-    <Tasks>
-      <Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500" DisableUpdateOutputs="false" InhibitTask="false" SynchronizeRedundancyDataDisabled="false">
-        <ScheduledPrograms>
-          <ScheduledProgram Name="MainProgram" />
-          <ScheduledProgram Name="Diagnostics" />
-        </ScheduledPrograms>
-      </Task>
-    </Tasks>
-    <CST MasterID="0" />
-    <WallClockTime LocalTimeAdjustment="0" TimeZone="0" />
-    <Trends />
-    <TimeSynchronize Priority1="128" Priority2="128" PTPEnable="false" />
-    <EthernetPorts>
-      <EthernetPort Port="1" Label="1" PortEnabled="true" />
-    </EthernetPorts>
-    <OpcUaInfo EnabledPorts="" />
-  </Controller>
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="38.01" TargetName="Conveyor" TargetType="Controller" ContainsContext="false" Owner="logicly" ExportDate="Thu Aug 20 16:15:52 2026" ExportOptions="NoRawData L5KData DecoratedData Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Target" Name="Conveyor" ProcessorType="1756-L85E" MajorRev="38" MinorRev="11" ProjectCreationDate="Thu Aug 20 16:15:43 2026" LastModifiedDate="Thu Aug 20 16:15:43 2026" SFCExecutionControl="CurrentActive" SFCRestartPosition="MostRecent" SFCLastScan="DontScan" ProjectSN="16#0000_0000"
+ MatchProjectToController="false" CanUseRPIFromProducer="false" InhibitAutomaticFirmwareUpdate="0" PassThroughConfiguration="EnabledWithAppend" DownloadProjectDocumentationAndExtendedProperties="true" DownloadProjectCustomProperties="true" ReportMinorOverflow="false" AutoDiagsEnabled="true" WebServerEnabled="false" DataExchangeId="{E3DB62AE-D5B1-4BEC-A5DC-F0200D5ABD02}">
+<RedundancyInfo Enabled="false" KeepTestEditsOnSwitchOver="false"/>
+<Security Code="0" ChangesToDetect="16#ffff_ffff_ffff_ffff"/>
+<SafetyInfo/>
+<DataTypes>
+<DataType Name="MotorCmd" Family="NoFamily" Class="User">
+<Members>
+<Member Name="ZZZZZZZZZZMotorCmd0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="Start" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="0" ExternalAccess="Read/Write"/>
+<Member Name="Stop" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZMotorCmd0" BitNumber="1" ExternalAccess="Read/Write"/>
+</Members>
+</DataType>
+</DataTypes>
+<Modules>
+<Module Name="Local" CatalogNumber="1756-L85E" Vendor="1" ProductType="14" ProductCode="168" Major="38" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true"
+>
+<EKey State="Disabled"/>
+<Ports>
+<Port Id="1" Address="0" Type="ICP" Upstream="false">
+<Bus Size="17"/>
+</Port>
+<Port Id="2" Type="Ethernet" Upstream="false">
+<Bus/>
+</Port>
+</Ports>
+</Module>
+<Module Name="Inputs" CatalogNumber="1756-IB16" Vendor="1" ProductType="7" ProductCode="11" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false"
+ DataExchangeId="{3C57CC77-9C74-44EA-8166-003898ECA89A}">
+<EKey State="Disabled"/>
+<Ports>
+<Port Id="1" Address="1" Type="ICP" Upstream="true"/>
+</Ports>
+<Communications CommMethod="536870913">
+<ConfigTag ConfigSize="24" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="L5K">
+<![CDATA[[28,16,0,0,0,0,1,1,1,1,1,1,1,1,-1,-1]]]>
+</Data>
+<Data Format="Decorated">
+<Structure DataType="AB:1756_DI:C:1">
+<DataValueMember Name="FilterOffOn_0_7" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOnOff_0_7" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOffOn_8_15" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOnOff_8_15" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOffOn_16_23" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOnOff_16_23" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOffOn_24_31" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="FilterOnOff_24_31" DataType="SINT" Radix="Decimal" Value="1"/>
+<DataValueMember Name="COSOnOffEn" DataType="DINT" Radix="Binary" Value="2#1111_1111_1111_1111_1111_1111_1111_1111"/>
+<DataValueMember Name="COSOffOnEn" DataType="DINT" Radix="Binary" Value="2#1111_1111_1111_1111_1111_1111_1111_1111"/>
+</Structure>
+</Data>
+</ConfigTag>
+<Connections>
+<Connection Name="StandardInput" RPI="20000" Type="Input" EventID="0" ProgrammaticallySendEventTrigger="false">
+<InputTag ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="Decorated">
+<Structure DataType="AB:1756_DI:I:0">
+<DataValueMember Name="Fault" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+</Structure>
+</Data>
+</InputTag>
+</Connection>
+</Connections>
+</Communications>
+<ExtendedProperties>
+<public><ConfigID>111</ConfigID><CatNum>1756-IB16</CatNum></public>
+</ExtendedProperties>
+</Module>
+<Module Name="Outputs" CatalogNumber="1756-OB16E" Vendor="1" ProductType="7" ProductCode="16" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false"
+ AutoDiagsEnabled="true" DataExchangeId="{B19B1577-CBB7-4461-ACD7-51AC1BE848A5}">
+<EKey State="Disabled"/>
+<Ports>
+<Port Id="1" Address="2" Type="ICP" Upstream="true"/>
+</Ports>
+<Communications CommMethod="536870914">
+<ConfigTag ConfigSize="24" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="L5K">
+<![CDATA[[28,18,0,0,0,0,0,0,0,0]]]>
+</Data>
+<Data Format="Decorated">
+<Structure DataType="AB:1756_DO:C:0">
+<DataValueMember Name="ProgToFaultEn" DataType="BOOL" Value="0"/>
+<DataValueMember Name="FaultMode" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<DataValueMember Name="FaultValue" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<DataValueMember Name="ProgMode" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<DataValueMember Name="ProgValue" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+</Structure>
+</Data>
+</ConfigTag>
+<Connections>
+<Connection Name="Fused" RPI="20000" Type="Output" EventID="0" ProgrammaticallySendEventTrigger="false">
+<InputTag ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="Decorated">
+<Structure DataType="AB:1756_DO_Fused:I:0">
+<DataValueMember Name="Fault" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+<ArrayMember Name="CSTTimestamp" DataType="DINT" Dimensions="2" Radix="Decimal">
+<Element Index="[0]" Value="0"/>
+<Element Index="[1]" Value="0"/>
+</ArrayMember>
+<DataValueMember Name="FuseBlown" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+</Structure>
+</Data>
+</InputTag>
+<OutputTag ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="L5K">
+<![CDATA[[0]]]>
+</Data>
+<Data Format="Decorated">
+<Structure DataType="AB:1756_DO:O:0">
+<DataValueMember Name="Data" DataType="DINT" Radix="Binary" Value="2#0000_0000_0000_0000_0000_0000_0000_0000"/>
+</Structure>
+</Data>
+</OutputTag>
+</Connection>
+</Connections>
+</Communications>
+<ExtendedProperties>
+<public><Vendor>Rockwell Automation/Allen-Bradley</Vendor><CatNum>1756-OB16E</CatNum><ConfigID>701</ConfigID><ADDAVersion>1</ADDAVersion></public>
+</ExtendedProperties>
+</Module>
+</Modules>
+<AddOnInstructionDefinitions>
+<AddOnInstructionDefinition Name="Debounce" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2024-01-01T00:00:00.000Z" CreatedBy="Not Available" EditedDate="2026-08-20T06:15:48.505Z" EditedBy="Not Available" SoftwareRevision="v38.00">
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only"/>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only"/>
+<Parameter Name="In" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Out" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="Timer" DataType="TIMER" ExternalAccess="Read/Write">
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+<DefaultData Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Hold the input for the debounce window.]]>
+</Comment>
+<Text>
+<![CDATA[XIC(In)TON(Timer,?,?)OTE(Out);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+</AddOnInstructionDefinitions>
+<Tags>
+<Tag Name="LineRunning" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[True while the line is sealed in.]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="Motor" TagType="Base" DataType="MotorCmd" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="L5K">
+<![CDATA[[0]]]>
+</Data>
+<Data Format="Decorated">
+<Structure DataType="MotorCmd">
+<DataValueMember Name="Start" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Stop" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+<Tag Name="MotorStart" TagType="Alias" Radix="Decimal" AliasFor="Motor.Start" ExternalAccess="Read/Write" OpcUaAccess="None" DataExchangeId="{38813235-EDC8-4E3B-93FB-3C6385DF55BA}"/>
+</Tags>
+<Programs>
+<Program Name="Diagnostics" TestEdits="false" MainRoutineName="Scan" Disabled="false" UseAsFolder="false">
+<Tags/>
+<Routines>
+<Routine Name="Scan" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Placeholder.
+Diagnostics land here once the line runs.]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+<Program Name="MainProgram" TestEdits="false" MainRoutineName="Main" Disabled="false" UseAsFolder="false">
+<Tags>
+<Tag Name="StartPressed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="IOMap" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[The start button is a card bit, and the logic runs on a tag, so read one into the other.]]>
+</Comment>
+<Text>
+<![CDATA[XIC(Local:1:I.Data.0)OTE(StartPressed);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[And the other way for the contactor: the tag the logic sets drives the card bit.]]>
+</Comment>
+<Text>
+<![CDATA[XIC(Motor.Start)OTE(Local:2:O.Data.0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Main" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Seal the line in until the stop button is pressed.]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(StartPressed) ,XIC(LineRunning) ]XIO(Motor.Stop)OTE(LineRunning);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[XIC(LineRunning)OTE(Motor.Start);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Map the chassis I/O to the tags this program runs on. A real line maps inputs first; this JSR is appended instead so the rung indexes above it do not move, which leaves rung 0 reading what the previous scan buffered.]]>
+</Comment>
+<Text>
+<![CDATA[JSR(IOMap,0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Totals" Type="ST">
+<STContent>
+<Line Number="0">
+<![CDATA[IF LineRunning THEN]]>
+</Line>
+<Line Number="1">
+<![CDATA[    Motor.Start := 1;]]>
+</Line>
+<Line Number="2">
+<![CDATA[END_IF;]]>
+</Line>
+</STContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+<Tasks>
+<Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500" DisableUpdateOutputs="false" InhibitTask="false" SynchronizeRedundancyDataDisabled="false">
+<ScheduledPrograms>
+<ScheduledProgram Name="MainProgram"/>
+<ScheduledProgram Name="Diagnostics"/>
+</ScheduledPrograms>
+</Task>
+</Tasks>
+<CST MasterID="0"/>
+<WallClockTime LocalTimeAdjustment="0" TimeZone="0"/>
+<Trends/>
+<TimeSynchronize Priority1="128" Priority2="128" PTPEnable="false"/>
+<EthernetPorts>
+<EthernetPort Port="1" Label="1" PortEnabled="true"/>
+</EthernetPorts>
+<OpcUaInfo EnabledPorts=""/>
+</Controller>
 </RSLogix5000Content>

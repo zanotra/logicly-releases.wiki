@@ -71,7 +71,7 @@ logicly test run tests/specs/motor-seal-in.yaml --project MotorBench --target ec
 ```
 
 Or open **Runs**, select the project, spec and target, and choose **Run**.
-The launcher also shows target models, **Fail fast** and a starting Echo snapshot where available.
+The launcher also shows target models, **On a failing spec** (**Stop** or **Carry on**) and a starting Echo snapshot where available.
 
 The whole project and all selected specs validate before the target is reached.
 The run reserves the controller against other writers. Hardware requires an arm.

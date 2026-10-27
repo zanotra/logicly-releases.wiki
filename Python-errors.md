@@ -1,19 +1,22 @@
 # Python errors
 
-All SDK exceptions below derive from `logicly.LogiclyError`.
+All SDK exceptions below are in `logicly.errors` and derive from `logicly.errors.LogiclyError`.
+See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate scripts written for 0.8.1.
 Ordinary invalid Python arguments can also raise `ValueError` or `TypeError`.
 Do not turn an exception into a successful test or assume that every failed operation changed nothing.
 
-| Exception           | Extra fields                | What to do                                                                 |
-| ------------------- | --------------------------- | -------------------------------------------------------------------------- |
-| `Refused`           | `code`, `message`           | Read the stable code and named object; correct the request or target state |
-| `Findings`          | `report`                    | Validation blocked a transform; no files were saved                        |
-| `SaveFailed`        | `report`, `error`           | Inspect written, removed and not-written files; save may be partial        |
-| `DaemonUnavailable` | Message                     | Check daemon URL, release and connectivity                                 |
-| `HoldLost`          | `reason`                    | Stop using that hold; the engine session ended it                          |
-| `OutcomeUnknown`    | `tags`, `reason`            | Read actual values; the sent write may have landed                         |
-| `Unmet`             | `tag`, `condition`, `last`  | Read the settling sample and expected window                               |
-| `ModelFault`        | `model`, `message`, `stack` | Fix the model or its inputs; the case could not execute correctly          |
+| Exception            | Extra fields                      | What to do                                                                                       |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `Refused`            | `code`, `message`                 | Read the stable code and named object; correct the request or target state                       |
+| `ValidationFailed`   | `report`                          | Validation blocked a transform; no files were saved                                              |
+| `SaveFailed`         | `report`, `message`               | Inspect `writtenFiles`, `removedFiles` and `unwrittenFiles`; save may be partial                 |
+| `DaemonUnavailable`  | Message                           | Check daemon URL, release and connectivity                                                       |
+| `HoldLost`           | `reason`                          | Stop using that hold; the engine session ended it                                                |
+| `OutcomeUnknown`     | `tags`, `reason`                  | Read actual values; the sent write may have landed                                               |
+| `ExpectationFailed`  | `tag`, `condition`, `lastReading` | Read the settling sample and expected window                                                     |
+| `ReadingUnavailable` | `tag`, `quality`, `reason`        | Strict value access found no current good reading; fix the input instead of treating it as false |
+| `WriteFailed`        | `report`, `code`, `message`       | A confirmed batch has failed tags; inspect every ordered outcome, including successful writes    |
+| `ModelFault`         | `model`, `message`, `traceback`   | Fix the model or its inputs; the case could not execute correctly                                |
 
 ## Handle a transform refusal
 
@@ -21,9 +24,9 @@ Do not turn an exception into a successful test or assume that every failed oper
 import logicly
 
 try:
-    with logicly.transform("Conveyor", dry_run=True) as tree:
-        tree.tags.rename("LineRunning", "ConveyorRunning", scope="controller")
-except logicly.Findings as error:
+    with logicly.project.transform("Conveyor", dryRun=True) as tree:
+        logicly.project.renameTag(tree, "LineRunning", "ConveyorRunning", scope="controller")
+except logicly.errors.ValidationFailed as error:
     for finding in error.report.findings:
         print(f"{finding.where}: {finding.rule}: {finding.message}")
     raise
@@ -47,8 +50,14 @@ The exception is re-raised so the script retains a failing exit status.
 The exact message names the failed object and reason. Additional daemon and engine codes can pass through unchanged.
 A transform operation refused before mutation leaves its current in-memory state intact, except `broken`, which abandons saving after a partial in-memory failure.
 
-A controller-wide gate refusal changes nothing. A per-tag `Refused` in a batch can follow successful writes to other tags.
+A controller-wide gate refusal changes nothing. A confirmed batch with failed tags raises `WriteFailed`,
+not `Refused`. Its report retains successful `TagWrite` and failed `TagWriteFailure` records in order;
+`code` is the first failure code. The batch is not atomic and successful writes are not rolled back.
 `OutcomeUnknown` is different: the write was sent, but no confirmation arrived.
 Neither condition should trigger an automatic blind retry.
+
+Workspace cleanup attempts every owned hold and watch. Cleanup failures and any body failure are
+retained together in an exception group. A write interrupted with Ctrl+C keeps its confirmed failure
+as the `KeyboardInterrupt` cause; only a fully successful batch receives a landed note.
 
 [Project API](Python-project-reference) · [Target API](Python-target-reference) · [Model API](Python-model-reference)

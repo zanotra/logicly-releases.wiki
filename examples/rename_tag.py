@@ -8,7 +8,7 @@ parser.add_argument("tree", help="Path to the exploded Conveyor tree")
 parser.add_argument("--apply", action="store_true", help="Save the checked edit")
 args = parser.parse_args()
 
-with logicly.transform(args.tree, dry_run=not args.apply) as tree:
-    tree.tags.rename("LineRunning", "ConveyorRunning", scope="controller")
+with logicly.project.transform(args.tree, dryRun=not args.apply) as tree:
+    logicly.project.renameTag(tree, "LineRunning", "ConveyorRunning", scope="controller")
 
 print(tree.report)

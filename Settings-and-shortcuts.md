@@ -7,14 +7,14 @@ Each section states whether it applies to everyone using the daemon or only this
 
 ## Settings sections
 
-| Section       | Use it for                                                     | Saved for        |
-| ------------- | -------------------------------------------------------------- | ---------------- |
-| Ladder        | Theme, color overrides, fonts, text sizes and display defaults | Server           |
-| Engines       | Local engine, enrolled Windows engines and capability status   | Server           |
-| HTTPS         | Current certificate, daemon CA download and custom certificate | Server           |
-| Python        | Managed environment status and preparation                     | Server           |
-| Updates       | Availability and automatic check preference                    | Server           |
-| Notifications | Completion alerts for long jobs started here                   | This browser/app |
+| Section       | Use it for                                                                                               | Saved for        |
+| ------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
+| Ladder        | Theme, color overrides, fonts, text sizes and display defaults                                           | Server           |
+| Engines       | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release | Server           |
+| HTTPS         | Current certificate, daemon CA download and custom certificate                                           | Server           |
+| Python        | Managed environment status and preparation                                                               | Server           |
+| Updates       | Availability, automatic check preference and updating the server with its Windows engines                | Server           |
+| Notifications | Completion alerts for long jobs started here                                                             | This browser/app |
 
 ## Ladder appearance
 

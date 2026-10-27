@@ -31,7 +31,10 @@
       "description": "The sequence: an ordered list of set, expect and wait steps."
     }
   },
-  "required": ["version", "steps"],
+  "required": [
+    "version",
+    "steps"
+  ],
   "additionalProperties": false,
   "definitions": {
     "fragmentStep": {
@@ -57,13 +60,19 @@
           },
           "additionalProperties": {
             "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-            "type": ["boolean", "number", "string"]
+            "type": [
+              "boolean",
+              "number",
+              "string"
+            ]
           },
           "description": "Tags and the values to write, sequentially in listed order. No read-back: asserting state is what expect is for.",
           "minProperties": 1
         }
       },
-      "required": ["set"],
+      "required": [
+        "set"
+      ],
       "additionalProperties": false
     },
     "tagAddress": {
@@ -81,7 +90,9 @@
               "$ref": "#/definitions/conditions"
             }
           },
-          "required": ["expect"],
+          "required": [
+            "expect"
+          ],
           "additionalProperties": false
         },
         {
@@ -94,7 +105,10 @@
               "$ref": "#/definitions/duration"
             }
           },
-          "required": ["expect", "within"],
+          "required": [
+            "expect",
+            "within"
+          ],
           "additionalProperties": false
         },
         {
@@ -107,7 +121,10 @@
               "$ref": "#/definitions/duration"
             }
           },
-          "required": ["expect", "holds"],
+          "required": [
+            "expect",
+            "holds"
+          ],
           "additionalProperties": false
         }
       ]
@@ -128,7 +145,11 @@
       "oneOf": [
         {
           "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-          "type": ["boolean", "number", "string"]
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ]
         },
         {
           "type": "object",
@@ -137,7 +158,11 @@
               "anyOf": [
                 {
                   "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-                  "type": ["boolean", "number", "string"]
+                  "type": [
+                    "boolean",
+                    "number",
+                    "string"
+                  ]
                 },
                 {
                   "type": "object",
@@ -146,13 +171,17 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
             }
           },
-          "required": ["eq"],
+          "required": [
+            "eq"
+          ],
           "additionalProperties": false
         },
         {
@@ -174,7 +203,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -184,7 +215,10 @@
               "minimum": 0
             }
           },
-          "required": ["eq", "tolerance"],
+          "required": [
+            "eq",
+            "tolerance"
+          ],
           "additionalProperties": false
         },
         {
@@ -194,7 +228,11 @@
               "anyOf": [
                 {
                   "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-                  "type": ["boolean", "number", "string"]
+                  "type": [
+                    "boolean",
+                    "number",
+                    "string"
+                  ]
                 },
                 {
                   "type": "object",
@@ -203,7 +241,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -212,7 +252,9 @@
               "not": {}
             }
           },
-          "required": ["ne"],
+          "required": [
+            "ne"
+          ],
           "additionalProperties": false
         },
         {
@@ -234,7 +276,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -243,7 +287,9 @@
               "not": {}
             }
           },
-          "required": ["gt"],
+          "required": [
+            "gt"
+          ],
           "additionalProperties": false
         },
         {
@@ -265,7 +311,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -274,7 +322,9 @@
               "not": {}
             }
           },
-          "required": ["gte"],
+          "required": [
+            "gte"
+          ],
           "additionalProperties": false
         },
         {
@@ -296,7 +346,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -305,7 +357,9 @@
               "not": {}
             }
           },
-          "required": ["lt"],
+          "required": [
+            "lt"
+          ],
           "additionalProperties": false
         },
         {
@@ -327,7 +381,9 @@
                       "$ref": "#/definitions/tagAddress"
                     }
                   },
-                  "required": ["tag"],
+                  "required": [
+                    "tag"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -336,7 +392,9 @@
               "not": {}
             }
           },
-          "required": ["lte"],
+          "required": [
+            "lte"
+          ],
           "additionalProperties": false
         }
       ]
@@ -353,7 +411,9 @@
           "$ref": "#/definitions/duration"
         }
       },
-      "required": ["wait"],
+      "required": [
+        "wait"
+      ],
       "additionalProperties": false
     }
   }

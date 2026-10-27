@@ -106,7 +106,16 @@ Set these environment variables before running an installer when needed:
 3. Install the update.
 4. Refresh your agent's instructions with `logicly skills install`.
 
-**Desktop:** check **Settings > Updates**, then use **Upgrade Logicly** in the tray or menu-bar menu.
+**Desktop:** choose **Check for updates** in the tray or menu-bar menu, then **Update**.
+
+**Browser:** in **Settings > Updates**, choose **Check now**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
+
+**Windows engines with the server:** where a Windows engine is enrolled, the viewer's **Update** first lists what the update covers: the server, then each engine.
+A connected engine is checked, and is updated to the same release once the server is back; uncheck it to leave that box as it is.
+An engine busy with a run, an arm or a Studio operation starts unchecked, with the reason. One not connected cannot be included; update it from its target once it is back.
+After you confirm, the dialog shows a row for the server and each engine, with a bar while each downloads. It says **Server restarting, reconnecting** while the server is away and picks the rows up again from the server once it answers, including after a page reload.
+Closing the dialog leaves the update running; the update card sums it up in a line and links back to it.
+In the desktop app the app's own update follows the list, and the engines' rows resume when the window opens again.
 
 **Standalone CLI:**
 
@@ -116,6 +125,7 @@ logicly upgrade
 
 An upgrade refuses to interrupt active work. It restarts a daemon that it stopped.
 Keep the desktop app, standalone CLI and Windows engines on the same release.
+A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**.
 Reinstall the Windows engine service after updating its CLI and engine files.
 
 Automatic checks are optional and do not install updates:

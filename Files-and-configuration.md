@@ -13,7 +13,7 @@ plant/
   tests/
     specs/
     fragments/
-    models/
+  models/
   .logicly/
     projects.json
     targets.json
@@ -53,7 +53,7 @@ Prefer those commands to hand-editing registrations.
       "slot": 0,
       "description": "Motor test emulator",
       "via": "studio",
-      "models": ["tests/models/motor_feedback.py"]
+      "models": ["models/motor_feedback.py"]
     }
   ]
 }
