@@ -5,13 +5,13 @@ Open a test run for its cases, steps, observed values, models, timing and cleanu
 
 ## Understand a result
 
-| Result         | Meaning                                                                            | Test command exit      |
-| -------------- | ---------------------------------------------------------------------------------- | ---------------------- |
-| `pass`         | Every sampled assertion passed                                                     | `0`                    |
-| `fail`         | An assertion in `steps` failed                                                     | `1`                    |
-| `setup-failed` | Preconditions or `require` did not establish a valid starting state                | `2`                    |
-| `error`        | The case could not execute, such as a refused write, unreadable tag or model fault | `2`                    |
-| `not-run`      | The case was not executed after cancellation, fail-fast or a model fault           | No independent verdict |
+| Result         | Meaning                                                                                                                       | Test command exit      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pass`         | Every sampled assertion passed                                                                                                | `0`                    |
+| `fail`         | An assertion in `steps` failed                                                                                                | `1`                    |
+| `setup-failed` | Preconditions or `require` did not establish a valid starting state                                                           | `2`                    |
+| `error`        | The case could not execute, such as a refused write, unreadable tag or model fault                                            | `2`                    |
+| `not-run`      | The case was not reached after cancellation, fail-fast or a model fault, or is an attended spec in a run not started attended | No independent verdict |
 
 The run uses its worst result: `error`, then `setup-failed`, then `fail`, then `pass`, then `not-run`.
 A failed step aborts that case; dependent steps are shown as skipped.
@@ -28,6 +28,7 @@ Check the report in this order:
 
 A validation refusal before reaching the target creates no run record.
 A journal write failure is reported separately from a test that already happened.
+In an attended run, each ask's step says who answered, what they answered and how long it waited.
 
 ## Read and follow from a terminal
 
@@ -41,6 +42,8 @@ logicly test cancel <run-id>
 Use a full ID or unique prefix for saved records.
 Ctrl+C in `follow` stops following, not the run.
 `cancel` acknowledges the request before cleanup completes; keep following until the run settles.
+A cancel records the case in flight as `error`, cancelled, and later cases as `not-run`.
+A cancel that lands before the first case, or between two, records the case it kept from starting as `error`, cancelled.
 
 ## Rerun and compare
 
@@ -96,6 +99,8 @@ They show model execution, not a test verdict.
 Workspace journals rotate at 8 MiB and retain one previous file.
 Copy reports and needed run artifacts elsewhere when you need longer retention.
 Malformed journal lines are reported with their file and line number rather than silently skipped.
+If the previous file cannot be read, `test runs`, `test show` and `history list` stop with exit `2` and name it.
+The viewer's Runs, run and Compare pages show what they could read, with a warning naming the file above it.
 See [Files and configuration](Files-and-configuration) for the local paths.
 
 [Test commands](CLI-test) · [History commands](CLI-history)

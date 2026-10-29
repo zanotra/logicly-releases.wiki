@@ -16,15 +16,22 @@ logicly search Motor --project Conveyor
 
 ## Tags and cross-references
 
-1. Open **Tags**, or expand the tags in the project tree.
+1. Open **Controller Tags** at the top of the project tree, or a program's tags above its routines.
+   They open in a tab, as a routine does: on a double-click while you are reading a routine, and
+   on a single click anywhere else.
 2. Select a tag.
 3. Select a reference to open its rung or structured-text location.
+
+The tab's **Scope** picker shows another program's tags in the same tab, or **All scopes** when
+you have a name and not the scope it was declared at. A tag the agent changed carries git's letter,
+which opens its changes; a removed tag is listed last, struck through. **Changed** lists only those.
 
 ![Motor.Stop definition and cross-references in the running app](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tag-references.png)
 
 Expand a structure or array to inspect its members.
 A member reference, such as `Motor.Stop`, narrows the results to that member.
 Uses of a containing structure appear separately.
+**Stored values** lists the values the project file holds for the tag, not the controller's live values.
 
 Read, write, read/write, latch and unlatch roles help you distinguish how logic uses the tag.
 Cross-references cover ladder and supported structured-text references, not FBD or SFC logic.
@@ -49,16 +56,19 @@ logicly inspect type MotorCmd
 
 ## Add-on instructions
 
-Expand **Add-On Instructions** and open a definition.
-Inspect parameters, local tags, uses and its routines.
+Expand **Add-On Instructions**. Each definition is a folder, as in Studio.
+Its **Parameters and Local Tags** row opens the definition's parameters and local tags, each with its **Default**, its uses and its routines, which follow in the folder.
 
 ```sh
 logicly inspect aoi Debounce
 logicly rung AOI:Debounce/Logic:0
 ```
 
+A call draws each visible parameter by name. A visible parameter the call leaves unpassed shows its instance's value, and each visible BOOL output is a pin on the box's right edge.
+Right-click a call for **Open instruction logic**, the definition's logic as that call runs it, or **Open instance tag**, the tag that backs the call.
+
 AOI logic can be read, searched and pinned.
-It has no online overlay because live values belong to a particular instance.
+Logic opened from a call can go online at that instance's values. Opened from the tree it has no online overlay, because live values belong to a particular instance.
 
 ## I/O modules
 

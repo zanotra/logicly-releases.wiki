@@ -15,7 +15,7 @@ An instruction's highlight comes from its own operands. It does not show power f
 An unreadable operand makes its state **unknown**, not false.
 
 Online state and target selection belong to each viewer tab.
-AOI definitions and historical rungs have no online overlay.
+Historical rungs, and add-on instruction logic opened from the tree, have no online overlay. Open the logic from a call to see that instance's values.
 When the connection drops, old values are marked stale and the ladder dims.
 Going offline returns to the compact drawing.
 

@@ -16,16 +16,16 @@ Run the last command inside the intended workspace.
 
 ## Installation and connection
 
-| Symptom                            | Check or action                                                                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `logicly` is not found             | Open a new terminal after installing. Check the platform's PATH instructions in [Install and update](Install-and-update)        |
-| CLI and daemon versions differ     | Finish active work, stop the old daemon, update both installations and restart. `status` and `stop` work across versions        |
-| Engine missing                     | Keep `Logicly.Engine` beside the CLI, or correct `LOGICLY_ENGINE`                                                               |
-| Remote viewer does not connect     | Check reachable host, port/firewall, HTTPS trust and token. The local `127.0.0.1` URL is not a remote address                   |
-| Certificate rejected               | Trust the downloaded daemon CA or install a valid site certificate. Check hostname and the file named by `NODE_EXTRA_CA_CERTS`  |
-| Agent disconnected                 | On Windows, run `logicly agent status` and read its log. Check outbound access, enrollment, CA fingerprint and matching release |
-| Studio/Echo capability unavailable | Read that capability's reason in Settings > Engines. Check installed version, SDK activation and service account                |
-| Python not prepared                | Run `logicly python prepare` for this release; offline kits must match the daemon platform and release                          |
+| Symptom                            | Check or action                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `logicly` is not found             | Open a new terminal after installing. Check the platform's PATH instructions in [Install and update](Install-and-update)                                                                                                                                                                                         |
+| CLI and daemon versions differ     | Finish active work, stop the old daemon, update both installations and restart. `status` and `stop` work across versions                                                                                                                                                                                         |
+| Engine missing                     | Keep `Logicly.Engine` beside the CLI, or correct `LOGICLY_ENGINE`                                                                                                                                                                                                                                                |
+| Remote viewer does not connect     | Check reachable host, port/firewall, HTTPS trust and token. The local `127.0.0.1` URL is not a remote address                                                                                                                                                                                                    |
+| Certificate rejected               | Trust the downloaded daemon CA or install a valid site certificate. Check hostname and the file named by `NODE_EXTRA_CA_CERTS`                                                                                                                                                                                   |
+| Agent disconnected                 | On Windows, run `logicly agent status` and read its log. Check outbound access, enrollment, CA fingerprint and matching release                                                                                                                                                                                  |
+| Studio/Echo capability unavailable | Read that capability's reason in Settings > Engines or `logicly status`. A Logix Designer SDK Service that is stopped, disabled or missing is named there with the command that starts it; the capability returns on its own once it runs. Otherwise check installed version, SDK activation and service account |
+| Python not prepared                | Run `logicly python prepare` for this release; offline kits must match the daemon platform and release                                                                                                                                                                                                           |
 
 ## Workspace and project
 
@@ -43,21 +43,21 @@ Run the last command inside the intended workspace.
 
 ## Controller and tests
 
-| Symptom                            | Check or action                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `target_unreachable`               | Check address, slot and routing from the target's owning engine, not only from the browser computer                                |
-| `identity_mismatch`                | Confirm which controller answered. Follow the named pairing path only after verifying an intended replacement                      |
-| `write_refused` on hardware        | A person must arm the correct target or configure the dedicated bench entry                                                        |
-| Echo classified as hardware        | Read its reported identity. Unknown emulator identities are treated as hardware; report the probe rather than editing target class |
-| `write_hold` or controller busy    | Read the active operation in status. Finish or cancel it and wait for cleanup                                                      |
-| Tag value changes back immediately | Running logic may overwrite it. A write is not a force; drive the program's intended buffered input                                |
-| Live values are stale or unknown   | Check connection and per-tag quality. Unknown does not mean false                                                                  |
-| Test is `setup-failed`             | Read its requirement or first failed precondition; the intended starting state was not established                                 |
-| Test is `error`                    | Read the operational reason, tag address or model traceback before changing the behavior assertion                                 |
-| Test fails intermittently          | Check initial state, controller load, sampling interval, model overruns and timing assumptions                                     |
-| Model refused on hardware          | Models are emulator-only. Use an emulator target for simulated plant response                                                      |
-| Restore or clock cleanup failed    | Read the named controller and snapshot. Confirm controller state before starting another run                                       |
-| History has an unreadable row      | Inspect the named journal line and retain a copy before repairing it                                                               |
+| Symptom                            | Check or action                                                                                                                                                                                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target_unreachable`               | Check address, slot and routing from the target's owning engine, not only from the browser computer. Through an engine with Echo, the refusal also says what Echo holds there: no controller (make one with `logicly echo create`) or one that is not answering |
+| `identity_mismatch`                | Confirm which controller answered. Follow the named pairing path only after verifying an intended replacement                                                                                                                                                   |
+| `write_refused` on hardware        | A person must arm the correct target or configure the dedicated bench entry                                                                                                                                                                                     |
+| Echo classified as hardware        | Read its reported identity. Unknown emulator identities are treated as hardware; report the probe rather than editing target class                                                                                                                              |
+| `write_hold` or controller busy    | Read the active operation in status. Finish or cancel it and wait for cleanup                                                                                                                                                                                   |
+| Tag value changes back immediately | Running logic may overwrite it. A write is not a force; drive the program's intended buffered input                                                                                                                                                             |
+| Live values are stale or unknown   | Check connection and per-tag quality. Unknown does not mean false                                                                                                                                                                                               |
+| Test is `setup-failed`             | Read its requirement or first failed precondition; the intended starting state was not established                                                                                                                                                              |
+| Test is `error`                    | Read the operational reason, tag address or model traceback before changing the behavior assertion                                                                                                                                                              |
+| Test fails intermittently          | Check initial state, controller load, sampling interval, model overruns and timing assumptions                                                                                                                                                                  |
+| Model refused on hardware          | Models are emulator-only. Use an emulator target for simulated plant response                                                                                                                                                                                   |
+| Restore or clock cleanup failed    | Read the named controller and snapshot. Confirm controller state before starting another run                                                                                                                                                                    |
+| History has an unreadable row      | Inspect the named journal line and retain a copy before repairing it                                                                                                                                                                                            |
 
 ## Report a problem
 

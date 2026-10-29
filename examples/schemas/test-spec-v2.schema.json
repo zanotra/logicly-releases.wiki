@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json",
   "title": "logicly test spec, versions 1 and 2",
-  "description": "One YAML file describes a test. Preconditions establish its starting state. Steps write tags, assert conditions, wait, capture values and use shared fragments. Require checks readiness before writes; each creates parameterized cases. See https://github.com/zanotra/logicly-releases/wiki/Test-spec-reference. Run logicly test validate for project-aware checks.",
+  "description": "One YAML file describes a test. Preconditions establish its starting state. Steps write tags, assert conditions, wait, capture values, use shared fragments and, in an attended spec, ask a person. Require checks readiness before writes; each creates parameterized cases. See https://github.com/zanotra/logicly-releases/wiki/Test-spec-reference. Run logicly test validate for project-aware checks.",
   "type": "object",
   "properties": {
     "version": {
@@ -11,7 +11,7 @@
         1,
         2
       ],
-      "description": "The format major this spec is written for: 1, or 2 for each, require, capture, restore, use and $names."
+      "description": "The format major this spec is written for: 1, or 2 for each, require, capture, restore, use, ask, attended, drives and $names."
     },
     "description": {
       "type": "string",
@@ -81,6 +81,18 @@
       "type": "boolean",
       "description": "Whether each case puts back every tag it set, when it ends however it ends, to what the tag held before its first write. true where absent; false leaves the tags as set. Version 2."
     },
+    "attended": {
+      "type": "boolean",
+      "description": "Whether a person takes part in each case: true for a spec with ask steps or driven tags, which only a run started attended runs; any other run leaves its cases out, not-run. false where absent. Version 2."
+    },
+    "drives": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/tagAddress"
+      },
+      "description": "The tags a person drives in each case, from a SCADA or an HMI: the target's models leave them alone while the case runs, and go on simulating everything downstream from what the person wrote. An attended spec's. Version 2."
+    },
     "preconditions": {
       "type": "array",
       "items": {
@@ -94,7 +106,7 @@
       "items": {
         "$ref": "#/definitions/step"
       },
-      "description": "The test itself: an ordered list of set, expect, wait and capture steps, and uses of fragments."
+      "description": "The test itself: an ordered list of set, expect, wait, capture and ask steps, and uses of fragments."
     }
   },
   "required": [
@@ -117,6 +129,8 @@
       "each": false,
       "require": false,
       "restore": false,
+      "attended": false,
+      "drives": false,
       "preconditions": {
         "type": "array",
         "items": {
@@ -132,6 +146,12 @@
                 "type": "object",
                 "required": [
                   "use"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "ask"
                 ]
               }
             ]
@@ -153,6 +173,12 @@
                 "type": "object",
                 "required": [
                   "use"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "ask"
                 ]
               }
             ]
@@ -463,6 +489,9 @@
         },
         {
           "$ref": "#/definitions/useStep"
+        },
+        {
+          "$ref": "#/definitions/askStep"
         }
       ]
     },
@@ -603,6 +632,76 @@
         "use"
       ],
       "additionalProperties": false
+    },
+    "askStep": {
+      "description": "A step that waits for a person: until conditions they bring about, read at every poll, or their answer. Bounded by within, 1800s where absent; one nobody settles ends the case error. Only in an attended spec, and only an attended run runs it. Version 2.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ask": {
+              "type": "string",
+              "description": "What the person is asked to do or to look at, as they read it in the viewer's run tab or the console of logicly test run --attended. An each name stands in it as $n."
+            },
+            "answer": {
+              "description": "What settles the ask: done (the person answers Done, or Failed with a note), where absent; yes-no (yes passes, no fails); or { value: <condition> }, a value the person types, compared as a condition compares a tag.",
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(done|yes-no)$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "$ref": "#/definitions/condition"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "within": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/duration"
+                }
+              ]
+            }
+          },
+          "required": [
+            "ask"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ask": {
+              "type": "string",
+              "description": "What the person is asked to do or to look at, as they read it in the viewer's run tab or the console of logicly test run --attended. An each name stands in it as $n."
+            },
+            "until": {
+              "$ref": "#/definitions/conditions"
+            },
+            "within": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/duration"
+                }
+              ]
+            }
+          },
+          "required": [
+            "ask",
+            "until"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

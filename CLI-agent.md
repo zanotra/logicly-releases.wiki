@@ -107,4 +107,8 @@ logicly agent status [OPTIONS]
 
 What the SCM says about this box's engine agent service, and what the agent last wrote
 
+The agent is `connecting`, `connected`, `disconnected` or `held`. `held` means the socket is open
+but the daemon is another release, so it routes nothing to this box; update the engine from its
+target in the viewer, or run `logicly upgrade --version <the daemon's release>` here.
+
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -90,6 +90,23 @@ With `--fail-fast`, execution stops after the first non-passing case, including 
 Use `-` instead of a path to read an unsaved spec from standard input.
 A saved path is easier to rerun and compare later.
 
+## Tests a person takes part in
+
+Some behaviour needs a person: pressing Start on the HMI, or reading what a screen shows.
+Mark the spec `attended: true` and give it `ask` steps; [Ask a person](Test-spec-reference#ask-a-person) has the fields.
+
+```sh
+logicly test run tests/specs --project MotorBench --target echo --attended
+```
+
+Each ask waits for an answer. In the terminal, type `done`, `yes`, `no`, the value you read, or `failed` followed by why.
+The run's page in the viewer shows the same ask with **Done**, **Yes** and **No**, or **Answer**, beside **Failed** and a note.
+The first answer, from either place, settles it. An ask with `until` is settled by the controller once its conditions hold.
+
+A run started from the viewer is always attended.
+Any other run leaves attended specs out, records them `not-run` and runs the rest, so a harness can hold attended specs and still run unattended, in CI for example.
+A run of nothing but attended specs exits `2`.
+
 ## Time and cleanup
 
 Durations use controller time. Echo tests step the clock; other targets use wall time.

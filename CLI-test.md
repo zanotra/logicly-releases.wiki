@@ -81,13 +81,14 @@ Run specs against a live target: pass 0, fail 1, setup-failed or error 2
 
 ### Options
 
-| Name                  | Description                                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `--failed-from <RUN>` | Run again the cases of this run that did not pass, by its id or a prefix only it starts with, each spec read afresh from the tree |
-| `--target <TARGET>`   | Which registered target to run against (default: the one registered, or with --failed-from the one that run used)                 |
-| `--project <PROJECT>` | Which registered project the spec belongs to (default: the one implied, or with --failed-from the one that run named)             |
-| `--fail-fast`         | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                       |
-| `--from <FROM>`       | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes      |
+| Name                  | Description                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--failed-from <RUN>` | Run again the cases of this run that did not pass, by its id or a prefix only it starts with, each spec read afresh from the tree              |
+| `--target <TARGET>`   | Which registered target to run against (default: the one registered, or with --failed-from the one that run used)                              |
+| `--project <PROJECT>` | Which registered project the spec belongs to (default: the one implied, or with --failed-from the one that run named)                          |
+| `--fail-fast`         | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                                    |
+| `--from <FROM>`       | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes                   |
+| `--attended`          | Run the attended specs too, each ask waiting for a person to answer it here or from the viewer. Without it they are left out, recorded not run |
 
 ## test follow
 

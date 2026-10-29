@@ -6,16 +6,18 @@ Download the [spec schema](https://raw.githubusercontent.com/wiki/zanotra/logicl
 
 ## Document fields
 
-| Field           | Required | Meaning                                                                     |
-| --------------- | -------- | --------------------------------------------------------------------------- |
-| `version`       | Yes      | `1` or `2`. Use `2` for names, fragments, `require`, `capture` or `restore` |
-| `description`   | No       | Plain-language purpose, shown in reports                                    |
-| `defaults`      | No       | Default assertion window and polling interval                               |
-| `each`          | No, v2   | Named value lists. Runs one case per combination                            |
-| `require`       | No, v2   | List of conditions checked once before any case writes                      |
-| `restore`       | No, v2   | Defaults to `true`. `false` leaves changes in place                         |
-| `preconditions` | No       | Steps that establish the starting state                                     |
-| `steps`         | Yes      | One or more test steps                                                      |
+| Field           | Required | Meaning                                                                           |
+| --------------- | -------- | --------------------------------------------------------------------------------- |
+| `version`       | Yes      | `1` or `2`. Use `2` for names, fragments, `require`, `capture`, `restore` or asks |
+| `description`   | No       | Plain-language purpose, shown in reports                                          |
+| `defaults`      | No       | Default assertion window and polling interval                                     |
+| `each`          | No, v2   | Named value lists. Runs one case per combination                                  |
+| `require`       | No, v2   | List of conditions checked once before any case writes                            |
+| `restore`       | No, v2   | Defaults to `true`. `false` leaves changes in place                               |
+| `attended`      | No, v2   | `true` for a spec a person takes part in. Only an attended run runs it            |
+| `drives`        | No, v2   | Tags the person drives. Models leave them alone while the spec runs               |
+| `preconditions` | No       | Steps that establish the starting state                                           |
+| `steps`         | Yes      | One or more test steps                                                            |
 
 Unknown fields are refused. The spec never names its target or models; select the target when running it.
 Version 1 uses the same basic steps and always restores.
@@ -37,13 +39,14 @@ Time is controller time, stepped on supported Echo runs and wall time elsewhere.
 
 Every entry has exactly one action:
 
-| Action        | Example                                   | Meaning                                                            |
-| ------------- | ----------------------------------------- | ------------------------------------------------------------------ |
-| `set`         | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                             |
-| `expect`      | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                        |
-| `wait`        | `wait: 500ms`                             | Delay                                                              |
-| `capture`, v2 | `capture: { before: Count }`              | Read values once for later use as `$before`                        |
-| `use`, v2     | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters |
+| Action        | Example                                   | Meaning                                                                   |
+| ------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| `set`         | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                    |
+| `expect`      | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                               |
+| `wait`        | `wait: 500ms`                             | Delay                                                                     |
+| `capture`, v2 | `capture: { before: Count }`              | Read values once for later use as `$before`                               |
+| `use`, v2     | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters        |
+| `ask`, v2     | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person) |
 
 `preconditions` accepts the same step grammar as `steps`.
 A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
@@ -178,6 +181,40 @@ A captured name holds the earlier value; it does not track later changes.
 It can be used only after capture, as a whole value in `set` or a condition.
 It cannot appear in an address or embedded text such as `"Batch $before"`.
 Captures made in preconditions remain available in steps.
+
+## Ask a person
+
+An attended spec asks a person to act or to judge, and the run waits for them:
+
+```yaml
+version: 2
+attended: true
+drives: [Motor.Cmd.Start]
+steps:
+  - ask: Press Start on the HMI
+    until: { Motor.Sts.Running: 1 }
+  - ask: Does the HMI show the motor running?
+    answer: yes-no
+    within: 60s
+  - ask: How fast does the HMI say the motor runs?
+    answer: { value: { gte: 1400 } }
+```
+
+An ask settles one way. `until` passes once its conditions hold on the controller, read at every
+poll like an `expect`. `answer` waits for the person instead: `done` (the default), `yes-no`, or
+`{ value: condition }`, which compares what they type as a condition compares a tag. They can
+always answer Failed, with a note, and the step fails. `within` bounds the wait, half an hour by
+default; an ask nobody settles in time ends the case `error`.
+
+Run attended specs with `logicly test run --attended`, or from the viewer, which always runs
+attended. The console reads answers from stdin (`done`, `yes`, `no`, a value, or `failed` and
+why) and the run's page shows buttons; the first answer from either settles the ask. Any other
+run leaves attended specs out, recorded `not-run` with the reason, and runs the rest.
+
+An attended case's controller time keeps pace with the wall, so a SCADA sees a running
+controller. While it runs, models drop their writes to each tag in `drives` and keep simulating
+everything else. On hardware only the case's own writes are restored, so the run says the
+person's may remain and exits 2.
 
 ## Restore
 

@@ -39,7 +39,7 @@ Right-click it for pinning, cross-references, watch actions, copying and annotat
 
 ## Keep several views open
 
-Routines and tag-reference views open in tabs.
+Routines, a scope's tags and tag-reference views open in tabs.
 Switch tabs without losing your place.
 
 Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.

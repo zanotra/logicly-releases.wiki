@@ -41,14 +41,14 @@ Logicly reads the RLL mnemonic text stored in an L5X rung.
 
 This rung has two parallel start paths, followed by a stop contact and the running coil.
 
-| Syntax                    | Meaning                                                 |
-| ------------------------- | ------------------------------------------------------- |
-| `XIC(Tag)`                | Instruction with one operand                            |
-| `MOV(Source,Destination)` | Instruction with several operands                       |
-| `NOP()`                   | Instruction with no operands                            |
-| `[path,path]`             | Parallel paths. Branches can nest                       |
-| `;`                       | End of rung                                             |
-| `?`                       | An unset operand where the instruction format allows it |
+| Syntax                     | Meaning                                                 |
+| -------------------------- | ------------------------------------------------------- |
+| `XIC(Tag)`                 | Instruction with one operand                            |
+| `MOVE(Source,Destination)` | Instruction with several operands                       |
+| `NOP()`                    | Instruction with no operands                            |
+| `[path,path]`              | Parallel paths. Branches can nest                       |
+| `;`                        | End of rung                                             |
+| `?`                        | An unset operand where the instruction format allows it |
 
 Keep rung text on one line. Store comments in the rung's separate comment field.
 Replace a complete rung rather than applying text patches to parts of an instruction.
