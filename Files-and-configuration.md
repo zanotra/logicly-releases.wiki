@@ -14,7 +14,7 @@ plant/
     specs/
     fragments/
   models/
-  harness.yaml
+  logicly.yaml
   .logicly/
     projects.json
     targets.json
@@ -24,7 +24,7 @@ Read the imported project's `TREE.md` before editing its file structure.
 It explains the root metadata, object fragments, ordering and stored-data conventions for that tree.
 Use an editor, coding agent or [Python transform](Python-project-reference); the viewer reads these files and refreshes automatically.
 
-Commit project files, specs, fragments, models, `harness.yaml` and workspace registrations together.
+Commit project files, specs, fragments, models, `logicly.yaml` and workspace registrations together.
 Keep a Git baseline before making changes you want to compare.
 
 ## Project register
@@ -65,31 +65,70 @@ than one.
 Names use letters, digits, `_` and `-`.
 The target's class is obtained from a live probe, not declared in this file.
 
-## Harness
+## Workspace file
 
-`harness.yaml` at the workspace root says what the workspace tests with:
+`logicly.yaml` at the workspace root holds what you configure for the workspace: its harness and what a check runs under.
+It is optional. Without it, every setting below takes its default.
 
 ```yaml
 version: 1
-project: ConveyorSim
-models:
-  - models/motor_feedback.py
-specs: tests/specs
+harness:
+  project: ConveyorSim
+  models:
+    - models/motor_feedback.py
+  specs: tests/specs
+check:
+  profile: strict
+  target: echo
+  severities:
+    validate.duplicate-writer: info
+  suppress:
+    - kind: validate.duplicate-writer
+      tag: Motor
+      reason: the jog and run routines never run together
+      until: 2027-03-31
 ```
+
+`version` is always `1`. A mistake is refused with the line it is on, by every command that reads the file.
+Editors can check it against [logicly.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/logicly.schema.json).
+
+### Harness
+
+The `harness` section says what the workspace tests with:
 
 | Key       | Meaning                                                                                             |
 | --------- | --------------------------------------------------------------------------------------------------- |
-| `version` | Always `1`.                                                                                         |
 | `project` | The registered project the specs resolve against. `test run` and `test validate` use it by default. |
 | `models`  | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.             |
 | `specs`   | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them. |
 
-Every key but `version` is optional. Without `specs`, or without the file, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
+Every key is optional. Without `specs`, or without the section, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
 Without `models`, runs host no models.
 Keep fragments outside every spec root.
 A command can run a spec outside the spec roots, but the viewer will not offer it there.
 
-Models once lived on targets, and spec roots in `.logicly/harnesses.json`. Logicly now refuses both and names `logicly harness init`, which writes `harness.yaml` from them and removes them. See [Upgrade a workspace to a harness](Plant-models#upgrade-a-workspace-to-a-harness).
+The harness once lived in `harness.yaml`, its models on targets and its spec roots in `.logicly/harnesses.json`. Logicly now refuses all three and names `logicly harness init`, which moves them into `logicly.yaml`. See [Upgrade a workspace to a harness](Plant-models#upgrade-a-workspace-to-a-harness).
+
+### Check
+
+The `check` section says what [`logicly check`](Check-a-change) runs under. A flag given to `check` overrides it for that run.
+
+| Key             | Meaning                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline`      | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer.        |
+| `target`        | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).               |
+| `profile`       | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                 |
+| `rules.profile` | The rules pack's profile. Naming one asks for the `rules` layer, which `strict` fails while no rules pack is installed.                                         |
+| `severities`    | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`. A validation error cannot be changed.                            |
+| `suppress`      | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date. |
+
+A suppression always has a reason. To suppress on one rung, write it in that rung's comment instead, so it moves with the rung:
+
+```text
+logicly: allow validate.duplicate-writer "the jog and run routines never run together"
+```
+
+A validation error can never be suppressed.
 
 ## Generated and local files
 
@@ -106,6 +145,7 @@ Models once lived on targets, and spec roots in `.logicly/harnesses.json`. Logic
 | `.logicly/state/runs.jsonl`          | Test case records                       |
 | `.logicly/state/verifications.jsonl` | Studio verification records             |
 | `.logicly/state/loads.jsonl`         | Successful downloads                    |
+| `.logicly/state/reports.jsonl`       | Check report sections                   |
 
 These are local or generated files and should be ignored by Git.
 Remote engines keep their own pairing and audit state; use the paths reported by that engine.

@@ -1,0 +1,375 @@
+{
+  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "logicly report",
+  "description": "What a check of one tree of one workspace produced: one section per layer, each with its results, coverage and verdict. See https://github.com/zanotra/logicly-releases/wiki/Results-and-history. Merge reports of separate jobs with logicly report merge.",
+  "type": "object",
+  "properties": {
+    "commit": {
+      "$ref": "#/$defs/Commit"
+    },
+    "schema_version": {
+      "$ref": "#/$defs/SchemaVersion"
+    },
+    "sections": {
+      "description": "One per layer, in the order `check` runs them, `review` last.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Section"
+      }
+    },
+    "tree_hash": {
+      "type": "string"
+    },
+    "workspace_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tree_hash",
+    "workspace_id",
+    "commit",
+    "sections"
+  ],
+  "$defs": {
+    "Applied": {
+      "description": "A severity a profile or an override changed, and which one did.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Severity"
+        },
+        "source": {
+          "type": "string"
+        },
+        "to": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "source"
+      ]
+    },
+    "Commit": {
+      "description": "The commit the tree was clean at, as its lower-case hex hash, or dirty when it was not clean at one.",
+      "type": "string",
+      "pattern": "^(dirty|[0-9a-f]{7,64})$"
+    },
+    "ComputedFrom": {
+      "description": "What a section was computed from.",
+      "type": "object",
+      "properties": {
+        "baseline_commit": {
+          "description": "Where the layer compares against a baseline.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_digest": {
+          "description": "The digest of the configuration the layer ran under.",
+          "type": "string"
+        },
+        "ide_revision": {
+          "description": "As the model records it, `36.11`, where it records one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree_hash": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tree_hash",
+        "workspace_id",
+        "configuration_digest"
+      ]
+    },
+    "Coverage": {
+      "description": "What a section covered, in its layer's words, and what it did not and why. Read per section,\nnever summed.",
+      "type": "object",
+      "properties": {
+        "checked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_checked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NotChecked"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checked",
+        "not_checked"
+      ]
+    },
+    "Layer": {
+      "description": "One checking subcommand, in the order `check` runs them; `review` is appended after.",
+      "type": "string",
+      "enum": [
+        "validate",
+        "changes",
+        "rules",
+        "test",
+        "review"
+      ]
+    },
+    "NotChecked": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "what",
+        "reason"
+      ]
+    },
+    "Result": {
+      "description": "One result of a layer, in the one shape every layer's results take.",
+      "type": "object",
+      "properties": {
+        "applied": {
+          "description": "Present where a profile or an override changed the severity.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Applied"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data": {
+          "description": "The layer's own, opaque to every other reader.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "kind": {
+          "description": "A stable dotted name the layer owns, `validate.duplicate-writer`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "message": {
+          "type": "string"
+        },
+        "ref": {
+          "description": "A program, routine, rung or element it sits on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "tag": {
+          "description": "A tag it sits on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "ref"
+          ]
+        },
+        {
+          "required": [
+            "tag"
+          ]
+        }
+      ],
+      "required": [
+        "kind",
+        "severity",
+        "message",
+        "data"
+      ]
+    },
+    "SchemaVersion": {
+      "description": "The version of this schema the report was written to; a reader refuses one it does not know, naming both.",
+      "type": "integer",
+      "const": 1
+    },
+    "Scope": {
+      "description": "What a suppression addresses: a rung inline, a routine or a tag in the workspace file, or its\nkind workspace-wide.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "workspace"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ref"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tag"
+          ]
+        }
+      ]
+    },
+    "Section": {
+      "description": "One layer's result for one tree at one baseline under one configuration. Immutable once\nwritten: a rerun adds a section, which replaces this one in a report and keeps this one's\n`computed_from` in its `history`.",
+      "type": "object",
+      "properties": {
+        "computed_from": {
+          "$ref": "#/$defs/ComputedFrom"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "history": {
+          "description": "What the sections this one replaced were computed from, oldest first. Only a merge writes\nit; a layer writes a section without one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComputedFrom"
+          }
+        },
+        "layer": {
+          "$ref": "#/$defs/Layer"
+        },
+        "layer_version": {
+          "description": "Which version of the layer wrote it, so a reader can tell one rules pack from the next.",
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Result"
+          }
+        },
+        "suppressed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Suppressed"
+          }
+        },
+        "verdict": {
+          "description": "The layer's own truth, from its results' severities as the configuration applied them: a\nfailed case is `fail` whatever any policy says.",
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "not_run"
+          }
+        }
+      },
+      "required": [
+        "layer",
+        "layer_version",
+        "computed_from",
+        "results",
+        "coverage",
+        "verdict",
+        "suppressed"
+      ],
+      "then": {
+        "properties": {
+          "coverage": {
+            "properties": {
+              "checked": {
+                "maxItems": 0
+              },
+              "not_checked": {
+                "maxItems": 1,
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "Severity": {
+      "description": "Ordered from least to most: an override that lowers a severity lowers it toward `info`.",
+      "type": "string",
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ]
+    },
+    "Suppressed": {
+      "description": "A suppression that applied: a reasoned decision that a kind does not count somewhere.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "source": {
+          "description": "Where it was written: a rung's comment, or the workspace file.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope",
+        "reason",
+        "source"
+      ]
+    },
+    "Verdict": {
+      "description": "A section's verdict. Nothing turns `not_run` into `pass`.",
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "warn",
+        "not_run"
+      ]
+    }
+  }
+}

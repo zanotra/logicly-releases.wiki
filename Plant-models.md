@@ -42,33 +42,34 @@ logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedbac
 logicly target add echo 192.0.2.10 --via studio
 ```
 
-Declare the model in `harness.yaml` at the workspace root, beside the project its specs resolve against:
+Declare the model in the `harness` section of `logicly.yaml` at the workspace root, beside the project its specs resolve against:
 
 ```yaml
 version: 1
-project: MotorBenchSim
-models:
-  - models/motor_feedback.py
+harness:
+  project: MotorBenchSim
+  models:
+    - models/motor_feedback.py
 ```
 
 Load `MotorBenchSim` onto a compatible Echo controller and put it in Run mode.
 Model paths are relative to the workspace root; list each file. Every run and sim hosts the harness's models, whichever target it is on.
-Models are refused on hardware-class targets. See [Files and configuration](Files-and-configuration#harness) for the rest of the file.
+Models are refused on hardware-class targets. See [Files and configuration](Files-and-configuration#workspace-file) for the rest of the file.
 
 ## Upgrade a workspace to a harness
 
-Models were once registered on a target with `target add --model`, and spec roots kept in `.logicly/harnesses.json`.
-Logicly now refuses both, naming this command:
+The harness was once kept in `harness.yaml`, models were registered on a target with `target add --model`, and spec roots kept in `.logicly/harnesses.json`.
+Logicly now refuses all three, naming this command:
 
 ```sh
 logicly harness init --project MotorBenchSim
 ```
 
-It writes `harness.yaml` from the targets' models and the spec root, then takes the models off the targets and removes `.logicly/harnesses.json`.
+It moves `harness.yaml` into the `harness` section of `logicly.yaml` and removes it. Otherwise it writes the section from the targets' models and the spec root, then takes the models off the targets and removes `.logicly/harnesses.json`.
 A target's `via` written as one name, as release 0.10.0 wrote it, is rewritten as a list of that name.
 `--project` may be left out where the workspace registers one project.
 It refuses, moving nothing, when two targets name different models or the old file names several spec roots: make them agree, then run it again.
-Commit `harness.yaml` with the rest of the workspace.
+Commit `logicly.yaml` with the rest of the workspace.
 
 ## Run interactively
 

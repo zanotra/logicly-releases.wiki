@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.12.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.13.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -18,13 +18,13 @@ logicly help test run
 | `-v`, `--version`, `-V` | Installed Logicly version                                        |
 
 Results go to stdout and diagnostics to stderr.
-`scripting run` forwards arguments to Python and refuses `--json`.
+`scripting run` forwards arguments to Python and refuses `--json`, as does `mcp`, whose stdout carries the Model Context Protocol, and `git clean`, `git textconv` and `git pre-commit`, whose stdout Git reads.
 Angle brackets in syntax mean a required argument; square brackets mean optional.
 Replace example paths, addresses and IDs with yours.
 
 Project commands normally choose `--project`, then the tree containing the current directory, then the workspace's only project.
 Controller commands choose `--target`, or the only registered target when supported.
-Commands that need a daemon generally start it automatically; history readers and local transforms can work without it.
+Commands that need a daemon generally start it automatically; history readers, `mcp`, `git` (all but `git clean`) and local transforms work without it.
 
 ## Installation and service
 
@@ -50,6 +50,7 @@ Commands that need a daemon generally start it automatically; history readers an
 | [explode](CLI-explode)     | Import L5X or ACD                                                              |
 | [implode](CLI-implode)     | Validate and export L5X or ACD                                                 |
 | [validate](CLI-validate)   | Static findings and coverage                                                   |
+| [check](CLI-check)         | Validate, changes and specs as one report, journaled, with a pass or fail exit |
 | [verify](CLI-verify)       | Compile through Studio and save the result                                     |
 | [convert](CLI-convert)     | Export for a newer Studio revision                                             |
 | [index](CLI-index)         | Project inventory and cross-reference index                                    |
@@ -57,6 +58,8 @@ Commands that need a daemon generally start it automatically; history readers an
 | [inspect](CLI-inspect)     | Tag, type, AOI and module definitions and uses                                 |
 | [changes](CLI-changes)     | Compare objects or rungs against commits or the last load                      |
 | [rung](CLI-rung)           | Read a project reference, render SVG, or inspect a live rung with `rung state` |
+| [mcp](CLI-mcp)             | Serve the project to a coding agent over MCP, read-only                        |
+| [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder              |
 
 ## Viewer and controller
 
@@ -74,13 +77,14 @@ Commands that need a daemon generally start it automatically; history readers an
 
 ## Testing and simulation
 
-| Command                | Purpose                                                      |
-| ---------------------- | ------------------------------------------------------------ |
-| [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests       |
-| [harness](CLI-harness) | Write the workspace's harness.yaml                           |
-| [history](CLI-history) | Query recorded runs, verifications, loads and simulations    |
-| [sim](CLI-sim)         | Run models interactively and read simulation history         |
-| [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls |
+| Command                | Purpose                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests             |
+| [harness](CLI-harness) | Write the harness section of the workspace's logicly.yaml          |
+| [history](CLI-history) | Query recorded runs, verifications, loads, simulations and reports |
+| [report](CLI-report)   | Merge check reports produced by separate jobs                      |
+| [sim](CLI-sim)         | Run models interactively and read simulation history               |
+| [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls       |
 
 ## Exit codes
 

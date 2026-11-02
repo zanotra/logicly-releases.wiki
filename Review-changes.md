@@ -1,7 +1,50 @@
 # Review changes
 
-Compare the current project with a Git baseline before exporting or loading it.
-The viewer reads Git history. Use your terminal or agent to commit, branch, merge or resolve conflicts.
+Review an agent's change before you merge it or load it: what it changed, whether it still validates, and how the specs ran, on one page.
+The viewer reads Git. Use your terminal or agent to commit, branch, merge or resolve conflicts.
+
+## Open the Review page
+
+Click **Review** on the activity rail. The page opens as a tab.
+
+![The Review page for a change that validates, with its specs passed](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-pass.png)
+
+| Part               | What it shows                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| Branch             | The branch, and the baseline it is measured against. Click the baseline to pick another            |
+| Tree               | The tree checked, and `clean at <commit>` or `dirty`                                               |
+| **Run check**      | Runs the check, specs included, on the tab's target                                                |
+| Verdict            | **PASS**, **WARN** or **FAIL**: what `logicly check --target` would exit with, under the profile   |
+| Validate … Specs   | One cell per layer: its verdict and what it found, or `not run` and why. Click a cell for coverage |
+| Changed            | One row per routine and tag the change touched, with a column per layer                            |
+| Not in this change | What the layers said of objects the change did not touch                                           |
+| Specs              | Each spec case, its verdict and the run that ran it                                                |
+
+Validate, Changes and Rules are read again whenever the tree or the baseline changes.
+Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
+Rules stay `not run` until a rules pack is installed, so the best verdict without one is **WARN**.
+The page always compares against the baseline you pick, even where `check.baseline` in [logicly.yaml](Files-and-configuration#check) names another for `logicly check`.
+
+## Read a change
+
+Expand a row to see its rung changes and every result on them.
+A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many rungs write and read it.
+
+![A rung that writes an undeclared tag: Validate fails, and Rules and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
+
+A validation finding fails the change and leaves Rules and Specs `not run`: fix it first.
+
+Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
+
+![Specs not run because no target is registered](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-no-target.png)
+
+## Open a routine
+
+Click a routine's name. Its ladder opens in another tab with **Changes** on.
+The line above the ladder says what each layer found in the routine, and each finding sits on its rung.
+**Review** on that line returns to the page.
+
+![A routine opened from the Review page, its finding on the added rung](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-routine.png)
 
 ## Show ladder changes
 
@@ -26,31 +69,31 @@ Baseline rungs are historical pictures and have no live values.
 
 ## Choose a baseline
 
-Click **Pick the baseline** beside the branch in the status bar.
+Click the baseline beside the branch on the Review page, or **Pick the baseline** beside the branch in the status bar.
 
 | Baseline             | Use it for                                              |
 | -------------------- | ------------------------------------------------------- |
 | Base branch          | The full branch change, including commits already made  |
 | HEAD                 | Uncommitted work                                        |
-| A selected commit    | Comparison with a specific checkpoint                   |
 | A target's last load | Changes since the commit last downloaded to that target |
+| A commit             | Comparison with a specific checkpoint                   |
+
+Pick a commit from the branch's history under **Commits**, or type a hash, tag or branch under **A commit**.
+A typed tag or branch is kept as the commit it named, so it stays put when the tag or branch moves.
+
+![The baseline picker on the Review page, with the branch's commits](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-baseline.png)
 
 The baseline is shared by the workspace and survives a daemon restart.
 On the base branch, the default is HEAD.
 If Git cannot find the requested baseline, the viewer explains the fallback.
 A last load made from dirty files cannot be reproduced by a commit.
 
-## Use the Git panel
+## Open other changes
 
-Open the project panel's **Git** tab.
-It groups objects under **Staged**, **Changes**, **Untracked** and, when needed, **Conflicts**.
-Select a routine to open its ladder comparison. Other objects open a text comparison.
+The project tree and the file tree mark every changed object and file, including data types, modules and specs.
+Select a marked object, or double-click a marked file, to open its comparison.
 
-Expand **Commits** to browse history, including merge lanes and upstream differences.
-Open a commit to compare its objects with its first parent.
-Use its menu to copy the hash or message, or choose **Set as baseline**.
-
-Ahead and behind counts reflect the last Git fetch. Logicly does not fetch automatically.
+Files stored through a Git filter, such as Git LFS, are compared as a checkout writes them. Logicly runs your Git, so the filter's tool must be installed. If Git cannot find it, the error names the PATH Git ran with.
 
 ## Read a text comparison
 
@@ -64,6 +107,7 @@ A conflicted ladder file is available as text until it can be parsed again.
 ## Terminal comparisons
 
 ```sh
+logicly check --target echo
 logicly changes
 logicly changes MainProgram/Main --against HEAD
 logicly changes --at <new-commit> --against <old-commit>
@@ -73,4 +117,4 @@ logicly changes --against last-load --target echo
 These command options do not change the viewer's baseline.
 Visual review does not replace validation, Studio verification or behavior testing.
 
-[Changes command](CLI-changes) · [Validate and export](Validate-and-export)
+[Check a change](Check-a-change) · [Changes command](CLI-changes) · [Validate and export](Validate-and-export)

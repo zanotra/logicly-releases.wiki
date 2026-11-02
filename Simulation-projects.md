@@ -22,6 +22,28 @@ logicly rung MainProgram/IOMap --project ConveyorSim
 In this example, the input reference `Local:1:I.Data.0` becomes `SIM_Local_1_I.Data.0`, and the output becomes `SIM_Local_2_O.Data.0`.
 These are controller tags in the generated project, available for simulated I/O.
 
+A consumed tag loses its producer when the copy removes the module that produces it, so the copy makes it an ordinary controller tag of the same type.
+A model can own and write it in place of the other controller.
+
+## Link two controllers
+
+Two controllers that exchange produced and consumed tags can both run on one Echo box.
+Register a target for each Echo controller, then keep each project's module for the other controller with `--link`:
+
+```sh
+logicly target add LineCtl 192.0.2.81 --via Echo-pc --via Studio-pc
+logicly target add SkidCtl 192.0.2.82 --via Echo-pc --via Studio-pc
+logicly project sim LineCtl --link SkidPeer=SkidCtl
+logicly project sim SkidCtl --link LinePeer=LineCtl
+```
+
+Each linked module stays in the copy with the partner target's address and keying turned off, and the tags consumed through it stay consumed.
+Load each copy onto its own target, and the two exchange data over Echo as the real controllers do.
+A rebuild keeps the links and follows a target to its current address.
+
+Only a controller module on one of the local controller's Ethernet ports can be linked.
+The copy refuses a link together with `--processor` or `--revision`, and refuses a safety tag consumed through a link.
+
 Supported retargeting families are CompactLogix 5380 and ControlLogix 5580, including the catalog forms accepted by the command.
 Revision conversion cannot downgrade the parent.
 Retargeting refuses safety logic, motion tags, redundancy and module-bound tasks.
@@ -39,13 +61,14 @@ logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedbac
 
 The model's `tags` declarations become controller tags in the derived project.
 They are not added to the parent project.
-Declare the same model in the workspace's `harness.yaml` to run it on the emulator:
+Declare the same model in the `harness` section of the workspace's `logicly.yaml` to run it on the emulator:
 
 ```yaml
 version: 1
-project: MotorBenchSim
-models:
-  - models/motor_feedback.py
+harness:
+  project: MotorBenchSim
+  models:
+    - models/motor_feedback.py
 ```
 
 The [Examples](Examples) page provides the model and explains which project to use.

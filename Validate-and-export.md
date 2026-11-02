@@ -19,18 +19,19 @@ The screenshot shows a deliberate misspelling of `LineRunning` in the demo.
 
 ## What validation checks
 
-| Rule               | Checks                                                             |
-| ------------------ | ------------------------------------------------------------------ |
-| `rung-syntax`      | Ladder text structure                                              |
-| `reference`        | Supported tag, member, array, bit, alias and module references     |
-| `arity`            | Instruction operand counts                                         |
-| `operand-type`     | Known operand types, constant operands and writes to constant tags |
-| `language`         | Instructions used in an unsupported routine language               |
-| `renamed-mnemonic` | Mnemonics Logix renamed, in a project at 36 or later               |
-| `jsr-target`       | Called routine names                                               |
-| `duplicate-tag`    | Duplicate declarations within a scope                              |
-| `data-type-layout` | Hidden BOOL storage layout in data types                           |
-| `duplicate-writer` | Multiple OTE writers to a bit. This is a warning                   |
+| Rule                | Checks                                                             |
+| ------------------- | ------------------------------------------------------------------ |
+| `rung-syntax`       | Ladder text structure                                              |
+| `reference`         | Supported tag, member, array, bit, alias and module references     |
+| `arity`             | Instruction operand counts                                         |
+| `operand-type`      | Known operand types, constant operands and writes to constant tags |
+| `language`          | Instructions used in an unsupported routine language               |
+| `renamed-mnemonic`  | Mnemonics Logix renamed, in a project at 36 or later               |
+| `jsr-target`        | Called routine names                                               |
+| `duplicate-tag`     | Duplicate declarations within a scope                              |
+| `consumed-producer` | The producer module each consumed tag names is in the project      |
+| `data-type-layout`  | Hidden BOOL storage layout in data types                           |
+| `duplicate-writer`  | Multiple OTE writers to a bit. This is a warning                   |
 
 Errors block export, Studio verification, download and test execution.
 Duplicate-writer warnings remain visible but do not block those operations.

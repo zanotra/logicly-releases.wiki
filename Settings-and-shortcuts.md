@@ -13,7 +13,7 @@ Each section states whether it applies to everyone using the daemon or only this
 | Engines       | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release | Server           |
 | HTTPS         | Current certificate, daemon CA download and custom certificate                                           | Server           |
 | Scripting     | Whether scripting is ready, and setting it up                                                            | Server           |
-| Agent skill   | Whether Logicly's instructions for Claude Code are installed for your user, and installing them          | Server           |
+| Agent skill   | Whether Logicly's instructions for your agents are installed for your user, and installing them          | Server           |
 | Updates       | Availability, automatic check preference and updating the server with its Windows engines                | Server           |
 | Notifications | Completion alerts for long jobs started here                                                             | This browser/app |
 

@@ -7,31 +7,31 @@ An editor, AI agent or Python script changes the project files. The viewer refre
 
 ## Find your way around
 
-| Area           | Use it to                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| Breadcrumbs    | Switch workspace or project, add a project or remove this one                                 |
-| Activity rail  | Open a side panel view, or Settings at its foot                                               |
-| Side panel     | Browse the project's structure, files, Git changes, findings and tests, and work with targets |
-| Main area      | Read routines, tag references, definitions and files                                          |
-| Inspector      | Read a selection, manage pins and watch tags                                                  |
-| Header actions | Search, verify, export, convert, select a target and go online                                |
-| Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications                   |
-| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms                   |
+| Area           | Use it to                                                                        |
+| -------------- | -------------------------------------------------------------------------------- |
+| Breadcrumbs    | Switch workspace or project, add a project or remove this one                    |
+| Activity rail  | Open a side panel view or the Review page, or Settings at its foot               |
+| Side panel     | Browse the project's structure, files, findings and tests, and work with targets |
+| Main area      | Read routines, tag references, definitions and files                             |
+| Inspector      | Read a selection, manage pins and watch tags                                     |
+| Header actions | Search, verify, export, convert, select a target and go online                   |
+| Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications      |
+| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms      |
 
 Hover over an icon to see its action name.
 In a narrow window, **Verify**, **Implode** and **Convert revision** are under **More actions** (the `...` button).
-The settings pages list their sections down the left; **Navigation** widens that list to show their names.
+The settings pages list their sections down the left. In a narrow window, **Settings** opens on that list, and each section's **Settings** link returns to it.
 
 ## The activity rail
 
 The icons down the window's left edge each open one view of the side panel:
-**Project**, **Files**, **Git**, **Findings**, **Tests** and **Targets**.
+**Project**, **Files**, **Findings**, **Tests** and **Targets**.
+**Review**, between **Files** and **Findings**, opens the [Review page](Review-changes) as a tab instead.
 Press the open view's icon, or `Alt+[`, to hide the side panel; the rail stays.
 An icon carries a count when its view has something to look at:
 
 | Icon     | Count                                              |
 | -------- | -------------------------------------------------- |
-| Git      | Files changed against the baseline                 |
 | Findings | Findings against the project                       |
 | Tests    | `…` while a run goes, else the last run's failures |
 | Targets  | `!` while a target in this workspace is armed      |

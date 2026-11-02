@@ -15,6 +15,8 @@ The default host is `0.0.0.0`. Remote access uses HTTPS and a token. Use `127.0.
 
 If a daemon already runs, `start` reuses it. Stop it before changing its host or port. `--foreground` keeps it attached to the terminal. Its output omits the token.
 
+On macOS, a daemon `start` detaches also gets your login shell's PATH, so the tools Git runs, such as Git LFS, are found when the desktop app starts it. A `--foreground` daemon keeps the PATH it was started with.
+
 See [Network access](Network-access) and [Desktop app](Desktop-app).
 
 ## start

@@ -29,17 +29,21 @@ Run the last command inside the intended workspace.
 
 ## Workspace and project
 
-| Symptom                           | Check or action                                                                                      |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Workspace unavailable             | Restore its drive/path, or remove its registration if no longer needed                               |
-| Command asks for a project        | Run inside its tree or add `--project <name>`                                                        |
-| Explode destination is not empty  | Choose a new empty destination. Import does not merge into an existing tree                          |
-| No Git comparison                 | Install Git, configure your identity and create a first commit. Read any Git warning from import     |
-| Changes appear clean unexpectedly | Check the selected baseline and any unreadable-baseline message. HEAD shows only uncommitted changes |
-| Ladder will not draw              | Read the parse error or open the text view. Resolve Git conflict markers in your editor              |
-| Export/verify/download blocked    | Open Findings, fix errors and validate again. Read coverage as well as the count                     |
-| Verification badge is stale       | The current tree differs from the verified hash. Verify the edited project again                     |
-| No tests in the Tests view        | Check `specs` in `harness.yaml`, or `tests/specs/` and `specs/`; keep fragments outside spec roots   |
+| Symptom                           | Check or action                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Workspace unavailable             | Restore its drive/path, or remove its registration if no longer needed                                      |
+| Command asks for a project        | Run inside its tree or add `--project <name>`                                                               |
+| Explode destination is not empty  | Choose a new empty destination. Import does not merge into an existing tree                                 |
+| Explode refused: already exploded | The file is a newer backup of a registered project. Replace it: **Replace** in its menu, or `--replace`     |
+| No Git comparison                 | Install Git, configure your identity and create a first commit. Read any Git warning from import            |
+| Changes appear clean unexpectedly | Check the selected baseline and any unreadable-baseline message. HEAD shows only uncommitted changes        |
+| Ladder will not draw              | Read the parse error or open the text view. Resolve Git conflict markers in your editor                     |
+| Export/verify/download blocked    | Open Findings, fix errors and validate again. Read coverage as well as the count                            |
+| Verification badge is stale       | The current tree differs from the verified hash. Verify the edited project again                            |
+| No tests in the Tests view        | Check `harness: specs` in `logicly.yaml`, or `tests/specs/` and `specs/`; keep fragments outside spec roots |
+| `harness.yaml is no longer read`  | Run `logicly harness init` to move it into `logicly.yaml`, then commit `logicly.yaml`                       |
+| `logicly.yaml is refused`         | Fix the line each refusal names. A validation error cannot be overridden or suppressed: fix the rung        |
+| `check` refuses a target          | Start the daemon with `logicly start`, or check without `--target` and `check.target`                       |
 
 ## Controller and tests
 

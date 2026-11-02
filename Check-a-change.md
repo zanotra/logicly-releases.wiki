@@ -1,0 +1,108 @@
+# Check a change
+
+Check a branch before you merge it or load it: validation, what changed against the baseline, and the specs on a target, in one report.
+
+## Run a check
+
+```sh
+logicly check
+```
+
+```text
+validate (version 1): pass
+  checked: rung syntax under the shape grammar; …
+
+changes (version 1): pass
+  info MainProgram/Main:1 changes.rung: XIC(LineRunning)OTE(Motor.Start); → XIC(LineRunning)XIO(Motor.Stop)OTE(Motor.Start);
+  info tag LineRunning changes.tag: 1 writing and 3 reading uses
+  info tag Motor changes.tag: 2 writing and 3 reading uses
+  checked: the rungs of every ladder routine against 914c6c64c69b (the merge-base with main)
+
+rules (version 1): not_run
+  not checked: rules (no rules pack is installed)
+
+test (version 1): not_run
+  not checked: test (no target: name one with --target or check.target)
+
+warn under the default profile: report c9ef287b12d7, clean at dc294c1
+```
+
+Each layer writes its own section. Read a section's `checked` and `not checked` lines to see what it covered; a layer not run says why, and is never a pass.
+
+| Layer      | What it checks                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `validate` | The tree, as [Validate and export](Validate-and-export) does. Always runs                                     |
+| `changes`  | Every rung added, removed or modified against the baseline, and who reads and writes each tag those rungs use |
+| `rules`    | Not run until a rules pack is installed                                                                       |
+| `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
+
+A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
+
+To run the specs, start the daemon and name a target:
+
+```sh
+logicly start
+logicly check --target echo
+```
+
+`check` exits `0` when the report passes or only warns, `1` when it fails, and `2` when no check could be made. See [check](CLI-check).
+
+## Profiles
+
+`check.profile` in [logicly.yaml](Files-and-configuration#check) decides what fails:
+
+| Result                                             | `default`      | `strict`                                                              |
+| -------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| A validation finding                               | fail           | fail                                                                  |
+| A validation warning, such as a bit two OTEs write | warn, exit `0` | fail                                                                  |
+| A spec case that failed                            | fail           | fail                                                                  |
+| A layer not run                                    | warn, exit `0` | fail, where `logicly.yaml` asks for that layer and no flag skipped it |
+
+`check.target` asks for `test`, and `check.rules.profile` for `rules`. A section shows a severity the profile or `logicly.yaml` changed, such as `(warning raised to error by profile strict)`.
+
+The viewer and every other command still stop nothing on a validation warning, whatever the profile.
+
+## Suppress a result
+
+Write the reason in the rung's comment, so it moves with the rung:
+
+```text
+logicly: allow validate.duplicate-writer "the jog and run routines never run together"
+```
+
+Or, for a routine, a tag or the whole workspace, list it under `check.suppress` in [logicly.yaml](Files-and-configuration#check). Each suppression names its kind and needs a reason. A suppressed result is listed under its section with that reason.
+
+A validation error is never suppressed or lowered: fix it. A rung comment that tries, or gives no reason in double quotes, is reported as a `validate.suppression` warning on that rung.
+
+## Check in CI
+
+```sh
+logicly check --skip test --base origin/main --report report.json
+```
+
+Keep `report.json` with the build. On GitHub, the logicly action does this for you: see [Check in GitHub Actions](Check-in-GitHub-Actions).
+
+A hosted runner reaches no daemon, so skip `test` there: a check that names a target with no daemon running exits `2`. To run the specs too, run the whole check, without `--skip`, on a runner beside the daemon: see [Run specs in CI](Run-specs-in-CI). Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
+
+## Result kinds
+
+Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name.
+
+| Kind                        | Layer      | Severity               | Meaning                                                                        |
+| --------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------ |
+| `validate.rung-syntax`      | `validate` | error                  | Rung text that does not parse                                                  |
+| `validate.reference`        | `validate` | error                  | A tag, member, module or alias target that is not there                        |
+| `validate.arity`            | `validate` | error                  | An instruction given too many or too few operands                              |
+| `validate.operand-type`     | `validate` | error                  | An operand of a type the instruction does not take, or a write into a constant |
+| `validate.jsr-target`       | `validate` | error                  | A JSR to a routine that is not there                                           |
+| `validate.duplicate-tag`    | `validate` | error                  | Two tags of one name in one scope                                              |
+| `validate.data-type-layout` | `validate` | error                  | A data type's hidden BOOL host out of place                                    |
+| `validate.language`         | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block      |
+| `validate.renamed-mnemonic` | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                    |
+| `validate.duplicate-writer` | `validate` | warning                | A bit two or more OTEs write                                                   |
+| `validate.suppression`      | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                      |
+| `changes.rung`              | `changes`  | info                   | A rung added, removed or modified, with its text before and after              |
+| `changes.routine`           | `changes`  | info                   | A structured text, function block or SFC routine that changed                  |
+| `changes.tag`               | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                     |
+| `test.case`                 | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails        |
+| `test.spec`                 | `test`     | error                  | A spec that does not validate, so no case ran                                  |

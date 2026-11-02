@@ -12,7 +12,11 @@
 - [Viewer tour](Viewer-tour)
 - [Browse a project](Browse-a-project)
 - [Work with an AI agent](AI-agent)
+- [Connect a coding agent](Connect-a-coding-agent)
 - [Review changes](Review-changes)
+- [Check a change](Check-a-change)
+- [Check in GitHub Actions](Check-in-GitHub-Actions)
+- [Commit an ACD repository](Commit-an-ACD-repository)
 - [Validate and export](Validate-and-export)
 
 **Connect and test**
@@ -26,12 +30,14 @@
 - [Simulation projects](Simulation-projects)
 - [Plant models](Plant-models)
 - [Run tests](Run-tests)
+- [Run specs in CI](Run-specs-in-CI)
 - [Results and history](Results-and-history)
 
 **Reference**
 
 - [CLI commands](Command-reference)
 - [Test spec format](Test-spec-reference)
+- [GitHub Action](GitHub-Action-reference)
 - [Python automation](Python-automation)
 - [References and rung text](References-and-rung-text)
 - [Settings and shortcuts](Settings-and-shortcuts)

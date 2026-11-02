@@ -7,12 +7,12 @@ Install Logicly instructions for your coding agent.
 ```sh
 logicly skills install --user
 logicly skills install
-logicly skills install --into .agents/skills
+logicly skills install --into path/to/skills
 ```
 
 ## What to know
 
-`--user` installs into `~/.claude/skills`, which Claude Code reads in every project; **Settings > Agent skill** does the same. Otherwise the default destination is `.claude/skills` under the current directory. Use the directory your agent actually reads.
+The install writes a copy into `.agents/skills`, which Codex, Cursor, Gemini CLI, OpenCode, Copilot and Amp read, and one into `.claude/skills`, which Claude Code reads, under the current directory. `--user` writes the same two below your home directory, which agents read in every project; **Settings > Agent skill** does the same. `--into` writes one directory instead, for an agent that reads neither. If one directory cannot be written, the command names it and the one it did write, and exits 2.
 
 Installation replaces the bundled skill directory as a whole. Keep project conventions outside it. Run this again after upgrading Logicly. See [Work with an AI agent](AI-agent).
 
@@ -24,9 +24,9 @@ logicly skills [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------- |
-| `install` | Copy the skills of the pack that came with this CLI into a repo, replacing what an earlier install left |
+| Name      | Description                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `install` | Copy the skills of the pack that came with this CLI into a repo, for every agent, replacing what an earlier install left |
 
 ## skills install
 
@@ -34,13 +34,13 @@ logicly skills [OPTIONS] <COMMAND>
 logicly skills install [OPTIONS]
 ```
 
-Copy the skills of the pack that came with this CLI into a repo, replacing what an earlier install left
+Copy the skills of the pack that came with this CLI into a repo, for every agent, replacing what an earlier install left
 
 ### Options
 
-| Name           | Description                                                                            |
-| -------------- | -------------------------------------------------------------------------------------- |
-| `--into <DIR>` | Where the skills go (default: .claude/skills)                                          |
-| `--user`       | Install for this user, into ~/.claude/skills, which Claude Code reads in every project |
+| Name           | Description                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `--into <DIR>` | The one directory the skills go in (default: .agents/skills and .claude/skills)                       |
+| `--user`       | Install for this user, into ~/.agents/skills and ~/.claude/skills, which agents read in every project |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

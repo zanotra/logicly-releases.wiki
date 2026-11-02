@@ -16,7 +16,26 @@ Create the workspace first. The default destination is the controller name from 
 
 Outside an existing Git repository, explode creates a repository and initial commit when Git and your author identity are available. A Git failure leaves the imported project usable and reports how to finish setup. `--no-git` skips repository creation.
 
-ACD import needs a Windows engine with Studio and its SDK. Importing an already registered controller name repoints that project at the new folder and reports a warning. It does not merge the two trees.
+ACD import needs a Windows engine with Studio and its SDK. Importing an already registered controller name into another folder repoints that project at the new folder and reports a warning. It does not merge the two trees.
+
+## Replace a project with a newer backup
+
+A newer export or ACD backup of a project you already exploded goes in place of its tree with `--replace`:
+
+```sh
+logicly explode /path/to/Conveyor-site.L5X --replace Conveyor
+```
+
+The new tree is written in the old tree's folder, so `logicly changes` and the viewer's [Review page](Review-changes) show what the backup changed against the last commit. A plain explode of that file is refused, and the error names the `--replace` command to run.
+
+- The old tree's files that git cannot bring back are counted first. The replacement is refused while there are any; commit them, or add `--force` to lose them.
+- If the controller was renamed, the project is registered under its new name, and its pins follow it. A name another project is registered under is refused.
+- Pins whose rung, tag or routine the new tree no longer has are cleared, and so are watched tags that no project declares any more. The output lists each one.
+- The project's verifications and ACD implodes and converts are stopped first. A download of it refuses the replacement until it ends.
+- A simulation project is rebuilt with `logicly project sim`, not replaced.
+- `--replace` takes no `--dest`. Inside an existing repository nothing is committed; in a workspace with none, a repository is made as for any explode unless `--no-git` is given.
+
+In the viewer, choose **Replace** from the project's breadcrumb menu. See [Workspaces and projects](Workspaces-and-projects#replace-a-project-with-a-newer-backup).
 
 See [First project](First-project) and [Workspaces and projects](Workspaces-and-projects).
 
@@ -34,9 +53,11 @@ logicly explode [OPTIONS] <file>
 
 ### Options
 
-| Name            | Description                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--dest <DEST>` | Where the tree goes (default: a directory named after the project)                                                                                                  |
-| `--no-git`      | Leave a workspace no repository holds without one. By default such a workspace is made a repository at its root, with the register and the tree as its first commit |
+| Name                  | Description                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dest <DEST>`       | Where the tree goes (default: a directory named after the project)                                                                                                  |
+| `--no-git`            | Leave a workspace no repository holds without one. By default such a workspace is made a repository at its root, with the register and the tree as its first commit |
+| `--replace <project>` | Replace this registered project's tree with the file's, in the same directory: for a newer backup of the same project, whose controller may since have been renamed |
+| `--force`             | With `--replace`, replace a tree holding files git cannot bring back                                                                                                |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

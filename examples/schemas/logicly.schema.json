@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/logicly.schema.json",
+  "title": "logicly workspace file",
+  "description": "logicly.yaml at a workspace's root: the harness its specs run with, and what logicly check runs under. See https://github.com/zanotra/logicly-releases/wiki/Files-and-configuration. logicly refuses the file for what this schema refuses, each problem at its line.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1,
+      "description": "The workspace file's version: 1."
+    },
+    "harness": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "^.+$",
+          "description": "The registered project the specs resolve against."
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+\\.py$",
+            "description": "A model's .py file, from the workspace root and /-separated."
+          },
+          "description": "The models that stand in for the plant an emulator lacks, which every run and sim of the workspace hosts."
+        },
+        "specs": {
+          "type": "string",
+          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$",
+          "description": "The spec root, from the workspace root and /-separated; without it, tests/specs and specs, each that is there."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The harness: the project the workspace's specs resolve against, the models that stand in for the plant, and the spec root."
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "baseline": {
+          "type": "string",
+          "pattern": "^(base-branch|head)$",
+          "description": "What the changes layer compares against: the merge-base with the base branch, or HEAD. Without it, the workspace's own pick; --base overrides both for one run."
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^.+$",
+          "description": "The registered target the test layer runs specs on; without it, and without --target, test is not run."
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^(default|strict)$",
+          "description": "The severities a check starts from: default, or strict, which fails on validation warnings and on a layer this file asks for that did not run."
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "pattern": "^.+$",
+              "description": "The rules pack's profile, which asks for the rules layer."
+            }
+          },
+          "required": [
+            "profile"
+          ],
+          "additionalProperties": false,
+          "description": "What the rules layer runs under."
+        },
+        "severities": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^(validate|rules)(\\.[a-z0-9][a-z0-9-]*)+$",
+            "description": "A kind: validate.<rule> or rules.<rule>."
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(error|warning|info)$",
+            "description": "The severity the kind's results take in place of the profile's: raised freely, lowered only to the kind's floor."
+          },
+          "description": "Each kind's severity in place of its profile's. A validation error's is fixed."
+        },
+        "suppress": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^(validate|rules)(\\.[a-z0-9][a-z0-9-]*)+$",
+                "description": "The kind it suppresses: validate.<rule> or rules.<rule>."
+              },
+              "routine": {
+                "type": "string",
+                "pattern": "^[^/]+/[^/]+$",
+                "description": "The routine it holds in, <Program>/<Routine> or AOI:<AOI>/<Routine>; with neither routine nor tag it holds workspace-wide."
+              },
+              "tag": {
+                "type": "string",
+                "pattern": "^.+$",
+                "description": "The tag it holds on."
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "^.+$",
+                "description": "Why the kind does not count here. Required."
+              },
+              "until": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+                "description": "The last day it holds, YYYY-MM-DD; after it the kind counts again."
+              }
+            },
+            "required": [
+              "kind",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "description": "A reasoned decision that a kind does not count in a routine, on a tag, or with neither workspace-wide. A rung is suppressed in its own comment: logicly: allow <kind> \"<reason>\"."
+          },
+          "description": "The suppressions that hold beyond a rung's own."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What logicly check runs under."
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false
+}
