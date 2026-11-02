@@ -60,7 +60,7 @@ The viewer's breadcrumb menus switch workspaces and projects.
 
 ## Remove a project
 
-Use its project menu or workspace tile, or:
+Choose **Remove** from the project's breadcrumb menu, or:
 
 ```sh
 logicly project remove Conveyor

@@ -226,7 +226,7 @@ Read the restore and cleanup outcomes in the result.
 
 ## Shared fragments
 
-Save shared setup sequences outside harness roots, usually under `tests/fragments/`:
+Save shared setup sequences outside the spec roots, usually under `tests/fragments/`:
 
 ```yaml
 version: 2
@@ -263,7 +263,7 @@ A spec's `each` names can be passed through `with`; a capture can supply a value
 
 Expanded steps inherit their phase, restore policy and default window from the spec.
 Reports name the fragment source alongside the compiled step index.
-A fragment inside a harness root is refused because the harness would otherwise list it as a test.
+A fragment inside a spec root is refused because the Tests view would otherwise list it as a test.
 
 ## What validation proves
 

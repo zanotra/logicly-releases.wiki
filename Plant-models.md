@@ -34,17 +34,41 @@ Each file defines one `logicly.model.Model` subclass.
 `turn.deltaSeconds` is elapsed controller time in seconds; it is zero on the first tick.
 `logicly.model.write` queues a batch of writes until the turn ends.
 
-## Prepare and register
+## Prepare and declare
 
 ```sh
-logicly python prepare
+logicly scripting prepare
 logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedback.py
-logicly target add echo 192.0.2.10 --via studio --model models/motor_feedback.py
+logicly target add echo 192.0.2.10 --via studio
+```
+
+Declare the model in `harness.yaml` at the workspace root, beside the project its specs resolve against:
+
+```yaml
+version: 1
+project: MotorBenchSim
+models:
+  - models/motor_feedback.py
 ```
 
 Load `MotorBenchSim` onto a compatible Echo controller and put it in Run mode.
-Model paths are relative to the workspace root. Repeat `--model` for several files.
-Models are refused on hardware-class targets.
+Model paths are relative to the workspace root; list each file. Every run and sim hosts the harness's models, whichever target it is on.
+Models are refused on hardware-class targets. See [Files and configuration](Files-and-configuration#harness) for the rest of the file.
+
+## Upgrade a workspace to a harness
+
+Models were once registered on a target with `target add --model`, and spec roots kept in `.logicly/harnesses.json`.
+Logicly now refuses both, naming this command:
+
+```sh
+logicly harness init --project MotorBenchSim
+```
+
+It writes `harness.yaml` from the targets' models and the spec root, then takes the models off the targets and removes `.logicly/harnesses.json`.
+A target's `via` written as one name, as release 0.10.0 wrote it, is rewritten as a list of that name.
+`--project` may be left out where the workspace registers one project.
+It refuses, moving nothing, when two targets name different models or the old file names several spec roots: make them agree, then run it again.
+Commit `harness.yaml` with the rest of the workspace.
 
 ## Run interactively
 
@@ -64,12 +88,12 @@ A viewer-started simulation continues after you close the page; stop it in the s
 
 ## Use models in tests
 
-Run a test against the modelled target as usual. Do not name models inside the spec.
+Run a test against the emulator as usual. Do not name models inside the spec: the harness names them.
 Each case gets fresh model instances.
-On Echo, tests step controller time and wait for model writes before advancing again.
-On wall-clock targets, a busy model can skip polls. The next tick's `deltaSeconds` includes that elapsed time and `skippedPolls` reports the count.
+Tests step Echo's controller time and wait for model writes before advancing again. A run whose target no engine can step that way is refused before anything is held.
+In a simulation, which runs on the wall clock, a busy model can skip polls. The next tick's `deltaSeconds` includes that elapsed time and `skippedPolls` reports the count.
 
-The fastest polling interval is 100 ms. Models on one target share the fastest requested interval and all tick on each delivered poll.
+The fastest polling interval is 100 ms. A harness's models share the fastest requested interval and all tick on each delivered poll.
 Exceptions, refused model writes and turns exceeding `tickDeadlineSeconds` end a case as `error`.
 A hosted model fault also stops the remaining cases, even with fail-fast off; those cases are recorded as `not-run`.
 Read model logs, rates and skipped polls in the result.

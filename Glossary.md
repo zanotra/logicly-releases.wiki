@@ -17,7 +17,8 @@
 | Explode         | Import one L5X or ACD into an editable project tree                                                       |
 | Finding         | A validation error or warning with a location and rule                                                    |
 | Fragment        | Reusable test steps inserted with `use`; not an independent test                                          |
-| Harness         | A directory of test specs run as a group                                                                  |
+| Harness         | `harness.yaml`: the project a workspace's specs resolve against, its models and its spec root             |
+| Spec root       | The directory whose `.yaml` and `.yml` files are the workspace's specs                                    |
 | Hold            | Exclusive run ownership, or simulation ownership that permits interactive writes; not hardware permission |
 | Implode         | Validate and gather a project tree into L5X or ACD                                                        |
 | L5X             | Studio 5000's XML export format                                                                           |
@@ -29,8 +30,8 @@
 | Quality         | Whether a reading is current, stale, absent or in error                                                   |
 | Reference       | An address within a project, such as `MainProgram/Main:0`                                                 |
 | RLL             | Relay ladder logic, represented by rung mnemonic text                                                     |
-| Run             | One invocation of one spec or a harness, with recorded cases and results                                  |
-| Simulation      | Interactive execution of a target's models, without a test verdict                                        |
+| Run             | One invocation of one spec or a directory of specs, with recorded cases and results                       |
+| Simulation      | Interactive execution of the harness's models against a target, without a test verdict                    |
 | Snapshot        | Saved Echo logic, data, time and execution state                                                          |
 | Spec            | YAML describing writes and sampled assertions                                                             |
 | Target          | Saved connection name for a controller or emulator                                                        |

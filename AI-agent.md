@@ -4,13 +4,19 @@ Your agent edits the workspace files. Logicly gives you a shared view of those e
 
 ## Connect your agent
 
-From the workspace folder:
+Open **Settings > Agent skill** and choose **Install**. This installs Logicly's instructions for your user, in `~/.claude/skills` on the server's machine, where Claude Code reads them in every project.
+From a terminal on that machine, the same is:
+
+```sh
+logicly skills install --user
+```
+
+To keep the instructions with one repository instead, run this from the workspace folder, which installs them into its `.claude/skills`:
 
 ```sh
 logicly skills install
 ```
 
-This installs Logicly's instructions into `.claude/skills`.
 For an agent that reads another location, supply its skills directory:
 
 ```sh
@@ -18,7 +24,7 @@ logicly skills install --into .agents/skills
 ```
 
 Open the agent in the workspace folder.
-Run the installation command again after a Logicly upgrade.
+Install again after a Logicly upgrade: **Settings > Agent skill** shows when the installed instructions are another release's, and any `logicly` command warns of it.
 Keep your project conventions outside the bundled skill directory, because installation replaces that directory.
 
 ## Give the agent a specific task

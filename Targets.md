@@ -6,7 +6,9 @@ Register it once, then use its name in the viewer, commands and Python scripts.
 ## Register and probe
 
 Open the workspace's **Targets** page and choose **Register a target**.
-Enter a name, address and controller slot. Select **Via** if a Windows engine owns the connection.
+Enter a name, address and controller slot. Enter **Via** if a Windows engine owns the connection.
+An Echo controller may name two engines, separated by a comma: the one with Echo and the one with
+Studio.
 
 Terminal equivalent:
 
@@ -18,6 +20,18 @@ logicly target probe echo
 Replace `192.0.2.10` with the controller's reachable address and `studio` with your enrolled engine name.
 For the local engine, omit `--via` entirely.
 
+Repeat `--via` to name more than one engine, in order. Tag reads, writes and arms go through the
+first. A download or a mode change goes through the first that has Studio. Echo's clock, its
+snapshots and test runs go through the first that has Echo. This lets one Echo controller be loaded
+from the Studio machine and run from the Echo machine:
+
+```sh
+logicly target add echo 192.0.2.10 --via echo-box --via studio
+```
+
+Only an emulator may name more than one engine. Arming a hardware target that names two is
+refused.
+
 Probe reports:
 
 | Field    | What to check                                                               |
@@ -27,6 +41,7 @@ Probe reports:
 | Mode     | `run`, `program`, `test`, `faulted` or `unknown`                            |
 | Pairing  | This target name still identifies the controller first seen under that name |
 
+In the viewer, the **Targets** view probes each target it can reach as it opens, and **Probe** in a target's menu asks again.
 The first probe pairs the name with the controller. A later identity mismatch blocks writes.
 Read the refusal and confirm the replacement controller before changing the named pairing entry.
 Changing firmware alone does not change the pairing.
@@ -61,7 +76,7 @@ An engine on a release from before this offer existed says to upgrade it on its 
 ## Change or remove a registration
 
 Run `target add` again with the same name and all the intended settings to replace its entry.
-It reports the old entry. Include any models and `--via` you still need.
+It reports the old entry. Include any `--via` you still need.
 
 ```sh
 logicly target remove echo

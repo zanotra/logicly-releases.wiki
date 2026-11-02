@@ -25,7 +25,7 @@ Run the last command inside the intended workspace.
 | Certificate rejected               | Trust the downloaded daemon CA or install a valid site certificate. Check hostname and the file named by `NODE_EXTRA_CA_CERTS`                                                                                                                                                                                   |
 | Agent disconnected                 | On Windows, run `logicly agent status` and read its log. Check outbound access, enrollment, CA fingerprint and matching release                                                                                                                                                                                  |
 | Studio/Echo capability unavailable | Read that capability's reason in Settings > Engines or `logicly status`. A Logix Designer SDK Service that is stopped, disabled or missing is named there with the command that starts it; the capability returns on its own once it runs. Otherwise check installed version, SDK activation and service account |
-| Python not prepared                | Run `logicly python prepare` for this release; offline kits must match the daemon platform and release                                                                                                                                                                                                           |
+| Scripting not prepared             | Run `logicly scripting prepare` for this release; offline kits must match the daemon platform and release                                                                                                                                                                                                        |
 
 ## Workspace and project
 
@@ -39,7 +39,7 @@ Run the last command inside the intended workspace.
 | Ladder will not draw              | Read the parse error or open the text view. Resolve Git conflict markers in your editor              |
 | Export/verify/download blocked    | Open Findings, fix errors and validate again. Read coverage as well as the count                     |
 | Verification badge is stale       | The current tree differs from the verified hash. Verify the edited project again                     |
-| No tests in the launcher          | Check `tests/specs/`, `specs/` or `.logicly/harnesses.json`; keep fragments outside roots            |
+| No tests in the Tests view        | Check `specs` in `harness.yaml`, or `tests/specs/` and `specs/`; keep fragments outside spec roots   |
 
 ## Controller and tests
 

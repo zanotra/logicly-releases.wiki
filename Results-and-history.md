@@ -1,7 +1,12 @@
 # Results and history
 
-Open **Runs** to see current and completed tests, Studio verifications and downloads for a workspace.
-Open a test run for its cases, steps, observed values, models, timing and cleanup results.
+The **Tests** view's **History** lists current and completed tests, Studio verifications and downloads, newest first.
+Fold the specs under the **Tests** title to give **History** the whole view.
+A finished job's notification opens **History** on its record.
+Open a test run, a tab of its project, for its cases, steps, observed values, models, timing and cleanup results.
+A run whose records name no project, which another producer can write, has no tab: read it with `logicly test show`.
+A step's tags open their tag tabs, which list the rungs that use them.
+While a run goes on an Echo controller, **Light up its rungs** puts the tab online against its target, so the rungs it drives light up in the ladder.
 
 ## Understand a result
 
@@ -47,7 +52,7 @@ A cancel that lands before the first case, or between two, records the case it k
 
 ## Rerun and compare
 
-Use **Re-run** on a run page for the same specs, target and fail-fast setting.
+Use **Re-run** on a run's tab for the same specs, target, fail-fast setting and attendance.
 The new run reads files from disk again, so edits are included.
 Use the failed-case action, or:
 
@@ -100,7 +105,7 @@ Workspace journals rotate at 8 MiB and retain one previous file.
 Copy reports and needed run artifacts elsewhere when you need longer retention.
 Malformed journal lines are reported with their file and line number rather than silently skipped.
 If the previous file cannot be read, `test runs`, `test show` and `history list` stop with exit `2` and name it.
-The viewer's Runs, run and Compare pages show what they could read, with a warning naming the file above it.
+The viewer's **History** and run tabs show what they could read, with a warning naming the file above it.
 See [Files and configuration](Files-and-configuration) for the local paths.
 
 [Test commands](CLI-test) · [History commands](CLI-history)

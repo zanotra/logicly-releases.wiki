@@ -47,8 +47,10 @@ If a controller and program both declare the same name, select the scope explici
 ## Data types
 
 Expand **Data Types** and open a type.
-The page lists its members, types, dimensions, radix and descriptions.
+It opens in a tab beside your routines, by the same clicks as a scope's tags.
+The tab lists its members, types, dimensions, radix and descriptions.
 Its uses lead to tags, other types and add-on instruction declarations.
+A type the agent changed says how beside its file, and that leads to its changes.
 
 ```sh
 logicly inspect type MotorCmd
@@ -56,15 +58,15 @@ logicly inspect type MotorCmd
 
 ## Add-on instructions
 
-Expand **Add-On Instructions**. Each definition is a folder, as in Studio.
-Its **Parameters and Local Tags** row opens the definition's parameters and local tags, each with its **Default**, its uses and its routines, which follow in the folder.
+Expand **Add-On Instructions**, then a definition, and open **Parameters and Local Tags**.
+Its tab lists parameters and local tags, each with its **Default**, its uses and its routines, and says what the agent changed.
 
 ```sh
 logicly inspect aoi Debounce
 logicly rung AOI:Debounce/Logic:0
 ```
 
-A call draws each visible parameter by name. A visible parameter the call leaves unpassed shows its instance's value, and each visible BOOL output is a pin on the box's right edge.
+A call draws as Studio draws it: each visible parameter by name, inputs in the box's left half and outputs in its right. A visible parameter the call leaves unpassed shows its instance's value, and each visible BOOL output is a `-(Name)-` pin outside the box's right edge, lit by the instance's bit online.
 Right-click a call for **Open instruction logic**, the definition's logic as that call runs it, or **Open instance tag**, the tag that backs the call.
 
 AOI logic can be read, searched and pinned.
@@ -73,7 +75,7 @@ Logic opened from a call can go online at that instance's values. Opened from th
 ## I/O modules
 
 Expand **I/O Configuration** and open a module.
-The page shows its position, configuration, connections and references.
+Its tab shows its position, configuration, connections and references, and what the agent changed.
 
 ```sh
 logicly inspect module Inputs
@@ -83,6 +85,7 @@ logicly inspect tag Local:1:I
 ## Files and project index
 
 The **Files** panel shows workspace files, including specs and models.
+A file or folder opens in a tab; a folder's subfolders open in its own tab, and its files beside it.
 Opening a file is read-only. Change it in your editor or through your agent.
 
 Run `logicly index` for a project summary and saved cross-reference index.

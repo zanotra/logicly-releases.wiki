@@ -7,19 +7,37 @@ An editor, AI agent or Python script changes the project files. The viewer refre
 
 ## Find your way around
 
-| Area           | Use it to                                                                   |
-| -------------- | --------------------------------------------------------------------------- |
-| Breadcrumbs    | Switch workspace or project                                                 |
-| Navigation     | Open Ladder, Tags, the workspace or Runs                                    |
-| Project panel  | Browse the controller structure, files, Git changes and findings            |
-| Main area      | Read routines, tag references, definitions and files                        |
-| Inspector      | Read a selection, manage pins and watch tags                                |
-| Header actions | Search, verify, export, convert, select a target and go online              |
-| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms |
+| Area           | Use it to                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| Breadcrumbs    | Switch workspace or project, add a project or remove this one                                 |
+| Activity rail  | Open a side panel view, or Settings at its foot                                               |
+| Side panel     | Browse the project's structure, files, Git changes, findings and tests, and work with targets |
+| Main area      | Read routines, tag references, definitions and files                                          |
+| Inspector      | Read a selection, manage pins and watch tags                                                  |
+| Header actions | Search, verify, export, convert, select a target and go online                                |
+| Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications                   |
+| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms                   |
 
 Hover over an icon to see its action name.
-Use **Project tree** and **Inspector** to show or hide those panels.
-Drag their dividers to resize them.
+In a narrow window, **Verify**, **Implode** and **Convert revision** are under **More actions** (the `...` button).
+The settings pages list their sections down the left; **Navigation** widens that list to show their names.
+
+## The activity rail
+
+The icons down the window's left edge each open one view of the side panel:
+**Project**, **Files**, **Git**, **Findings**, **Tests** and **Targets**.
+Press the open view's icon, or `Alt+[`, to hide the side panel; the rail stays.
+An icon carries a count when its view has something to look at:
+
+| Icon     | Count                                              |
+| -------- | -------------------------------------------------- |
+| Git      | Files changed against the baseline                 |
+| Findings | Findings against the project                       |
+| Tests    | `…` while a run goes, else the last run's failures |
+| Targets  | `!` while a target in this workspace is armed      |
+
+Use **Inspector** to show or hide the Inspector.
+Drag the side panel's and the Inspector's dividers to resize them.
 
 ## Read a routine
 
@@ -39,15 +57,20 @@ Right-click it for pinning, cross-references, watch actions, copying and annotat
 
 ## Keep several views open
 
-Routines, a scope's tags and tag-reference views open in tabs.
+Routines, a scope's tags, tag references, data types, modules, add-on instruction definitions
+and files open in tabs.
 Switch tabs without losing your place.
 
 Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.
-Choose **Split Below** or **Split Right** to compare two views.
+Choose **Split Below** or **Split Right** to open the view again in a new pane beside it.
+Any pane splits again, as often as you need.
 Drag tabs to reorder them or move them between panes.
-Use **Move to Other Pane** from the tab menu when split.
+Drag a tab to an edge of any pane's view to split that pane there.
+Use **Move to Pane** from the tab menu to send a view to another pane.
+A pane whose last tab closes or moves away gives its room to the pane beside it.
 
-Drag the divider to resize panes. A narrow window stacks panes vertically.
+Drag a divider to resize the panes on either side of it.
+Panes too narrow to sit side by side stack vertically.
 The Inspector follows the active routine view.
 
 ## Share exactly what you are reading

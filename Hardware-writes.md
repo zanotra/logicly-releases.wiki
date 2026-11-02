@@ -5,9 +5,9 @@ Recognized emulators permit writes. Hardware targets require an interactive arm 
 
 ## Arm a target for a session
 
-1. Open **Targets** and probe the target.
+1. Open the **Targets** view from the activity rail. It probes each target as it opens.
 2. Confirm its identity and address.
-3. Choose **Arm**, then type the requested target name.
+3. Choose **Arm for writes…** from the target's menu, then type the requested target name.
 4. Disarm it when the work ends.
 
 The terminal equivalent must be run by a person at an interactive terminal:

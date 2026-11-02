@@ -26,7 +26,7 @@ The screenshot shows a deliberate misspelling of `LineRunning` in the demo.
 | `arity`            | Instruction operand counts                                         |
 | `operand-type`     | Known operand types, constant operands and writes to constant tags |
 | `language`         | Instructions used in an unsupported routine language               |
-| `renamed-mnemonic` | Mnemonics Logix renamed, in a project at 37 or later               |
+| `renamed-mnemonic` | Mnemonics Logix renamed, in a project at 36 or later               |
 | `jsr-target`       | Called routine names                                               |
 | `duplicate-tag`    | Duplicate declarations within a scope                              |
 | `data-type-layout` | Hidden BOOL storage layout in data types                           |

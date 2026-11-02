@@ -5,7 +5,7 @@ The selected Windows engine must have Echo and its SDK available.
 
 ## Create a controller
 
-On the Targets page, choose **Register a target > New Echo controller**.
+In the **Targets** view, choose **Register a target > New Echo controller**.
 Choose the family, firmware, address, chassis and slot, then **Create and register**.
 
 ```sh
@@ -15,6 +15,13 @@ logicly echo create echo --family controllogix-5580 --firmware 38 --chassis Demo
 
 Replace the address with an unused address reachable from that Windows machine.
 Creation also registers the target with the correct **Via** setting.
+If Studio is on another machine, add that machine's engine after it, so the controller is loaded
+from there and run from the Echo machine without registering it again (here `studio-pc`):
+
+```sh
+logicly target add echo 192.0.2.10 --via studio --via studio-pc
+```
+
 The available families and firmware depend on the installed Echo release.
 
 Load a matching [simulation project](Simulation-projects), then put the controller into Run mode.
@@ -31,7 +38,7 @@ A snapshot includes logic, tag data, time and execution state.
 Saving and restoring restart the controller. Saving while paused is refused.
 Restore returns its clock to PC time. Multi-controller snapshots are not supported by this interface.
 
-Use **Start from** in the test launcher, or `logicly test run ... --from Ready`, to run from a saved snapshot.
+Use **Start from** at the top of the project's **Tests** view, or `logicly test run ... --from Ready`, to run from a saved snapshot.
 The named snapshot is kept for later use.
 
 ## Pause and step time

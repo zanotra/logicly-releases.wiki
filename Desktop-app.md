@@ -38,8 +38,9 @@ The desktop app uses system notifications. Browsers need site permission and a s
 ## Updates
 
 Choose **Check for updates** in the menu-bar or tray menu, or **Check now** in **Settings > Updates**.
-When a newer release is available, choose **Update**. Logicly downloads and verifies it, stops an idle daemon, runs the installer and starts the daemon again once the installation ends. The app closes when the installer starts; open it again afterwards.
-Nothing is installed without your choosing **Update**, and active runs, holds and armed targets refuse it.
+When a newer release is available, choose **Update** in the update card or in **Settings > Updates**. The update starts at once. The card says **Downloading update**, then **Installing update**, with a bar and the percentage downloaded; on **Settings > Updates** the page shows the same bar instead of the card.
+Logicly verifies the release, stops an idle daemon and installs over the current installation, keeping your PATH setting and scripting. The app closes while it installs and opens again once the daemon is back. On Linux the installation asks you to authenticate.
+Nothing is installed without your choosing **Update**, and active runs, holds and armed targets refuse it. If the update stops before it installs, the card and Settings say why, and **Update** tries again.
 
 If you also installed a standalone CLI, keep both installations on the same release.
 

@@ -51,7 +51,8 @@ logicly target add echo 192.0.2.10 --via studio
 ```
 
 **Settings > Engines** shows connected engines and each capability.
-Controller operations follow the target's **Via** setting. They do not fall back to another engine.
+Controller operations follow the target's **Via** setting: each goes to the first engine listed
+that can do it. They do not fall back to an engine the target does not list.
 File operations such as verification select a capable engine, or the one supplied with `--agent`.
 
 ## Service account and upgrades

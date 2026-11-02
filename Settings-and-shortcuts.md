@@ -12,7 +12,8 @@ Each section states whether it applies to everyone using the daemon or only this
 | Ladder        | Theme, color overrides, fonts, text sizes and display defaults                                           | Server           |
 | Engines       | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release | Server           |
 | HTTPS         | Current certificate, daemon CA download and custom certificate                                           | Server           |
-| Python        | Managed environment status and preparation                                                               | Server           |
+| Scripting     | Whether scripting is ready, and setting it up                                                            | Server           |
+| Agent skill   | Whether Logicly's instructions for Claude Code are installed for your user, and installing them          | Server           |
 | Updates       | Availability, automatic check preference and updating the server with its Windows engines                | Server           |
 | Notifications | Completion alerts for long jobs started here                                                             | This browser/app |
 
@@ -34,7 +35,7 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | Key                    | Action                                            | Where                                   |
 | ---------------------- | ------------------------------------------------- | --------------------------------------- |
 | `Ctrl+K` or `Cmd+K`    | Open search                                       | Project view                            |
-| `Alt+[`                | Show or hide Project panel                        | Outside editable text                   |
+| `Alt+[`                | Show or hide the side panel                       | Outside editable text                   |
 | `Alt+]`                | Show or hide Inspector                            | Outside editable text                   |
 | `Tab`, `Shift+Tab`     | Move between controls                             | Anywhere                                |
 | `Up`, `Down`           | Previous or next rung                             | Ladder focused                          |

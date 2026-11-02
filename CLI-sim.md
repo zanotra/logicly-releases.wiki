@@ -1,6 +1,6 @@
 # sim
 
-Run a target's plant models for interactive use, or read simulation history.
+Run the harness's models on a target for interactive use, or read simulation history.
 
 ## Example
 
@@ -12,7 +12,7 @@ logicly sim follow <sim-id>
 
 ## What to know
 
-The target must be an emulator, declare at least one model and have managed Python ready. A simulation allows operator tag writes but excludes test runs and other simulations on that controller.
+The target must be an emulator, the harness must declare at least one model, and scripting must be ready. A simulation allows operator tag writes but excludes test runs and other simulations on that controller.
 
 Ctrl+C stops a simulation started by `sim` and exits `0`. Ctrl+C in `sim follow` stops following without stopping the simulation. A viewer-started simulation continues after its page closes. Stop it from the target's simulation panel.
 

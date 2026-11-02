@@ -30,22 +30,24 @@ It also refuses unsupported I/O references rather than leaving them connected to
 ## Add model-owned tags
 
 A model can declare tags that exist only in the simulation, such as a contactor feedback bit.
-Prepare Python, then include each model:
+Set up scripting, then include each model:
 
 ```sh
-logicly python prepare
+logicly scripting prepare
 logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedback.py
 ```
 
 The model's `tags` declarations become controller tags in the derived project.
 They are not added to the parent project.
-Register the same model on the emulator target to run it:
+Declare the same model in the workspace's `harness.yaml` to run it on the emulator:
 
-```sh
-logicly target add echo 192.0.2.10 --via studio --model models/motor_feedback.py
+```yaml
+version: 1
+project: MotorBenchSim
+models:
+  - models/motor_feedback.py
 ```
 
-This replaces the target entry, so include all its intended settings.
 The [Examples](Examples) page provides the model and explains which project to use.
 
 ## Rebuild after parent edits

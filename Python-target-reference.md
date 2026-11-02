@@ -37,7 +37,7 @@ It never arms or disarms hardware and never restores tag values.
 
 | Target field or `logicly.target` function                                                                                           | Meaning                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `name`, `address`, `slot`, `via`                                                                                                    | Target registration; `via` is `None` for local                                               |
+| `name`, `address`, `slot`, `via`                                                                                                    | Target registration; `via` lists its engine agents in order, empty for local                 |
 | `probe(target)`                                                                                                                     | Current `ProbeResult`, never a cached classification                                         |
 | `read(target, tags)`                                                                                                                | Map from requested addresses to `Reading` objects                                            |
 | `write(target, values)`                                                                                                             | Sequential gated writes from an ordered mapping; returns `WriteReport` on success            |

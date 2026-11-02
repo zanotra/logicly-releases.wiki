@@ -70,8 +70,13 @@ It needs no target. Read the coverage statement: a member typo or an invalid run
 logicly test run tests/specs/motor-seal-in.yaml --project MotorBench --target echo
 ```
 
-Or open **Runs**, select the project, spec and target, and choose **Run**.
-The launcher also shows target models, **On a failing spec** (**Stop** or **Carry on**) and a starting Echo snapshot where available.
+Or open the project's **Tests** view in the project panel, pick the target at its top, and choose **Run** on a directory of specs, a spec or one case.
+The view lists each spec's cases with how each last came out against this project, and **Rerun failed** runs the ones that did not pass again.
+A case a run did not reach, or left out as attended, keeps the result it had before.
+A spec whose file, or a fragment it uses, has findings cannot run until they are fixed.
+**Attended** is on by default: the run asks you in its tab. Turn it off and attended cases are recorded `not-run`.
+**Stop at the first failure** and a starting Echo snapshot, where available, sit beside it. Specs open there to read; edit them in your editor.
+The run opens as a tab of the project, beside the routines you are reading.
 
 The whole project and all selected specs validate before the target is reached.
 The run reserves the controller against other writers. Hardware requires an arm.
@@ -83,7 +88,7 @@ This seal-in test needs no plant model because the rung itself owns the running 
 logicly test run tests/specs --project MotorBench --target echo --fail-fast
 ```
 
-A directory is a **harness**: every `.yaml` and `.yml` file below it, recursively, in alphabetical path order.
+A directory runs every `.yaml` and `.yml` spec below it, recursively, in alphabetical path order.
 Keep shared fragments outside it, for example in `tests/fragments/`.
 With `--fail-fast`, execution stops after the first non-passing case, including within an `each` spec. Unreached cases are recorded as `not-run`.
 
@@ -104,7 +109,7 @@ The run's page in the viewer shows the same ask with **Done**, **Yes** and **No*
 The first answer, from either place, settles it. An ask with `until` is settled by the controller once its conditions hold.
 
 A run started from the viewer is always attended.
-Any other run leaves attended specs out, records them `not-run` and runs the rest, so a harness can hold attended specs and still run unattended, in CI for example.
+Any other run leaves attended specs out, records them `not-run` and runs the rest, so a directory can hold attended specs and still run unattended, in CI for example.
 A run of nothing but attended specs exits `2`.
 
 ## Time and cleanup

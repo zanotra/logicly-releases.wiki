@@ -91,7 +91,7 @@
       "items": {
         "$ref": "#/definitions/tagAddress"
       },
-      "description": "The tags a person drives in each case, from a SCADA or an HMI: the target's models leave them alone while the case runs, and go on simulating everything downstream from what the person wrote. An attended spec's. Version 2."
+      "description": "The tags a person drives in each case, from a SCADA or an HMI: the harness's models leave them alone while the case runs, and go on simulating everything downstream from what the person wrote. An attended spec's. Version 2."
     },
     "preconditions": {
       "type": "array",
@@ -609,7 +609,7 @@
         "use": {
           "type": "string",
           "pattern": "^((?!\\.\\.?\\/)[^/\\\\:]+\\/)*[^/\\\\:]+\\.ya?ml$",
-          "description": "The fragment file, by its path from the workspace root (tests/fragments/line-ready.yaml), as a target's model files are named. A fragment lives outside every harness root."
+          "description": "The fragment file, by its path from the workspace root (tests/fragments/line-ready.yaml), as the harness's model files are named. A fragment lives outside every spec root."
         },
         "with": {
           "type": "object",

@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.10.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.12.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -18,7 +18,7 @@ logicly help test run
 | `-v`, `--version`, `-V` | Installed Logicly version                                        |
 
 Results go to stdout and diagnostics to stderr.
-`python run` forwards arguments to Python and refuses `--json`.
+`scripting run` forwards arguments to Python and refuses `--json`.
 Angle brackets in syntax mean a required argument; square brackets mean optional.
 Replace example paths, addresses and IDs with yours.
 
@@ -38,7 +38,7 @@ Commands that need a daemon generally start it automatically; history readers an
 | [upgrade](CLI-upgrade)         | Install a release or stage a desktop installer                 |
 | [agent](CLI-agent)             | Enroll remote engines and install/manage their Windows service |
 | [certificate](CLI-certificate) | Show, install or remove the HTTPS certificate                  |
-| [python](CLI-python)           | Prepare managed Python and run scripts                         |
+| [scripting](CLI-scripting)     | Set up scripting and run scripts                               |
 | [skills](CLI-skills)           | Install the bundled coding-agent instructions                  |
 
 ## Projects and files
@@ -77,6 +77,7 @@ Commands that need a daemon generally start it automatically; history readers an
 | Command                | Purpose                                                      |
 | ---------------------- | ------------------------------------------------------------ |
 | [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests       |
+| [harness](CLI-harness) | Write the workspace's harness.yaml                           |
 | [history](CLI-history) | Query recorded runs, verifications, loads and simulations    |
 | [sim](CLI-sim)         | Run models interactively and read simulation history         |
 | [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls |
@@ -92,6 +93,6 @@ Commands that need a daemon generally start it automatically; history readers an
 | `141` | Output reader closed, such as a pipe to `head`                                             |
 
 Read the command's own notes for exceptions.
-In particular, test-run validation failures exit `2` because nothing ran, and `python run` returns the script's exit code.
+In particular, test-run validation failures exit `2` because nothing ran, and `scripting run` returns the script's exit code.
 
 [Troubleshooting](Troubleshooting) · [Python API](Python-automation) · [Test spec reference](Test-spec-reference)

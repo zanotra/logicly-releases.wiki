@@ -14,17 +14,17 @@ plant/
     specs/
     fragments/
   models/
+  harness.yaml
   .logicly/
     projects.json
     targets.json
-    harnesses.json
 ```
 
 Read the imported project's `TREE.md` before editing its file structure.
 It explains the root metadata, object fragments, ordering and stored-data conventions for that tree.
 Use an editor, coding agent or [Python transform](Python-project-reference); the viewer reads these files and refreshes automatically.
 
-Commit project files, specs, fragments, models and workspace registrations together.
+Commit project files, specs, fragments, models, `harness.yaml` and workspace registrations together.
 Keep a Git baseline before making changes you want to compare.
 
 ## Project register
@@ -52,30 +52,44 @@ Prefer those commands to hand-editing registrations.
       "address": "192.0.2.10",
       "slot": 0,
       "description": "Motor test emulator",
-      "via": "studio",
-      "models": ["models/motor_feedback.py"]
+      "via": ["echo-box", "studio"]
     }
   ]
 }
 ```
 
 `slot` defaults to zero. Omit `via` for the local engine.
-Models are workspace-relative Python files and are allowed only on emulators.
+`via` lists engine agents in order. Tags, holds and arms use the first; downloads, mode changes,
+Echo's clock and snapshots, and runs use the first that can do them. Only an emulator may list more
+than one.
 Names use letters, digits, `_` and `-`.
 The target's class is obtained from a live probe, not declared in this file.
 
-## Harness roots
+## Harness
 
-Create `.logicly/harnesses.json` only when you want custom roots for the viewer's test launcher:
+`harness.yaml` at the workspace root says what the workspace tests with:
 
-```json
-{ "roots": ["tests/specs"] }
+```yaml
+version: 1
+project: ConveyorSim
+models:
+  - models/motor_feedback.py
+specs: tests/specs
 ```
 
-Without this file, existing `tests/specs/` and top-level `specs/` directories are offered automatically.
-Each root lists all `.yaml` and `.yml` specs recursively.
-Keep fragments outside every harness root.
-A command can run a spec outside a launcher root, but the viewer will not offer it there.
+| Key       | Meaning                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| `version` | Always `1`.                                                                                         |
+| `project` | The registered project the specs resolve against. `test run` and `test validate` use it by default. |
+| `models`  | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.             |
+| `specs`   | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them. |
+
+Every key but `version` is optional. Without `specs`, or without the file, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
+Without `models`, runs host no models.
+Keep fragments outside every spec root.
+A command can run a spec outside the spec roots, but the viewer will not offer it there.
+
+Models once lived on targets, and spec roots in `.logicly/harnesses.json`. Logicly now refuses both and names `logicly harness init`, which writes `harness.yaml` from them and removes them. See [Upgrade a workspace to a harness](Plant-models#upgrade-a-workspace-to-a-harness).
 
 ## Generated and local files
 
@@ -105,7 +119,7 @@ Project removal preserves history.
 | -------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------- |
 | Configuration, token, CA, engine/workspace registrations | `~/.config/logicly`                                                               | `%APPDATA%\logicly`                         |
 | Daemon logs                                              | `~/.local/state/logicly`                                                          | `%LOCALAPPDATA%\logicly`                    |
-| Managed Python                                           | `~/.local/share/logicly`                                                          | `%LOCALAPPDATA%\logicly`                    |
+| Scripting                                                | `~/.local/share/logicly`                                                          | `%LOCALAPPDATA%\logicly`                    |
 | Discovery record                                         | `$XDG_RUNTIME_DIR/logicly`, otherwise temporary directory's `logicly-controllers` | Temporary directory's `logicly-controllers` |
 
 On Linux/macOS, `XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_DATA_HOME` override the corresponding base directories.
