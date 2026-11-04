@@ -66,7 +66,7 @@ logicly target mode --target echo --set run
 
 ## An engine on another release
 
-The **Engine** column says **version mismatch** when a Windows engine runs another release than the server; nothing is routed to it until it matches.
+The **Engine** column says **Version mismatch** when a Windows engine runs another release than the server; nothing is routed to it until it matches.
 Where it can take an update from the server, the cell offers **Update to** the server's release.
 Confirm, and the engine fetches that release from the server, installs it and restarts; the cell shows it offered, downloading, installing and reconnecting, then the release it is on, or why it failed.
 An engine busy with a run, an arm or a Studio operation is offered the update once it is free.

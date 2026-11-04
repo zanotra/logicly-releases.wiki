@@ -12,7 +12,7 @@ logicly skills install --into path/to/skills
 
 ## What to know
 
-The install writes a copy into `.agents/skills`, which Codex, Cursor, Gemini CLI, OpenCode, Copilot and Amp read, and one into `.claude/skills`, which Claude Code reads, under the current directory. `--user` writes the same two below your home directory, which agents read in every project; **Settings > Agent skill** does the same. `--into` writes one directory instead, for an agent that reads neither. If one directory cannot be written, the command names it and the one it did write, and exits 2.
+The install writes a copy into `.agents/skills`, which Codex, Cursor, Gemini CLI, OpenCode, Copilot and Amp read, and one into `.claude/skills`, which Claude Code reads, under the current directory. `--user` writes the same two below your home directory, which agents read in every project; **Settings > Agents** does the same. `--into` writes one directory instead, for an agent that reads neither. If one directory cannot be written, the command names it and the one it did write, and exits 2.
 
 Installation replaces the bundled skill directory as a whole. Keep project conventions outside it. Run this again after upgrading Logicly. See [Work with an AI agent](AI-agent).
 

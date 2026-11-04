@@ -9,30 +9,33 @@ Click **Review** on the activity rail. The page opens as a tab.
 
 ![The Review page for a change that validates, with its specs passed](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-pass.png)
 
-| Part               | What it shows                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Branch             | The branch, and the baseline it is measured against. Click the baseline to pick another            |
-| Tree               | The tree checked, and `clean at <commit>` or `dirty`                                               |
-| **Run check**      | Runs the check, specs included, on the tab's target                                                |
-| Verdict            | **PASS**, **WARN** or **FAIL**: what `logicly check --target` would exit with, under the profile   |
-| Validate … Specs   | One cell per layer: its verdict and what it found, or `not run` and why. Click a cell for coverage |
-| Changed            | One row per routine and tag the change touched, with a column per layer                            |
-| Not in this change | What the layers said of objects the change did not touch                                           |
-| Specs              | Each spec case, its verdict and the run that ran it                                                |
+| Part                   | What it shows                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| Branch                 | The branch, and what it shows: **Changes since main** on a branch. Click it to show something else   |
+| Tree                   | The tree checked, and **Clean at** a commit or **Dirty**                                             |
+| **Run check**          | Runs the check, specs included, on the tab's target                                                  |
+| Verdict                | **PASS**, **WARN** or **FAIL**: what `logicly check --target` would exit with, under the profile     |
+| Validate … Specs       | One cell per layer: its verdict and what it found, or **Not run** and why. Click a cell for coverage |
+| Changed                | One row per routine and tag the change touched, with a column per layer                              |
+| Not in this change     | What the layers said of objects the change did not touch                                             |
+| Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                         |
+| Specs                  | Each spec case, its verdict and the run that ran it                                                  |
 
 Validate, Changes and Rules are read again whenever the tree or the baseline changes.
 Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
-Rules stay `not run` until a rules pack is installed, so the best verdict without one is **WARN**.
+Rules stay **Not run** until a rules pack is installed, so the best verdict without one is **WARN**.
 The page always compares against the baseline you pick, even where `check.baseline` in [logicly.yaml](Files-and-configuration#check) names another for `logicly check`.
 
 ## Read a change
 
-Expand a row to see its rung changes and every result on them.
+Click a row to see its rung changes and every result on them. Its icon says what it is: a routine, a routine of an Add-On Instruction, a tag or a program. A routine's program is named beside it.
+Click a result to open where it is: its rung or instruction, the line's structured-text routine, or the file of one on no rung, such as a duplicate tag.
+Every finding in the project is on the page, so **Review** on the activity rail carries their count. See [Validate and export](Validate-and-export#read-findings).
 A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many rungs write and read it.
 
 ![A rung that writes an undeclared tag: Validate fails, and Rules and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
-A validation finding fails the change and leaves Rules and Specs `not run`: fix it first.
+A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first.
 
 Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
 
@@ -67,25 +70,27 @@ Inserted rungs do not make every later rung appear modified.
 Current rungs retain selection, pins and online values.
 Baseline rungs are historical pictures and have no live values.
 
-## Choose a baseline
+## Choose what to compare
 
-Click the baseline beside the branch on the Review page, or **Pick the baseline** beside the branch in the status bar.
+On a branch, the page shows everything the branch changed since it left the base branch, as a pull request would: commits and uncommitted edits alike. On the base branch itself, it shows uncommitted changes.
 
-| Baseline             | Use it for                                              |
-| -------------------- | ------------------------------------------------------- |
-| Base branch          | The full branch change, including commits already made  |
-| HEAD                 | Uncommitted work                                        |
-| A target's last load | Changes since the commit last downloaded to that target |
-| A commit             | Comparison with a specific checkpoint                   |
+To show something else, click **Changes since main** beside the branch on the Review page, or the arrow beside the branch in the status bar.
 
-Pick a commit from the branch's history under **Commits**, or type a hash, tag or branch under **A commit**.
-A typed tag or branch is kept as the commit it named, so it stays put when the tag or branch moves.
+| Choice                     | Shows                                                          |
+| -------------------------- | -------------------------------------------------------------- |
+| **Changes since main**     | Everything this branch changed. Not offered on the base branch |
+| **Uncommitted changes**    | Only what is not committed yet                                 |
+| **Since echo's last load** | What moved since the commit last downloaded to that target     |
+| **Since a commit…**        | What moved since a commit you pick                             |
 
-![The baseline picker on the Review page, with the branch's commits](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-baseline.png)
+![The picker on the Review page](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-baseline.png)
 
-The baseline is shared by the workspace and survives a daemon restart.
-On the base branch, the default is HEAD.
-If Git cannot find the requested baseline, the viewer explains the fallback.
+**Since a commit…** lists the branch's commits. Type to search them by subject or hash, or type any hash, tag or branch and choose **Use** it. A tag or branch is kept as the commit it named, so it stays put when the tag or branch moves.
+
+![The branch's commits, searched by subject](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-baseline-commits.png)
+
+The choice is shared by the workspace and survives a daemon restart.
+If Git cannot find what you chose, the page shows uncommitted changes and the picker says why.
 A last load made from dirty files cannot be reproduced by a commit.
 
 ## Open other changes

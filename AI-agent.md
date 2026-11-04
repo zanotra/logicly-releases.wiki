@@ -4,7 +4,7 @@ Your agent edits the workspace files. Logicly gives you a shared view of those e
 
 ## Connect your agent
 
-Open **Settings > Agent skill** and choose **Install**. This installs Logicly's instructions for your user on the server's machine, in `~/.agents/skills` and `~/.claude/skills`, where agents read them in every project: Claude Code reads `.claude/skills`, and Codex, Cursor, Gemini CLI, OpenCode, Copilot and Amp read `.agents/skills`.
+Open **Settings > Agents** and choose **Install** under **Skill**. This installs Logicly's instructions for your user on the server's machine, in `~/.agents/skills` and `~/.claude/skills`, where agents read them in every project: Claude Code reads `.claude/skills`, and Codex, Cursor, Gemini CLI, OpenCode, Copilot and Amp read `.agents/skills`.
 From a terminal on that machine, the same is:
 
 ```sh
@@ -24,10 +24,10 @@ logicly skills install --into path/to/skills
 ```
 
 Open the agent in the workspace folder.
-Install again after a Logicly upgrade: **Settings > Agent skill** shows when the installed instructions are another release's, and any `logicly` command warns of it.
+Install again after a Logicly upgrade: **Settings > Agents** marks a copy of the skill that is another release's **Stale**, and any `logicly` command warns of it. Point at an agent's name there to see the file or folder behind it.
 Keep your project conventions outside the bundled skill directory, because installation replaces that directory.
 
-An agent that speaks the Model Context Protocol can also read the project through Logicly's read-only tools: see [Connect a coding agent](Connect-a-coding-agent).
+An agent that speaks the Model Context Protocol can also read the project through Logicly's read-only tools. Choose **Install** under **MCP server** in the same section, or run `logicly mcp install --user`: see [Connect a coding agent](Connect-a-coding-agent).
 
 ## Give the agent a specific task
 

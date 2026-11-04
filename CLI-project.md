@@ -13,7 +13,7 @@ logicly project remove ConveyorSim
 
 `sim` creates or rebuilds `.logicly/derived/<name>` and its L5X. It removes physical I/O modules and redirects supported module references to generated controller tags. Derivation and validation refusals preserve the previous build. A post-install error can leave the new build in place; read the reported paths and recovery message.
 
-`--link` keeps a remote controller module, so two simulation projects on Echo exchange produced and consumed tags. Model files need scripting. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
+`--link` keeps a remote controller module, so two simulation projects on Echo exchange produced and consumed tags. A safety controller keeps its safety logic: a test writes each safety input through a standard tag, and the copy clears the parent's safety lock and signature and says so (`unsealed` in JSON output). Model files need scripting. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
 
 `remove` unregisters the project and clears its pins. Files remain unless `--delete-tree` is supplied. `--force` permits deletion of files Git cannot recover. History remains. Active downloads block removal.
 

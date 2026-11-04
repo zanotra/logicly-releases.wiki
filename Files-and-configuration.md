@@ -177,8 +177,8 @@ Windows service paths belong to its service account.
 | `LOGICLY_REPO`          | Release repository; default `zanotra/logicly-releases` |
 | `LOGICLY_DOWNLOAD_BASE` | Release mirror containing assets and metadata          |
 | `LOGICLY_VERSION`       | Version selected by installation scripts               |
-| `LOGICLY_INSTALL`       | Installer's destination root                           |
-| `LOGICLY_ARCHIVE`       | Installer's local CLI archive                          |
+| `LOGICLY_INSTALL`       | The install command's CLI destination root             |
+| `LOGICLY_ARCHIVE`       | The install command's local CLI archive                |
 
 Most users need none of these. See [Network access](Network-access) and [Install and update](Install-and-update) for complete procedures.
 Use [Settings](Settings-and-shortcuts) for viewer appearance, notifications and update preferences.

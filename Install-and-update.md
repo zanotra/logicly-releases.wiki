@@ -1,60 +1,57 @@
 # Install and update
 
-The desktop app includes the viewer, command-line tool and controller engine.
+Logicly installs from your terminal. The command installs the desktop app with its command-line tool and controller engine.
 You do not need to install Python, Node.js or .NET first.
 
-## Install the desktop app
+## Install Logicly
 
-1. Choose the installer for your operating system and processor.
-2. Install the app.
-3. Open **Logicly**.
-
-| Computer                    | Download                                                                                                           | Install                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| macOS 15+, Apple Silicon    | [ARM64 DMG](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-darwin-arm64.dmg) | Drag Logicly into Applications                       |
-| macOS 15+, Intel            | [x64 DMG](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-darwin-x64.dmg)     | Drag Logicly into Applications                       |
-| Windows 11, Intel or AMD    | [x64 EXE](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-win-x64.exe)        | Run the installer                                    |
-| Windows 11, ARM64           | [ARM64 EXE](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-win-arm64.exe)    | Run the installer                                    |
-| Ubuntu 24.04+, Intel or AMD | [x64 DEB](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-linux-x64.deb)      | `sudo apt install ./logicly-desktop-linux-x64.deb`   |
-| Ubuntu 24.04+, ARM64        | [ARM64 DEB](https://github.com/zanotra/logicly-releases/releases/latest/download/logicly-desktop-linux-arm64.deb)  | `sudo apt install ./logicly-desktop-linux-arm64.deb` |
-
-On macOS, **About This Mac** shows your chip. On Windows, use **Settings > System > About > System type**.
-On Linux, `uname -m` returns `x86_64` for x64 or `aarch64` for ARM64.
-
-Mac builds are ad hoc signed, not notarized. If macOS blocks a verified download, use **System Settings > Privacy & Security** to allow it.
-Windows builds are unsigned and can trigger SmartScreen. The installer downloads WebView2 if it is missing.
-
-### Make the command available in your terminal
-
-| System  | Action                                                                         |
-| ------- | ------------------------------------------------------------------------------ |
-| macOS   | Choose **Install command-line tool** on first launch or from the menu-bar icon |
-| Windows | Select the installer option to add Logicly to your user PATH                   |
-| Linux   | The package installs `logicly` in `/usr/bin`                                   |
-
-Open a new terminal, then run:
-
-```sh
-logicly --version
-```
-
-## Install command-line tools only
-
-**macOS and Linux**
+**macOS 15 or newer**
 
 ```sh
 curl -fsSL https://github.com/zanotra/logicly-releases/releases/latest/download/install.sh | sh
 ```
 
-**Windows PowerShell**
+Logicly goes in `/Applications`, or in `~/Applications` if your account cannot write to `/Applications`. Open a new terminal for `logicly` to be on your PATH.
+
+**Windows 11, in PowerShell**
 
 ```powershell
 irm https://github.com/zanotra/logicly-releases/releases/latest/download/install.ps1 | iex
 ```
 
-The installer selects your platform and checks the archive against `checksums.txt`.
-It installs under `~/.logicly/bin`, or `%LOCALAPPDATA%\logicly\bin` on Windows.
+Logicly goes in `%LOCALAPPDATA%\Programs\Logicly`, with a Start menu entry and an entry in **Settings > Apps > Installed apps**. Open a new terminal for `logicly` to be on your PATH.
+
+**Ubuntu 24.04 or newer**
+
+```sh
+curl -fsSL https://github.com/zanotra/logicly-releases/releases/latest/download/install.sh | sh -s -- --desktop
+```
+
+This installs the desktop package with `sudo apt-get`, which asks for your password. Other Linux distributions take the command-line tool alone: leave out `-s -- --desktop`.
+
+Then open **Logicly**, or run `logicly --version` in a new terminal.
+
+The command picks your processor, checks each download against the release's `checksums.txt` and runs again to update or repair.
+macOS and Windows do not ask about Logicly: files the command downloads are not marked as downloaded, so Gatekeeper and SmartScreen do not check them.
+A company-managed computer can still block unsigned apps, and so can Smart App Control on Windows 11; Logicly is not signed by Apple or Microsoft.
+
+## Install the command-line tool alone
+
+For a server, an engine box or terminal-only work, install the CLI and engine without the desktop app:
+
+```sh
+curl -fsSL https://github.com/zanotra/logicly-releases/releases/latest/download/install.sh | sh -s -- --no-desktop
+```
+
+```powershell
+$env:LOGICLY_DESKTOP = '0'; irm https://github.com/zanotra/logicly-releases/releases/latest/download/install.ps1 | iex
+```
+
+On Linux the command installs the CLI alone unless you pass `--desktop`.
+The CLI goes in `~/.logicly/bin`, or `%LOCALAPPDATA%\logicly\bin` on Windows.
 Follow its PATH instructions and open a new terminal.
+
+Installing the desktop app later replaces a CLI installed alone: the app's own CLI takes its place on your PATH. Stop its daemon first with `logicly stop`; the install refuses while one runs.
 
 ## Manual or offline installation
 
@@ -62,12 +59,12 @@ Download the files for one release from the [release page](https://github.com/za
 
 | File                                  | Purpose                                                  |
 | ------------------------------------- | -------------------------------------------------------- |
-| `logicly-desktop-*`                   | Desktop installer with CLI and engine                    |
+| `logicly-desktop-*`                   | Desktop app with CLI and engine, for the install command |
 | `logicly-<platform>.tar.gz` or `.zip` | Standalone CLI and engine                                |
 | `logicly-scripting-<platform>.tar`    | Optional offline scripting kit                           |
 | `logicly-<version>-*.whl`             | Python SDK package for a compatible existing environment |
 | `checksums.txt`                       | SHA-256 checksums for manual downloads                   |
-| `install.sh`, `install.ps1`           | CLI installation scripts                                 |
+| `install.sh`, `install.ps1`           | Install commands                                         |
 | `latest.json`                         | Update metadata used by Logicly                          |
 
 GitHub's **Source code** archives are not installers.
@@ -87,17 +84,18 @@ logicly scripting prepare --kit /absolute/path/to/logicly-scripting-linux-x64.ta
 Use the kit for the daemon machine's platform and installed Logicly release.
 The file must be on that machine.
 
-### Installer options
+### Install command options
 
-Set these environment variables before running an installer when needed:
+Set these environment variables before running the install command when needed:
 
 | Variable                 | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `LOGICLY_VERSION`        | Install a specific release, such as `0.8.1`                          |
-| `LOGICLY_INSTALL`        | Installation root. Executables go in its `bin` directory             |
+| `LOGICLY_DESKTOP`        | `0` installs the CLI alone, `1` the desktop app                      |
+| `LOGICLY_INSTALL`        | Root of a CLI installed alone. Executables go in its `bin` directory |
 | `LOGICLY_REPO`           | Release repository. Default: `zanotra/logicly-releases`              |
 | `LOGICLY_DOWNLOAD_BASE`  | Mirror containing release assets                                     |
-| `LOGICLY_ARCHIVE`        | Local CLI archive. Check its checksum yourself before installation   |
+| `LOGICLY_ARCHIVE`        | Local CLI archive, installed alone. Check its checksum yourself      |
 | `LOGICLY_WITH_SCRIPTING` | `1` sets up scripting on a first install, as `--with-scripting` does |
 | `LOGICLY_SCRIPTING_KIT`  | Offline scripting kit to set up from, as `--kit <file>` does         |
 
@@ -106,9 +104,9 @@ Set these environment variables before running an installer when needed:
 1. Finish active runs, simulations and controller work.
 2. Disarm any hardware targets.
 3. Install the update.
-4. Refresh your agent's instructions in **Settings > Agent skill**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
+4. Refresh your agent's instructions in **Settings > Agents**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
 
-**Desktop:** choose **Update** in the update card or **Settings > Updates**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app installs over itself and opens again; on Windows nothing is uninstalled first and the installer asks no questions. See [Desktop app](Desktop-app#updates).
+**Desktop:** choose **Update** in the update card or **Settings > Updates**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
 
 **Browser:** in **Settings > Updates**, choose **Check now**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
 
@@ -126,7 +124,7 @@ logicly upgrade
 ```
 
 An upgrade refuses to interrupt active work. It restarts a daemon that it stopped.
-Keep the desktop app, standalone CLI and Windows engines on the same release.
+Keep the server, its CLI and Windows engines on the same release.
 A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**.
 Reinstall the Windows engine service after updating its CLI and engine files.
 

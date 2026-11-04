@@ -49,6 +49,25 @@ Revision conversion cannot downgrade the parent.
 Retargeting refuses safety logic, motion tags, redundancy and module-bound tasks.
 It also refuses unsupported I/O references rather than leaving them connected to absent modules.
 
+## Safety I/O
+
+A safety controller keeps its safety task in the copy, and its CIP Safety modules are redirected like the others.
+Safety logic cannot read a standard tag, and nothing outside the safety logic can write a safety tag, so each safety input gets two tags:
+
+- `SIM_Local_1_I`, a standard tag that a test or model writes.
+- `SIM_Local_1_I_Safety`, the safety tag the logic reads. The controller copies the standard tag into it through the safety tag map.
+
+A safety output becomes the safety tag `SIM_Local_2_O`, which a test reads.
+
+```sh
+logicly tag write --target SkidCtl SIM_Local_1_I.Pt00.Data=1
+logicly tag read --target SkidCtl SIM_Local_1_I_Safety.Pt00.Data SIM_Local_2_O.Pt00.Data
+```
+
+The copy's safety logic no longer matches the parent's safety signature.
+So the copy clears its safety lock and signature, and the command says so; the parent is unchanged.
+A controller that is still safety-locked accepts only a signed project and refuses the copy: unlock the controller in Studio before the download.
+
 ## Add model-owned tags
 
 A model can declare tags that exist only in the simulation, such as a contactor feedback bit.

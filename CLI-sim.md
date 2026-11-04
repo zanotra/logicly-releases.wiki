@@ -22,13 +22,8 @@ Completed reports survive daemon restarts. Logs are bounded and report omitted f
 
 ```text
 logicly sim [OPTIONS]
+logicly sim <COMMAND>
 ```
-
-### Options
-
-| Name                | Description                                           |
-| ------------------- | ----------------------------------------------------- |
-| `--target <TARGET>` | Which registered target (default: the one registered) |
 
 ### Commands
 
@@ -36,6 +31,12 @@ logicly sim [OPTIONS]
 | -------- | -------------------------------------------------------------------------------------------- |
 | `list`   | The workspace's sims: each one playing, and the last to end on each target with how it ended |
 | `follow` | Follow a sim another client started, printing its lines as logicly sim does, until it ends   |
+
+### Options
+
+| Name                | Description                                           |
+| ------------------- | ----------------------------------------------------- |
+| `--target <TARGET>` | Which registered target (default: the one registered) |
 
 ## sim list
 

@@ -54,7 +54,7 @@ Import a project, review its ladder, check changes and test behavior on an emula
 You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
 Logicly does not include Rockwell software or licenses.
 
-This guide covers **Logicly 0.13.0**. Screenshots show that release running generic examples.
+This guide covers **Logicly 0.14.0**. Screenshots show that release running generic examples.
 Python scripts written for 0.8.1 need [migrating to the 0.9.0 SDK](Python-automation#migrate-from-the-081-sdk).
 Use `logicly --version` to check your installation.
 

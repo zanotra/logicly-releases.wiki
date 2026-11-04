@@ -45,7 +45,7 @@ The job's summary page shows check's own output under a heading:
 | `failed`                 | `1`  | fails   |
 | `no check could be made` | `2`  | fails   |
 
-`passed` includes a report that only warns, and layers not run: read each section's `checked` and `not checked` lines, as in [Check a change](Check-a-change#run-a-check).
+`passed` includes a report that only warns, and layers not run: read each section's `checked` and `not checked` lists, as in [Check a change](Check-a-change#run-a-check).
 
 The report is kept with the run as the artifact `logicly-report`, a failed check's too. Download it from the run's page. The action sends it nowhere else.
 

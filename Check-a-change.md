@@ -10,24 +10,36 @@ logicly check
 
 ```text
 validate (version 1): pass
-  checked: rung syntax under the shape grammar; …
+  checked:
+    - Rung syntax
+    - …
+  not checked (an Echo run or Studio verification checks these):
+    - Runtime behaviour and timing
+    - …
 
 changes (version 1): pass
   info MainProgram/Main:1 changes.rung: XIC(LineRunning)OTE(Motor.Start); → XIC(LineRunning)XIO(Motor.Stop)OTE(Motor.Start);
   info tag LineRunning changes.tag: 1 writing and 3 reading uses
   info tag Motor changes.tag: 2 writing and 3 reading uses
-  checked: the rungs of every ladder routine against 914c6c64c69b (the merge-base with main)
+  checked:
+    - Rungs of every ladder routine, against 914c6c64c69b (the merge-base with main)
+  not checked (a report compares rungs alone, and names each one that changed):
+    - Structured text, function block and SFC routines
+  not checked (changes compares routines):
+    - Tag, data type and module declarations
 
 rules (version 1): not_run
-  not checked: rules (no rules pack is installed)
+  not checked (no rules pack is installed):
+    - rules
 
 test (version 1): not_run
-  not checked: test (no target: name one with --target or check.target)
+  not checked (no target: name one with --target or check.target):
+    - test
 
 warn under the default profile: report c9ef287b12d7, clean at dc294c1
 ```
 
-Each layer writes its own section. Read a section's `checked` and `not checked` lines to see what it covered; a layer not run says why, and is never a pass.
+Each layer writes its own section. Read a section's `checked` and `not checked` lists to see what it covered: each point on its own line, and each reason said once above the points it covers. A layer not run says why, and is never a pass.
 
 | Layer      | What it checks                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------- |

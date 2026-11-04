@@ -6,9 +6,10 @@ Both connect to Logicly's background service, called the **daemon**.
 ## Start and stop
 
 - Opening Logicly starts the bundled daemon or reuses one already running.
-- Closing the window leaves the daemon and its controller sessions running.
+- Closing the window leaves Logicly in the menu bar or tray, with the daemon and its controller sessions running. **Settings > Workstation** can make closing quit instead.
 - The menu-bar or tray icon shows status and has **Open Logicly**, **Settings** and **Check for updates**. **Open Logicly** starts the daemon again if it was stopped.
-- **Quit Logicly** stops an idle daemon and quits. If the daemon holds controllers, has armed targets or has engine work running, it asks first: **Stop and Quit**, **Keep Running** or **Cancel**.
+- **Quit Logicly** stops the daemon and quits. If the daemon holds controllers, has armed targets or has engine work running, it asks first: **Stop and Quit** or **Cancel**, where Return and Esc answer **Cancel**. On macOS, Cmd+Q and the Dock's **Quit** do the same; logging out, restarting or shutting down quits without asking.
+- A daemon started from a terminal with the app's `logicly start` brings up the menu-bar or tray icon too, without opening the window. Over ssh there is no desktop to show it on, so `logicly start` says so and the daemon runs without it.
 
 Terminal equivalents:
 
@@ -17,6 +18,20 @@ logicly start
 logicly status
 logicly stop
 ```
+
+## Workstation settings
+
+**Settings > Workstation** in the desktop app (Windows and Linux say tray where macOS says menu bar):
+
+| Setting                            | Off                                                   |
+| ---------------------------------- | ----------------------------------------------------- |
+| Open at login                      | Logicly starts when you open it (the default)         |
+| Show the window (at login)         | A login starts Logicly in the menu bar only           |
+| Close to the menu bar              | Closing the window quits Logicly and stops the daemon |
+| Reachable from other computers     | Only this computer reaches the daemon the app starts  |
+| Tell me when a long job finishes … | No notifications (the default)                        |
+
+**Open at login** and notifications start off; the rest start on. **Show the window** is for a login launch alone: opening Logicly yourself always shows the window, and `logicly start` brings up the icon alone. **Reachable from other computers** applies the next time the app starts the daemon; Windows engines need it on. A browser's **Settings > Workstation** has the notifications switch alone.
 
 Stopping cancels active tests, ends simulations and drops interactive arms.
 Allow controller work to finish before stopping or replacing an installation.
@@ -29,7 +44,7 @@ Each viewer keeps its own selection, open views and online target.
 
 ## Notifications
 
-Open **Settings > Notifications** and enable **Tell me when a long job finishes**.
+Open **Settings > Workstation** and enable **Tell me when a long job finishes**.
 Notifications cover verifications, test runs, imports and downloads started in that window.
 Click a notification to open the result.
 
@@ -39,9 +54,16 @@ The desktop app uses system notifications. Browsers need site permission and a s
 
 Choose **Check for updates** in the menu-bar or tray menu, or **Check now** in **Settings > Updates**.
 When a newer release is available, choose **Update** in the update card or in **Settings > Updates**. The update starts at once. The card says **Downloading update**, then **Installing update**, with a bar and the percentage downloaded; on **Settings > Updates** the page shows the same bar instead of the card.
-Logicly verifies the release, stops an idle daemon and installs over the current installation, keeping your PATH setting and scripting. The app closes while it installs and opens again once the daemon is back. On Linux the installation asks you to authenticate.
+Logicly verifies the release, stops an idle daemon and replaces the installed app, keeping your PATH setting and scripting. The app closes while it installs and opens again once the daemon is back. On Linux the installation asks you to authenticate.
 Nothing is installed without your choosing **Update**, and active runs, holds and armed targets refuse it. If the update stops before it installs, the card and Settings say why, and **Update** tries again.
 
-If you also installed a standalone CLI, keep both installations on the same release.
+The `logicly` on your PATH is the app's own, so it updates with the app.
+
+## Uninstall
+
+- **Windows:** in **Settings > Apps > Installed apps**, choose **Logicly**, then **Uninstall**. Quit Logicly from its tray icon first. If the daemon has work running, you are asked before it stops.
+- **macOS:** quit Logicly, move it from Applications to the Trash, and delete `~/.local/bin/logicly`.
+
+Uninstalling keeps your projects and the daemon's configuration.
 
 [Install and update](Install-and-update) · [Settings and shortcuts](Settings-and-shortcuts)

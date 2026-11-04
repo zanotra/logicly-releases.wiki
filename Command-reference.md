@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.13.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.14.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -35,7 +35,7 @@ Commands that need a daemon generally start it automatically; history readers, `
 | [status](CLI-status)           | Daemon, workspaces, engines and active operations              |
 | [engine](CLI-engine)           | Diagnose the local engine and capabilities                     |
 | [updates](CLI-updates)         | Check availability and automatic-check preference              |
-| [upgrade](CLI-upgrade)         | Install a release or stage a desktop installer                 |
+| [upgrade](CLI-upgrade)         | Install a release or update the desktop app                    |
 | [agent](CLI-agent)             | Enroll remote engines and install/manage their Windows service |
 | [certificate](CLI-certificate) | Show, install or remove the HTTPS certificate                  |
 | [scripting](CLI-scripting)     | Set up scripting and run scripts                               |

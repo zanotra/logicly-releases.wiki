@@ -8,7 +8,8 @@ With no target named, `test` is not run and says why:
 
 ```text
 test (version 1): not_run
-  not checked: test (no target: name one with --target or check.target)
+  not checked (no target: name one with --target or check.target):
+    - test
 
 warn under the default profile: report c9ef287b12d7, clean at dc294c1
 ```

@@ -18,7 +18,7 @@ Run `add`, `list` and `remove` beside the running daemon. `add` prints a one-tim
 
 Run `install`, `status` and `uninstall` on Windows. Install and uninstall require an elevated terminal. The service uses LocalSystem unless `--account` selects an account. Its password is requested interactively.
 
-Running install again updates the service. Omitted daemon, token and CA values are retained on reinstall; a first install needs `--daemon` and `--token`. The service is started again only if it was running, or if `--start` is given. When it is started, the new engine has 90 seconds to report itself connected on the new release; otherwise the previous engine and settings are put back and started, and install fails saying why. The service directory keeps a copy of `logicly.exe` beside the engine. The daemon and engine must use matching releases. See [Connect a Windows engine](Windows-engine).
+Running install again updates the service. Omitted daemon, token and CA values are retained on reinstall; a first install needs `--daemon` and `--token`. The service is started again only if it was running, or if `--start` is given. When it is started, the new engine has 90 seconds to report itself connected on the new release; otherwise the previous engine and settings are put back and started, and install fails saying why. The service directory keeps a copy of `logicly.exe` beside the engine; `uninstall` run from that copy moves it beside the service directory first, where Windows deletes it at the next restart, and `--json` names where in `moved`. The daemon and engine must use matching releases. See [Connect a Windows engine](Windows-engine).
 
 ## agent
 

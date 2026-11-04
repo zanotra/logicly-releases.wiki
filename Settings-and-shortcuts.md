@@ -1,21 +1,21 @@
 # Settings and shortcuts
 
 Open **Settings** from the header.
-Each section states whether it applies to everyone using the daemon or only this browser/app.
+Each section's badge says who it is saved for: **Server**, everyone using the daemon; **This browser** or **This app**, only here. Hover the badge for what that means.
 
 ![Ladder appearance settings with a live preview](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/settings.png)
 
 ## Settings sections
 
-| Section       | Use it for                                                                                               | Saved for        |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
-| Ladder        | Theme, color overrides, fonts, text sizes and display defaults                                           | Server           |
-| Engines       | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release | Server           |
-| HTTPS         | Current certificate, daemon CA download and custom certificate                                           | Server           |
-| Scripting     | Whether scripting is ready, and setting it up                                                            | Server           |
-| Agent skill   | Whether Logicly's instructions for your agents are installed for your user, and installing them          | Server           |
-| Updates       | Availability, automatic check preference and updating the server with its Windows engines                | Server           |
-| Notifications | Completion alerts for long jobs started here                                                             | This browser/app |
+| Section     | Use it for                                                                                                     | Saved for        |
+| ----------- | -------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Ladder      | Theme, color overrides, fonts, text sizes and display defaults                                                 | Server           |
+| Engines     | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release       | Server           |
+| HTTPS       | Current certificate, daemon CA download and custom certificate                                                 | Server           |
+| Scripting   | Whether scripting is ready, and setting it up                                                                  | Server           |
+| Agents      | Whether Logicly's instructions and MCP server are installed for your user's coding agents, and installing them | Server           |
+| Updates     | Availability, automatic check preference and updating the server with its Windows engines                      | Server           |
+| Workstation | Completion alerts for long jobs started here; in the desktop app also login, the window and network reach      | This browser/app |
 
 ## Ladder appearance
 
@@ -46,6 +46,8 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `Menu` or `Shift+F10`  | Open context menu                                 | Focused rung, element or supported item |
 | `]`, then `c`          | Next change                                       | Ladder focused, Changes on              |
 | `[`, then `c`          | Previous change                                   | Ladder focused, Changes on              |
+| `]`, then `f`          | Next finding, into the next routine               | Ladder focused                          |
+| `[`, then `f`          | Previous finding                                  | Ladder focused                          |
 | `Escape`               | Close an open menu or dialog                      | Menu/dialog                             |
 
 On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.
@@ -54,7 +56,7 @@ Middle-click a view tab to close it. Its context menu offers splitting, moving a
 
 ## Notifications
 
-Enable **Tell me when a long job finishes**, then grant browser permission if requested.
+In **Workstation**, enable **Tell me when a long job finishes**, then grant browser permission if requested.
 Alerts cover verifications, runs, imports and downloads started in that window.
 Click an alert to open its result.
 Desktop alerts use the operating system's notification settings; browser alerts need a secure origin.

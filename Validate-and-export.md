@@ -4,10 +4,14 @@ Validate after each complete edit. Export only when the project has no blocking 
 
 ## Read findings
 
-Click the finding count in the status bar or open the **Findings** panel.
-Select a finding to jump to the affected rung or object.
+Click the finding count in the status bar, or **Review** on the activity rail, whose icon carries the same count.
+The [Review page](Review-changes) lists every finding under the routine, tag or program it is on.
+Click one to open its rung or instruction, its structured-text routine, or the file of a finding on no rung.
 
-![A misspelled tag highlighted in the Conveyor ladder and Findings panel](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/findings.png)
+On a routine's ladder, **Next finding** and **Previous finding** step through the project's findings on rungs, from routine to routine, without going back to the page.
+With the ladder focused, press `]` then `f`, or `[` then `f`.
+
+![A misspelled tag marked on its rung in the Conveyor ladder, with the finding steps on the toolbar](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/findings.png)
 
 ```sh
 logicly validate --project Conveyor
@@ -38,8 +42,19 @@ Duplicate-writer warnings remain visible but do not block those operations.
 
 ## Read the coverage statement
 
-Every report includes **Checked** and **Not checked**.
-Unknown instructions and unsupported member layouts are named separately.
+Every report ends with its coverage: a **Checked** list, then each **Not checked** list under the reason its points were left.
+The last of them name this project's instructions validation does not know and the data types whose member paths it could not check.
+In the viewer, click the **Validate** cell on the Review page.
+Below its tables, the page lists each instruction validation does not know under **Unchecked instructions**; click one for its uses, each opening its rung.
+
+```text
+Checked:
+- Rung syntax
+- …
+Not checked (an Echo run or Studio verification checks these):
+- Runtime behaviour and timing
+- …
+```
 
 Validation does not establish runtime behavior or timing. It does not fully check expression evaluation, module configuration, FBD, SFC or structured-text statement syntax.
 It also leaves other items listed by the installed version unchecked.
