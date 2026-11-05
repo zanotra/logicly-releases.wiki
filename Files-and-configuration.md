@@ -96,16 +96,45 @@ Editors can check it against [logicly.schema.json](https://raw.githubusercontent
 
 The `harness` section says what the workspace tests with:
 
-| Key       | Meaning                                                                                             |
-| --------- | --------------------------------------------------------------------------------------------------- |
-| `project` | The registered project the specs resolve against. `test run` and `test validate` use it by default. |
-| `models`  | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.             |
-| `specs`   | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them. |
+| Key           | Meaning                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `project`     | The registered project the specs resolve against. `test run` and `test validate` use it by default.                         |
+| `controllers` | Instead of `project`, the controllers of a system tested together. See [A system of controllers](#a-system-of-controllers). |
+| `models`      | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.                                     |
+| `specs`       | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them.                         |
 
 Every key is optional. Without `specs`, or without the section, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
 Without `models`, runs host no models.
 Keep fragments outside every spec root.
 A command can run a spec outside the spec roots, but the viewer will not offer it there.
+
+#### A system of controllers
+
+Controllers that exchange data, such as a line and a skid each producing tags for the other, are tested as one system.
+Name each controller, the project its addresses resolve against, and its remote controller modules that reach another controller of the system:
+
+```yaml
+version: 1
+harness:
+  controllers:
+    line:
+      project: LineSim
+      links: { SkidPeer: skid } # module in LineSim's I/O tree: the controller it reaches
+    skid:
+      project: SkidSim
+      links: { LinePeer: line }
+  link: { step: 100ms } # optional: step coarser than the links' RPI, for speed
+  models: [tests/models/coupling.py]
+  specs: tests/specs
+```
+
+- A harness names `project` or `controllers`, never both, and `controllers` names two or more.
+- A controller's name is letters, digits, `_` and `-`, unique whatever its case.
+- Each link reaches another controller of the harness.
+- Specs and models address each tag as `<controller>/<address>`, such as `skid/FromLine.Word`. See [Address a system of controllers](Test-spec-reference#address-a-system-of-controllers).
+- `link: { step }` replaces the shortest RPI of the links as the controller time each step covers. A coarser step runs faster, and data crosses a link up to one step late.
+- `test validate` checks a system's specs against every controller's project, and `test run` runs each case on every controller at once. See [Test a system of controllers](Run-tests#test-a-system-of-controllers).
+- `logicly sim` plays the models across every controller's target at once. See [Run a system interactively](Plant-models#run-a-system-interactively).
 
 The harness once lived in `harness.yaml`, its models on targets and its spec roots in `.logicly/harnesses.json`. Logicly now refuses all three and names `logicly harness init`, which moves them into `logicly.yaml`. See [Upgrade a workspace to a harness](Plant-models#upgrade-a-workspace-to-a-harness).
 
@@ -118,7 +147,7 @@ The `check` section says what [`logicly check`](Check-a-change) runs under. A fl
 | `baseline`      | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer.        |
 | `target`        | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).               |
 | `profile`       | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                 |
-| `rules.profile` | The rules pack's profile. Naming one asks for the `rules` layer, which `strict` fails while no rules pack is installed.                                         |
+| `rules.profile` | The rules pack's profile. Naming one asks for the `rules` layer, which a check has only then, and which `strict` fails while no rules pack is installed.        |
 | `severities`    | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`. A validation error cannot be changed.                            |
 | `suppress`      | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date. |
 

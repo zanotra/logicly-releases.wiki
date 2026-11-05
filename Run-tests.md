@@ -112,6 +112,24 @@ A run started from the viewer is always attended.
 Any other run leaves attended specs out, records them `not-run` and runs the rest, so a directory can hold attended specs and still run unattended, in CI for example.
 A run of nothing but attended specs exits `2`.
 
+## Test a system of controllers
+
+When the harness names [`controllers`](Files-and-configuration#a-system-of-controllers), each case runs on all of them at once, on one clock.
+Every controller must be an Echo controller, and one engine must step them all; otherwise the run is refused before anything is held, naming the controller.
+
+Each controller runs on the registered target of its own name.
+Bind another with `--target <controller>=<target>`, and start one from a saved snapshot with `--from <controller>=<snapshot>`:
+
+```sh
+logicly test run tests/specs --target line=LineEcho --target skid=SkidEcho
+```
+
+- Before holding anything, the run checks that each link module in the project each target last loaded reaches the target its partner runs on. Load the project derived with [`--link`](Simulation-projects#link-two-controllers) when it does not.
+- Each pause steps every controller together, one link step at a time: the shortest RPI of the system's links, or the harness's [`link: { step }`](Files-and-configuration#a-system-of-controllers). After each step the run waits the longest RPI plus 5 ms of wall time, so data one controller produces reaches the other before either steps again. A system without links steps each pause whole.
+- If a controller's clock ends a step more than 1 ms behind the others, the case is an error naming it.
+- Each case restores every controller from its own starting snapshot.
+- The report names each controller's project and target under **System**.
+
 ## Time and cleanup
 
 Durations use controller time. Echo tests step the clock; other targets use wall time.

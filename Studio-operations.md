@@ -13,6 +13,7 @@ logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
 ACD import creates the same editable project tree as L5X import.
 To keep ACD files in Git and review them as ladder text, see [Commit an ACD repository](Commit-an-ACD-repository).
 Export validates the project first. Errors stop it.
+Studio's import warnings for the ACD are listed after the export, under **Implode or explode** in the viewer.
 
 ## Verify a project
 
@@ -30,7 +31,7 @@ Read Studio's warnings as well as the verdict. Studio may expose only one build 
 The result records the project hash and engine. After an edit, the viewer marks the result as belonging to an earlier tree.
 Cancelling a verification records no verdict.
 
-## Convert to a newer revision
+## Convert to another revision
 
 Choose **Convert revision**, or:
 
@@ -39,8 +40,22 @@ logicly convert --project Conveyor --to 38 -o Conveyor-v38.L5X
 ```
 
 Conversion exports a copy and leaves the source tree unchanged.
-The requested major must be installed, at least 31, and not lower than the project's revision.
+The requested major must be installed on the engine and at least 31.
 Read the reported source and output revisions. Conversion alone does not verify the result.
+
+A newer revision is Studio's own conversion.
+Studio converts forward only, so a copy for an older revision is logicly's own:
+
+1. logicly writes the copy down to the older revision.
+   Below 36 it also writes renamed instructions the older way, MOV for MOVE.
+2. That revision's Studio opens the copy and saves it.
+   It drops what the older revision does not have, such as an attribute added later, and lists each in its import warnings.
+3. Nothing checks that the copy builds at the older revision.
+   The viewer marks it **Unchecked** and the CLI reports `Older: unchecked`.
+
+![Convert revision after a copy to v36: Unchecked, and four Studio warnings](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/convert-older.png)
+
+Before you use an older copy, open it in that revision of Studio, verify it, and read Studio's warnings for anything it dropped.
 
 ## Download to a target
 
@@ -72,7 +87,7 @@ Choose **Correlate** beside the target's load status, or:
 logicly upload --project ConveyorSim --target echo
 ```
 
-The engine uploads the controller project for comparison.
+The first engine the target lists that has Studio uploads the controller project for comparison.
 `holds` means it matches; `differs` means it does not.
 This operation neither replaces your project tree nor saves an ACD backup.
 It is a point-in-time comparison and does not create a load record.

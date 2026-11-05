@@ -22,6 +22,12 @@ logicly rung MainProgram/IOMap --project ConveyorSim
 In this example, the input reference `Local:1:I.Data.0` becomes `SIM_Local_1_I.Data.0`, and the output becomes `SIM_Local_2_O.Data.0`.
 These are controller tags in the generated project, available for simulated I/O.
 
+A card in a rack-optimized adapter's image keeps its slot: Studio's alias `Rack:1:I` for `Rack:I.Data[1]` becomes the alias `SIM_Rack_1_I` for `SIM_Rack_I.Data[1]`.
+Trend pens follow the tags they name.
+
+An add-on instruction parameter, tag or data type member of a removed card's module-defined type gets the controller tag's type instead.
+So an add-on instruction that takes the card's data as an InOut still takes `SIM_Rack_3_I` exactly.
+
 A consumed tag loses its producer when the copy removes the module that produces it, so the copy makes it an ordinary controller tag of the same type.
 A model can own and write it in place of the other controller.
 
@@ -42,12 +48,27 @@ Load each copy onto its own target, and the two exchange data over Echo as the r
 A rebuild keeps the links and follows a target to its current address.
 
 Only a controller module on one of the local controller's Ethernet ports can be linked.
-The copy refuses a link together with `--processor` or `--revision`, and refuses a safety tag consumed through a link.
+A link works with `--processor` and `--revision` too, so a parent Echo cannot run as it is, such as one at revision 30, can still be linked: a linked module on an Ethernet port the new controller lacks moves to its first one.
+The copy refuses a safety tag consumed through a link.
 
-Supported retargeting families are CompactLogix 5380 and ControlLogix 5580, including the catalog forms accepted by the command.
+Supported retargeting families are CompactLogix 5380 and ControlLogix 5580.
+A family keeps the parent's own catalog when Echo emulates it, so the copy has the memory the parent was sized for; a parent from another family gets the largest catalog, `5069-L3100ERM` or `1756-L85E`.
+Name a catalog, such as `--processor 5069-L340ER`, to choose one.
 Revision conversion cannot downgrade the parent.
 Retargeting refuses safety logic, motion tags, redundancy and module-bound tasks.
-It also refuses unsupported I/O references rather than leaving them connected to absent modules.
+
+A GSV of a removed module's `MODULE` object reads a tag standing for the attribute, and an SSV of its `Mode` writes one, so a model can drive what the logic reads of a module:
+
+- `GSV(Module,M910,EntryStatus,M910_COM)` becomes `MOVE(SIM_M910_EntryStatus,M910_COM)`, and in structured text `M910_COM := SIM_M910_EntryStatus;`.
+- `SIM_M910_EntryStatus` is an `INT` that starts at `16#4000`, Running, so the module reads as running until a model writes it.
+- The other attributes a tag can stand for are `FaultCode`, `FaultInfo`, `FirmwareSupervisorStatus`, `ForceStatus`, `Instance` and `Mode`, each of the type Studio's help gives it, starting at 0.
+
+`Local` and a linked module keep their GSV and SSV.
+
+A project at revision 36 or later is built with the current spelling of every instruction Logix renamed, `EQ` for `EQU` and `MOVE` for `MOV` among them, since Studio 36 and later refuses the old ones in an L5X; the build says how many it respelled (`renamed_instructions` and `renamed_rungs` in JSON).
+
+The copy refuses I/O references it cannot redirect rather than leaving them connected to absent modules: a GSV of a module's `Path`, an SSV of any attribute but `Mode`, a module reference in a task, a data log or an alarm definition, or a module layout it cannot read.
+It lists every one it finds in one refusal, a line each with the file or rung it is in.
 
 ## Safety I/O
 
@@ -91,6 +112,9 @@ harness:
 ```
 
 The [Examples](Examples) page provides the model and explains which project to use.
+
+In a [system of controllers](Files-and-configuration#a-system-of-controllers), a model names each owned tag with its controller's name, such as `line/SIM_Faults`.
+Build each controller's simulation under the project name its controller names; each build declares only the tags owned for its controller.
 
 ## Rebuild after parent edits
 

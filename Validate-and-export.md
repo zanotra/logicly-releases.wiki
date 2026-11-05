@@ -11,7 +11,7 @@ Click one to open its rung or instruction, its structured-text routine, or the f
 On a routine's ladder, **Next finding** and **Previous finding** step through the project's findings on rungs, from routine to routine, without going back to the page.
 With the ladder focused, press `]` then `f`, or `[` then `f`.
 
-![A misspelled tag marked on its rung in the Conveyor ladder, with the finding steps on the toolbar](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/findings.png)
+![A misspelled tag marked on its rung in the Conveyor ladder, with the finding steps in the tab bar](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/findings.png)
 
 ```sh
 logicly validate --project Conveyor
@@ -23,19 +23,23 @@ The screenshot shows a deliberate misspelling of `LineRunning` in the demo.
 
 ## What validation checks
 
-| Rule                | Checks                                                             |
-| ------------------- | ------------------------------------------------------------------ |
-| `rung-syntax`       | Ladder text structure                                              |
-| `reference`         | Supported tag, member, array, bit, alias and module references     |
-| `arity`             | Instruction operand counts                                         |
-| `operand-type`      | Known operand types, constant operands and writes to constant tags |
-| `language`          | Instructions used in an unsupported routine language               |
-| `renamed-mnemonic`  | Mnemonics Logix renamed, in a project at 36 or later               |
-| `jsr-target`        | Called routine names                                               |
-| `duplicate-tag`     | Duplicate declarations within a scope                              |
-| `consumed-producer` | The producer module each consumed tag names is in the project      |
-| `data-type-layout`  | Hidden BOOL storage layout in data types                           |
-| `duplicate-writer`  | Multiple OTE writers to a bit. This is a warning                   |
+| Rule                | Checks                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `rung-syntax`       | Ladder text structure                                                                        |
+| `reference`         | Supported tag, member, array, bit, alias and module references                               |
+| `arity`             | Instruction operand counts                                                                   |
+| `operand-type`      | Known operand types, constant operands and writes to constant tags, SFR steps and SFP states |
+| `language`          | Instructions used in an unsupported routine language                                         |
+| `renamed-mnemonic`  | Mnemonics Logix renamed, in a project at 36 or later                                         |
+| `jsr-target`        | Called routine names                                                                         |
+| `label`             | JMP labels, labels declared once, and each LBL first on its rung                             |
+| `sfc-target`        | The SFC routine each SFR and SFP names                                                       |
+| `duplicate-tag`     | Duplicate declarations within a scope                                                        |
+| `consumed-producer` | The producer module each consumed tag names is in the project                                |
+| `module-type`       | A module of the project defines each module-defined type in use                              |
+| `data-type-layout`  | Hidden BOOL storage layout in data types                                                     |
+| `stored-data`       | Stored data in the layout Studio imports: every member in order, a string as its text        |
+| `duplicate-writer`  | Multiple OTE writers to a bit. This is a warning                                             |
 
 Errors block export, Studio verification, download and test execution.
 Duplicate-writer warnings remain visible but do not block those operations.
@@ -64,7 +68,10 @@ Use Studio verification and behavior tests for checks beyond static validation.
 
 ## Export the project
 
-Choose **Implode** in the viewer, then select L5X or ACD where available.
+Choose **Implode or explode** in the viewer, then select L5X or ACD where available.
+
+![The Implode or explode menu: L5X and ACD under Implode, Replace Conveyor and Add a project under Explode](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/implode-or-explode.png)
+
 Or run:
 
 ```sh
@@ -78,6 +85,7 @@ logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
 ```
 
 ACD export requires a Windows engine with Studio and its SDK.
+Studio imports the tree to save the ACD, and lists anything it ignored or flagged as import warnings: the viewer counts them under **Implode or explode**, with the details beside the count, and the command lists them after its report. They do not stop the export.
 Both formats run validation before export. There is no option to skip it.
 
 ## Understand the three checks

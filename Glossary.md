@@ -20,7 +20,7 @@
 | Replace         | Explode a newer backup of a project in place of its tree, so its changes show against the last commit                              |
 | Finding         | A validation error or warning with a location and rule                                                                             |
 | Fragment        | Reusable test steps inserted with `use`; not an independent test                                                                   |
-| Harness         | The `harness` section of `logicly.yaml`: the project a workspace's specs resolve against, its models and its spec root             |
+| Harness         | The `harness` section of `logicly.yaml`: the project, or system, a workspace's specs resolve against, its models and its spec root |
 | Spec root       | The directory whose `.yaml` and `.yml` files are the workspace's specs                                                             |
 | Hold            | Exclusive run ownership, or simulation ownership that permits interactive writes; not hardware permission                          |
 | Implode         | Validate and gather a project tree into L5X or ACD                                                                                 |
@@ -39,6 +39,7 @@
 | Simulation      | Interactive execution of the harness's models against a target, without a test verdict                                             |
 | Snapshot        | Saved Echo logic, data, time and execution state                                                                                   |
 | Spec            | YAML describing writes and sampled assertions                                                                                      |
+| System          | Controllers a harness tests together, each address of their specs and models qualified with one's name: `skid/FromLine.Word`       |
 | Suppression     | A reasoned decision that a kind of check result does not count somewhere                                                           |
 | Target          | Saved connection name for a controller or emulator                                                                                 |
 | Text ladder     | A routine as rung text, one comment and rung per block, as `git diff` shows it in an ACD repository and `logicly mcp` shows a rung |

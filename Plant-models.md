@@ -87,6 +87,21 @@ Ctrl+C stops a simulation started by this command.
 A viewer-started simulation continues after you close the page; stop it in the simulation panel.
 `logicly sim follow <id>` only follows output, so Ctrl+C there leaves the simulation running.
 
+### Run a system interactively
+
+For a [system of controllers](Files-and-configuration#a-system-of-controllers), bind each controller to its target:
+
+```sh
+logicly sim --target line=echo-line --target skid=echo-skid
+```
+
+- A controller you leave out runs on the registered target of its own name.
+- One simulation holds every target, and the controllers run free on the wall clock.
+- The models tick on each poll of the first controller and read every controller's tags.
+- Each write goes to the target of the controller it names.
+- All targets must be reached through one engine.
+- The simulation shows on each target's simulation panel, which stops it. Start it with `logicly sim`: the panel's Start plays one target, which a system refuses.
+
 ## Use models in tests
 
 Run a test against the emulator as usual. Do not name models inside the spec: the harness names them.

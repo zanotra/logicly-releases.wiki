@@ -23,6 +23,9 @@ Intervals below 0.1 s are clamped. Positive, finite interval and deadline values
 Models sharing a target all tick on each shared poll at the fastest requested interval.
 Use ordinary instance attributes for state; they reset with each fresh case instance.
 
+In a harness of several [controllers](Files-and-configuration#a-system-of-controllers), every tag a model watches, writes or owns starts with its controller's name and `/`, such as `skid/FromLine.Word`.
+A model whose tag is spelled otherwise is refused when its run's case starts, naming the model and the tag.
+
 ## TagDeclaration
 
 ```python
@@ -34,6 +37,7 @@ logicly.model.TagDeclaration("SIM_Levels", "REAL", dimensions=(4,))
 
 `logicly.model.TagDeclaration(name, dataType, dimensions=())` is a model-owned controller declaration.
 Names must be valid Logix tag names and unique within the model, ignoring case.
+In a system of controllers, a name starts with its controller's, `line/SIM_Faults`, and only the simulation built for that controller's project declares it.
 Dimensions are up to three positive extents, outermost first; an empty tuple means scalar.
 `project sim --model` adds these declarations to the generated project.
 Use `logicly.project.declareTag(project, ...)` for direct project edits instead.

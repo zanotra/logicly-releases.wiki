@@ -16,7 +16,57 @@
         "project": {
           "type": "string",
           "pattern": "^.+$",
-          "description": "The registered project the specs resolve against."
+          "description": "The registered project the specs resolve against: a system of one controller."
+        },
+        "controllers": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "The name the controller's addresses are qualified with, plant in plant/Tag, and the target it binds to when a run names none."
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string",
+                "pattern": "^.+$",
+                "description": "The registered project the controller's addresses resolve against: its simulation."
+              },
+              "links": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^.+$",
+                  "description": "A remote controller module in the project's I/O tree."
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "description": "The controller of this harness the module reaches."
+                },
+                "description": "Each remote controller module of the project that reaches another controller of the harness, with that controller's name."
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "additionalProperties": false,
+            "description": "A controller of the system: its project and its links to the others."
+          },
+          "description": "A system of several controllers, each by the name its addresses are qualified with: plant/Tag. In place of project."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "string",
+              "pattern": "^([0-9]*[1-9][0-9]*)(ms|s)$",
+              "description": "The controller time every controller is stepped by at a time, in place of the least RPI of the system's links: coarser runs faster, and a datum crosses a link up to one step late."
+            }
+          },
+          "additionalProperties": false,
+          "description": "How a run steps the system's controllers together."
         },
         "models": {
           "type": "array",
@@ -34,7 +84,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "The harness: the project the workspace's specs resolve against, the models that stand in for the plant, and the spec root."
+      "description": "The harness: the project, or the controllers, the workspace's specs resolve against, the models that stand in for the plant, and the spec root."
     },
     "check": {
       "type": "object",

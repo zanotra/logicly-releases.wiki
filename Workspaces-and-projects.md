@@ -15,7 +15,7 @@ plant/
 
 ## Add a workspace
 
-Use **Add workspace** in the viewer, or:
+Choose **Add a workspace** in the viewer: on the list of workspaces, or in the workspace switcher in the header. Pick the folder in the server's file browser, then choose **Add workspace**. Or:
 
 ```sh
 logicly workspace add ./plant --name plant
@@ -29,6 +29,10 @@ The daemon remembers workspaces across restarts.
 A disconnected drive appears as **unavailable** until its path returns.
 
 ## Add another project
+
+Choose **Add a project** from the project menu in the header, or **Implode or explode > Add a project**. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
+
+![Add a project with The server's browser open on a folder of L5X exports, MotorBench.L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/add-project-server.png)
 
 From the workspace folder:
 
@@ -47,13 +51,13 @@ The destination must be empty. Import does not merge into an existing tree.
 When you take a fresh export or ACD backup from site, put it in place of the project's tree rather than beside it.
 What it changed then shows against your last commit.
 
-1. Choose **Replace** from the project's breadcrumb menu.
-2. Choose the file, from this computer or by its path on the server's machine.
+1. Choose **Replace** from the project's breadcrumb menu, or **Implode or explode > Replace** in the header.
+2. Choose the file, from **This computer** or by browsing **The server**.
 3. Read what replacing takes: the tree's folder and file count, files git cannot bring back, and any verification it stops.
 4. Choose **Replace**.
 
 The viewer opens the project's [Review page](Review-changes), showing what changed.
-If you choose **Add a project** with a backup of a project already in the workspace, the page offers **Replace** with the same file.
+If you choose **Add a project** with a backup of a project already in the workspace, the dialog offers **Replace** with the same file.
 
 From the command line:
 

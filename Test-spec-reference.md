@@ -134,6 +134,22 @@ Multi-dimensional elements use `Grid[1,2]`.
 Whole structures, whole arrays, dynamic indexes, program-scope tags and module addresses such as `Local:1:I.Data.3` are not supported.
 Drive the program's buffered inputs rather than physical module I/O.
 
+### Address a system of controllers
+
+When the [harness](Files-and-configuration#harness) names `controllers`, every address starts with its controller's name and `/`:
+
+```yaml
+steps:
+  - set: { line/ToSkid.Word: 7 }
+  - expect: { skid/FromLine.Word: 7, line/LinkFault: 0 }
+    within: 1s
+```
+
+Validation resolves each address in its controller's project, so one case can read and write tags of every controller.
+An unqualified address, or one naming a controller the harness does not have, is a finding.
+With one controller, addresses stay unqualified and a qualified one is a finding.
+`test run` runs each case on every controller at once. See [Test a system of controllers](Run-tests#test-a-system-of-controllers).
+
 ## Parameterized cases: each
 
 ```yaml
@@ -267,7 +283,7 @@ A fragment inside a spec root is refused because the Tests view would otherwise 
 
 ## What validation proves
 
-`logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol.
+`logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol, in its controller's project.
 It checks known comparator types for captures and live tag operands.
 It does not fully resolve member paths, array bounds or all literal values against tag types.
 Only execution checks whether the controller can answer those addresses and meet the conditions in time.

@@ -125,7 +125,12 @@ Supported structured-text references are updated too.
 The report's `unreachedReferences` lists references the operation did not update, such as unsupported content.
 Do not assume a rename reached every routine language.
 
-`logicly.project.TagValue` describes stored values: BOOL or number, nested lists/tuples for arrays, or a map of member paths.
+`logicly.project.TagValue` describes stored values: BOOL or number, a `str` for a string, nested lists/tuples for arrays, or a map of member paths.
+A STRING or string-type tag, member or element takes a `str` of ASCII characters; its `LEN` follows the text, and a path into its `LEN` or `DATA` is refused.
+A built-in type's members take values too: `TIMER`, `COUNTER`, `CONTROL`, `PID`, `PID_ENHANCED`, `FBD_TIMER`, `CONNECTION_STATUS`, `SFC_STEP`, `SFC_ACTION` and `SFC_STOP`.
+A BOOL member packed in a word, such as a PID's `SWM` in `CTL`, is written in both; a word given sets its members.
+`MESSAGE` keeps its configuration as message parameters, which logicly does not write, so its members take no value; validation still checks a path into one, such as `Request.DN`.
+Every value written follows the layout Studio exports, and every value not written is kept as stored.
 An incompatible value is refused. Partial member updates need readable stored data; L5K-only data cannot be preserved by a partial update.
 
 ```python
@@ -134,6 +139,8 @@ import logicly
 with logicly.project.transform("Conveyor", dryRun=True) as tree:
     logicly.project.declareTag(tree, "Samples", "DINT", dimensions=(3,), value=[0, 0, 0])
     logicly.project.setTagValue(tree, "Motor", {"Start": False, "Stop": True})
+    logicly.project.declareTag(tree, "Loop", "PID", value={"SWM": True, "KP": 2.5})
+    logicly.project.declareTag(tree, "Banner", "STRING", value="Line 1 running")
     logicly.project.setTagMemberDescription(tree, "Motor", "Stop", "Stop request")
 ```
 
@@ -150,7 +157,10 @@ For an existing member, `None` preserves omitted metadata where it still fits th
 | `deleteDataType(project, name)`                                 | Delete an unused type; refuses a type still used by a tag, member or AOI declaration |
 
 `upsertDataType` and `addDataTypeMember` return `list[DiscardedValue]`.
-Changing a UDT's storage layout discards stored data from affected tags, including nested uses, because the old bytes no longer describe that layout.
+Changing a UDT's storage layout lays out again the stored data of affected tags, including nested uses, and AOI defaults holding the type.
+Each value the new layout still has a place for is kept as stored. A new member or element takes its default.
+A value with no place, such as an element past a shrunk array or a member whose type changed, is returned.
+So is data held only as L5K, which describes the old layout and cannot be read.
 Read the returned list and `tree.report.discardedValues`.
 
 ```python

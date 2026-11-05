@@ -28,10 +28,6 @@ changes (version 1): pass
   not checked (changes compares routines):
     - Tag, data type and module declarations
 
-rules (version 1): not_run
-  not checked (no rules pack is installed):
-    - rules
-
 test (version 1): not_run
   not checked (no target: name one with --target or check.target):
     - test
@@ -45,10 +41,10 @@ Each layer writes its own section. Read a section's `checked` and `not checked` 
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `validate` | The tree, as [Validate and export](Validate-and-export) does. Always runs                                     |
 | `changes`  | Every rung added, removed or modified against the baseline, and who reads and writes each tag those rungs use |
-| `rules`    | Not run until a rules pack is installed                                                                       |
+| `rules`    | Only where `check.rules.profile` names a rules pack's profile. Not run until the pack is installed            |
 | `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
 
-A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
+A check has no `rules` section unless `logicly.yaml` names a rules profile, so a project without the rules pack can pass. A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
 
 To run the specs, start the daemon and name a target:
 
@@ -100,21 +96,26 @@ A hosted runner reaches no daemon, so skip `test` there: a check that names a ta
 
 Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name.
 
-| Kind                        | Layer      | Severity               | Meaning                                                                        |
-| --------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------ |
-| `validate.rung-syntax`      | `validate` | error                  | Rung text that does not parse                                                  |
-| `validate.reference`        | `validate` | error                  | A tag, member, module or alias target that is not there                        |
-| `validate.arity`            | `validate` | error                  | An instruction given too many or too few operands                              |
-| `validate.operand-type`     | `validate` | error                  | An operand of a type the instruction does not take, or a write into a constant |
-| `validate.jsr-target`       | `validate` | error                  | A JSR to a routine that is not there                                           |
-| `validate.duplicate-tag`    | `validate` | error                  | Two tags of one name in one scope                                              |
-| `validate.data-type-layout` | `validate` | error                  | A data type's hidden BOOL host out of place                                    |
-| `validate.language`         | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block      |
-| `validate.renamed-mnemonic` | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                    |
-| `validate.duplicate-writer` | `validate` | warning                | A bit two or more OTEs write                                                   |
-| `validate.suppression`      | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                      |
-| `changes.rung`              | `changes`  | info                   | A rung added, removed or modified, with its text before and after              |
-| `changes.routine`           | `changes`  | info                   | A structured text, function block or SFC routine that changed                  |
-| `changes.tag`               | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                     |
-| `test.case`                 | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails        |
-| `test.spec`                 | `test`     | error                  | A spec that does not validate, so no case ran                                  |
+| Kind                         | Layer      | Severity               | Meaning                                                                         |
+| ---------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------- |
+| `validate.rung-syntax`       | `validate` | error                  | Rung text that does not parse                                                   |
+| `validate.reference`         | `validate` | error                  | A tag, member, module or alias target that is not there                         |
+| `validate.arity`             | `validate` | error                  | An instruction given too many or too few operands                               |
+| `validate.operand-type`      | `validate` | error                  | An operand of a type the instruction does not take, or a write into a constant  |
+| `validate.jsr-target`        | `validate` | error                  | A JSR to a routine that is not there                                            |
+| `validate.label`             | `validate` | error                  | A JMP to a label its routine lacks, a label declared twice, or an LBL not first |
+| `validate.sfc-target`        | `validate` | error                  | An SFR or SFP naming a routine that is not there or is not SFC                  |
+| `validate.duplicate-tag`     | `validate` | error                  | Two tags of one name in one scope                                               |
+| `validate.data-type-layout`  | `validate` | error                  | A data type's hidden BOOL host out of place                                     |
+| `validate.language`          | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block       |
+| `validate.renamed-mnemonic`  | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                     |
+| `validate.consumed-producer` | `validate` | error                  | A consumed tag whose producer module is not in the project                      |
+| `validate.module-type`       | `validate` | error                  | A declaration of a module-defined type no module of the project defines         |
+| `validate.stored-data`       | `validate` | error                  | Stored data Studio would drop on import, such as a member missing or misordered |
+| `validate.duplicate-writer`  | `validate` | warning                | A bit two or more OTEs write                                                    |
+| `validate.suppression`       | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                       |
+| `changes.rung`               | `changes`  | info                   | A rung added, removed or modified, with its text before and after               |
+| `changes.routine`            | `changes`  | info                   | A structured text, function block or SFC routine that changed                   |
+| `changes.tag`                | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                      |
+| `test.case`                  | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails         |
+| `test.spec`                  | `test`     | error                  | A spec that does not validate, so no case ran                                   |

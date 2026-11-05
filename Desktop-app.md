@@ -19,6 +19,16 @@ logicly status
 logicly stop
 ```
 
+## The window
+
+The window has no title bar of its own: the viewer's header is it.
+
+- Drag the header to move the window, and double-click it to maximise or restore it.
+- On macOS the window's buttons sit at the header's left end. In full screen they hide, and the header uses the room.
+- On Windows and Linux, **Minimise**, **Maximise** and **Close** sit at the header's right end. On Windows 11, rest the pointer on **Maximise** for Snap Layouts.
+
+![The Linux desktop app, its header holding Minimise, Maximise and Close at the right end](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/desktop-window.png)
+
 ## Workstation settings
 
 **Settings > Workstation** in the desktop app (Windows and Linux say tray where macOS says menu bar):

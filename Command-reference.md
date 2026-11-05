@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.14.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.15.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -52,13 +52,13 @@ Commands that need a daemon generally start it automatically; history readers, `
 | [validate](CLI-validate)   | Static findings and coverage                                                   |
 | [check](CLI-check)         | Validate, changes and specs as one report, journaled, with a pass or fail exit |
 | [verify](CLI-verify)       | Compile through Studio and save the result                                     |
-| [convert](CLI-convert)     | Export for a newer Studio revision                                             |
+| [convert](CLI-convert)     | Export for another Studio revision                                             |
 | [index](CLI-index)         | Project inventory and cross-reference index                                    |
 | [search](CLI-search)       | Find names, rung text and comments                                             |
 | [inspect](CLI-inspect)     | Tag, type, AOI and module definitions and uses                                 |
 | [changes](CLI-changes)     | Compare objects or rungs against commits or the last load                      |
 | [rung](CLI-rung)           | Read a project reference, render SVG, or inspect a live rung with `rung state` |
-| [mcp](CLI-mcp)             | Serve the project to a coding agent over MCP, read-only                        |
+| [mcp](CLI-mcp)             | Serve the project to a coding agent over MCP, never writing it or hardware     |
 | [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder              |
 
 ## Viewer and controller

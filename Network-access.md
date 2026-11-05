@@ -52,7 +52,7 @@ The client trusts the OS certificate store. `NODE_EXTRA_CA_CERTS` can name a PEM
 Despite its name, that variable is supported by the Logicly CLI itself; Node.js is not required.
 
 Workspace and server-path operations refer to the daemon machine.
-Browser uploads are different: choosing **From this computer** transfers the selected file from the browser computer.
+Browser uploads are different: choosing **This computer** transfers the selected file from the browser computer.
 
 ## Certificates
 

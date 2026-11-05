@@ -18,8 +18,8 @@ git config --global user.email "you@example.com"
 
 ## 2. Create a workspace
 
-Open Logicly and choose **Add workspace**.
-Choose a folder on the computer running Logicly, then confirm it.
+Open Logicly. With no workspace yet, it opens on **Add a workspace**.
+Choose a folder on the computer running Logicly, then choose **Add workspace**.
 
 Or use a terminal:
 
@@ -34,10 +34,10 @@ Paths entered in the viewer refer to the daemon computer, which may differ from 
 
 ## 3. Import the L5X
 
-On the workspace's project setup page, choose **From this computer > Choose file**, select `Conveyor.L5X`, then choose **Explode**.
+A new workspace goes straight on to **Add a project**. Under **This computer**, choose **Choose an L5X or ACD**, select `Conveyor.L5X`, then choose **Explode**.
 The app calls this operation **Explode**: one export becomes a folder of editable files.
 
-![The project setup page with the Conveyor L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/import-project.png)
+![The Add a project dialog with the Conveyor L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/import-project.png)
 
 Terminal equivalent, with your actual download path:
 

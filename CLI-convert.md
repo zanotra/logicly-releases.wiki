@@ -1,6 +1,6 @@
 # convert
 
-Export a copy for a newer Studio major revision.
+Export a copy for another Studio major revision, newer or older.
 
 ## Example
 
@@ -12,7 +12,9 @@ logicly convert --project Conveyor --to 38 -o Conveyor-v38.L5X
 
 The source project stays unchanged. Validation runs first. The default filename is `<Project>-v<revision>.L5X`.
 
-Conversion needs a Windows engine with Studio and its SDK. The requested revision must be installed, at least 31, and not below the project's revision. Conversion does not verify the result. See [Studio operations](Studio-operations).
+Conversion needs a Windows engine with Studio and its SDK. The requested revision must be installed and at least 31. Conversion does not verify the result.
+
+Studio converts forward only. For an older revision, logicly writes the copy down and that Studio only opens and saves it, so the report says `Older: unchecked` and lists Studio's import warnings: verify the copy in that revision of Studio before you use it. See [Studio operations](Studio-operations#convert-to-another-revision).
 
 ## convert
 
@@ -22,10 +24,10 @@ logicly convert [OPTIONS]
 
 ### Options
 
-| Name                     | Description                                                           |
-| ------------------------ | --------------------------------------------------------------------- |
-| `--to <rev>`             | The Logix Designer major revision to convert to, like 38              |
-| `--project <PROJECT>`    | Which registered project to convert (default: the one implied)        |
-| `-o, --output <out.l5x>` | Where the copy goes (default: ./&lt;ProjectName&gt;-v&lt;rev&gt;.L5X) |
+| Name                     | Description                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `--to <rev>`             | The Logix Designer major revision to convert to, like 38, or an older one down to 31 |
+| `--project <PROJECT>`    | Which registered project to convert (default: the one implied)                       |
+| `-o, --output <out.l5x>` | Where the copy goes (default: ./&lt;ProjectName&gt;-v&lt;rev&gt;.L5X)                |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

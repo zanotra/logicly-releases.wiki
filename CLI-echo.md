@@ -18,7 +18,7 @@ logicly echo snapshot restore echo Ready
 
 These operations run on the Windows engine with FactoryTalk Logix Echo and its SDK. Replace the example address with a free address reachable on that machine.
 
-`create` registers the target too. `remove` deletes the controller, unregisters its target and removes an empty chassis. It refuses active runs, simulations and downloads.
+`create` registers the target too, through the Echo machine's engine. Where that machine has no Studio and a connected engine has, the target lists that engine after it, for downloads, mode changes and **Correlate**. `remove` deletes the controller, unregisters its target and removes an empty chassis. It refuses active runs, simulations and downloads.
 
 Snapshots include logic, data, time and execution state. Saving restarts the controller and is refused while paused. Restore restarts it and puts its clock back on PC time. Multi-controller snapshots are refused.
 

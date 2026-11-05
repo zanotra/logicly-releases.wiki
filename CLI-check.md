@@ -10,11 +10,11 @@ logicly check --report report.json
 
 ## What to know
 
-`check` runs four layers in order, in this process: `validate`, `changes`, `rules` and `test`. Each writes one section of the report, with its own verdict, results and coverage. It prints each section as it lands, then the overall verdict. See [Check a change](Check-a-change).
+`check` runs its layers in order, in this process: `validate`, `changes`, `rules` and `test`. Each writes one section of the report, with its own verdict, results and coverage. It prints each section as it lands, then the overall verdict. See [Check a change](Check-a-change).
 
 It checks the tree as it is on disk. The report records the tree's commit when the tree is clean, and `dirty` otherwise. Each section is added to `.logicly/state/reports.jsonl`, where `history list --kind report` and the viewer read it. `--report` writes this run's report as JSON for CI to keep.
 
-Validation always runs. A validation finding leaves `rules` and `test` not run, though `changes` still runs. `rules` is not run until a rules pack is installed. `test` runs the workspace's specs only when a target is named, by `--target` or `check.target` in [logicly.yaml](Files-and-configuration#check), and only through a daemon already running: `check` never starts one, and refuses when none runs. A CI job that reaches no daemon passes `--skip test`; see [Run specs in CI](Run-specs-in-CI).
+Validation always runs. A validation finding leaves `rules` and `test` not run, though `changes` still runs. `rules` is in the check only where `check.rules.profile` names a rules profile or `--only` names it, and is not run until a rules pack is installed. `test` runs the workspace's specs only when a target is named, by `--target` or `check.target` in [logicly.yaml](Files-and-configuration#check), and only through a daemon already running: `check` never starts one, and refuses when none runs. A CI job that reaches no daemon passes `--skip test`; see [Run specs in CI](Run-specs-in-CI).
 
 | Exit | Meaning                                                                                                                                                                                                                                     |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

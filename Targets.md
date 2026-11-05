@@ -6,9 +6,11 @@ Register it once, then use its name in the viewer, commands and Python scripts.
 ## Register and probe
 
 Open the workspace's **Targets** page and choose **Register a target**.
-Enter a name, address and controller slot. Enter **Via** if a Windows engine owns the connection.
-An Echo controller may name two engines, separated by a comma: the one with Echo and the one with
-Studio.
+Enter a name, address and controller slot. Under **Via**, tick the Windows engines that own the
+connection, or none for this server's own engine. Each engine is marked with what its machine has:
+**Echo**, **Studio**, or **Not enrolled** for a name this server does not know. Ticks keep their
+order, a new one after the rest, and the lines under the field say which engine each kind of work
+goes through. An Echo controller may tick two engines: the one with Echo and the one with Studio.
 
 Terminal equivalent:
 
@@ -21,8 +23,9 @@ Replace `192.0.2.10` with the controller's reachable address and `studio` with y
 For the local engine, omit `--via` entirely.
 
 Repeat `--via` to name more than one engine, in order. Tag reads, writes and arms go through the
-first. A download or a mode change goes through the first that has Studio. Echo's clock, its
-snapshots and test runs go through the first that has Echo. This lets one Echo controller be loaded
+first. A download, a mode change and **Correlate** go through the first that has Studio. Echo's
+clock, its snapshots and test runs go through the first that has Echo. Where none listed can, the
+refusal names a connected engine that can and the `logicly target add` that lists it. This lets one Echo controller be loaded
 from the Studio machine and run from the Echo machine:
 
 ```sh
@@ -42,6 +45,9 @@ Probe reports:
 | Pairing  | This target name still identifies the controller first seen under that name |
 
 In the viewer, the **Targets** view probes each target it can reach as it opens, and **Probe** in a target's menu asks again.
+The viewer names what answered by the emulator Echo runs it as (for example
+`CompactLogix 5380 Emulator`), or else by the controller's product name, beside its serial and
+firmware revision.
 The first probe pairs the name with the controller. A later identity mismatch blocks writes.
 Read the refusal and confirm the replacement controller before changing the named pairing entry.
 Changing firmware alone does not change the pairing.
@@ -75,8 +81,19 @@ An engine on a release from before this offer existed says to upgrade it on its 
 
 ## Change or remove a registration
 
-Run `target add` again with the same name and all the intended settings to replace its entry.
-It reports the old entry. Include any `--via` you still need.
+In the viewer, choose **Edit…** in a target's menu. The name stays fixed; change the address,
+slot, engines or description, then **Save and probe**. Saving ends any arm on the target and
+restarts its live views. A tab working against the target keeps it, unless the address or slot
+changed, which makes it another controller.
+
+![Editing Line1, with the echo and studio engines ticked under Via](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/target-edit.png)
+
+A download, a mode change or **Correlate** that no engine the target lists can do says so before
+it is asked, and offers **Edit target** with a connected engine that can already ticked after the
+others.
+
+In a terminal, run `target add` again with the same name and all the intended settings to replace
+its entry. It reports the old entry. Include any `--via` you still need.
 
 ```sh
 logicly target remove echo

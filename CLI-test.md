@@ -21,6 +21,8 @@ A path is one YAML spec, a directory searched recursively, or `-` for standard i
 
 `--failed-from` reruns only non-passing cases. It rereads the current files and reports removed or unrecoverable cases. `--from` uses a saved Echo snapshot as the starting state.
 
+A harness's system of controllers binds each controller with `--target <controller>=<target>`, and each one left unbound runs on the registered target of its own name. See [Test a system of controllers](Run-tests#test-a-system-of-controllers).
+
 `runs`, `show` and `diff` read saved history. IDs can be unique prefixes. `diff` exits `1` for regressions and `0` otherwise.
 
 Ctrl+C during `run` cancels it and waits for cleanup. Ctrl+C during `follow` only stops following. `cancel` returns when cancellation is accepted, before cleanup finishes.
@@ -61,9 +63,9 @@ Check specs offline: versions 1 and 2, base symbols against the project
 
 ### Options
 
-| Name                  | Description                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| `--project <PROJECT>` | Which registered project to resolve tags against (default: the harness's, else the one implied) |
+| Name                  | Description                                                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <PROJECT>` | Which registered project to resolve tags against (default: the harness's project or system of controllers, else the one implied) |
 
 ## test run
 
@@ -81,14 +83,14 @@ Run specs against a live target: pass 0, fail 1, setup-failed or error 2
 
 ### Options
 
-| Name                  | Description                                                                                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--failed-from <RUN>` | Run again the cases of this run that did not pass, by its id or a prefix only it starts with, each spec read afresh from the tree              |
-| `--target <TARGET>`   | Which registered target to run against (default: the one registered, or with --failed-from the one that run used)                              |
-| `--project <PROJECT>` | Which registered project the spec belongs to (default: with --failed-from the one that run named, else the harness's, else the one implied)    |
-| `--fail-fast`         | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                                    |
-| `--from <FROM>`       | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes                   |
-| `--attended`          | Run the attended specs too, each ask waiting for a person to answer it here or from the viewer. Without it they are left out, recorded not run |
+| Name                             | Description                                                                                                                                                                                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--failed-from <RUN>`            | Run again the cases of this run that did not pass, by its id or a prefix only it starts with, each spec read afresh from the tree                                                                                                                                                                                     |
+| `--target <[CONTROLLER=]TARGET>` | Which registered target to run against (default: the one registered, or with --failed-from the one that run used). For a harness's system of controllers, CONTROLLER=TARGET once for each controller bound (default: the registered target of the controller's own name, or with --failed-from the one that run used) |
+| `--project <PROJECT>`            | Which registered project the spec belongs to (default: with --failed-from the one that run named, else the harness's, else the one implied)                                                                                                                                                                           |
+| `--fail-fast`                    | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                                                                                                                                                                                                           |
+| `--from <[CONTROLLER=]SNAPSHOT>` | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes. For a system, CONTROLLER=SNAPSHOT once for each controller started from one                                                                                                             |
+| `--attended`                     | Run the attended specs too, each ask waiting for a person to answer it here or from the viewer. Without it they are left out, recorded not run                                                                                                                                                                        |
 
 ## test follow
 

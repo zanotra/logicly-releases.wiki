@@ -9,21 +9,25 @@ Click **Review** on the activity rail. The page opens as a tab.
 
 ![The Review page for a change that validates, with its specs passed](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-pass.png)
 
-| Part                   | What it shows                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| Branch                 | The branch, and what it shows: **Changes since main** on a branch. Click it to show something else   |
-| Tree                   | The tree checked, and **Clean at** a commit or **Dirty**                                             |
-| **Run check**          | Runs the check, specs included, on the tab's target                                                  |
-| Verdict                | **PASS**, **WARN** or **FAIL**: what `logicly check --target` would exit with, under the profile     |
-| Validate … Specs       | One cell per layer: its verdict and what it found, or **Not run** and why. Click a cell for coverage |
-| Changed                | One row per routine and tag the change touched, with a column per layer                              |
-| Not in this change     | What the layers said of objects the change did not touch                                             |
-| Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                         |
-| Specs                  | Each spec case, its verdict and the run that ran it                                                  |
+| Part                   | What it shows                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| Branch                 | The branch, and what it shows: **Changes since main** on a branch. Click it to show something else |
+| Tree                   | The tree checked, and **Clean at** a commit or **Dirty**                                           |
+| **Run check**          | Runs the check, specs included, on the tab's target                                                |
+| Verdict                | **PASS**, **WARN** or **FAIL**: what `logicly check --target` would exit with, under the profile   |
+| Checks                 | One step per layer: its mark and what it found, or **Not run** and why                             |
+| Changed                | One row per routine and tag the change touched, with a column per layer                            |
+| Not in this change     | What the layers said of objects the change did not touch                                           |
+| Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                       |
+| Specs                  | Each spec case, its verdict and the run that ran it                                                |
 
-Validate, Changes and Rules are read again whenever the tree or the baseline changes.
+Validate and Changes are read again whenever the tree or the baseline changes.
 Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
-Rules stay **Not run** until a rules pack is installed, so the best verdict without one is **WARN**.
+While a check runs, each step waits, spins while its layer works, then shows its mark: pass, warn, fail or not run. The Specs step counts its cases as they settle; click it to watch the run.
+
+![A check under way: Validate clean, Changes running and Specs waiting](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-steps.png)
+Rules appear only where [logicly.yaml](Files-and-configuration#check) names a rules profile, and stay **Not run** until the rules pack is installed.
+What each layer did not check is in the report `logicly check` prints and writes, not on the page.
 The page always compares against the baseline you pick, even where `check.baseline` in [logicly.yaml](Files-and-configuration#check) names another for `logicly check`.
 
 ## Read a change
@@ -33,9 +37,9 @@ Click a result to open where it is: its rung or instruction, the line's structur
 Every finding in the project is on the page, so **Review** on the activity rail carries their count. See [Validate and export](Validate-and-export#read-findings).
 A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many rungs write and read it.
 
-![A rung that writes an undeclared tag: Validate fails, and Rules and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
+![A rung that writes an undeclared tag: Validate fails, and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
-A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first.
+A validation finding fails the change and leaves Specs **Not run**, and Rules where they are asked for: fix it first.
 
 Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
 
@@ -52,7 +56,7 @@ The line above the ladder says what each layer found in the routine, and each fi
 ## Show ladder changes
 
 1. Open a routine.
-2. Turn on **Changes** in the ladder toolbar.
+2. Turn on **Changes** at the end of the routine's tab bar.
 3. Use **Next change** and **Previous change** to move through the routine.
 
 ![A comment edit highlighted against the Conveyor baseline](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/changes.png)

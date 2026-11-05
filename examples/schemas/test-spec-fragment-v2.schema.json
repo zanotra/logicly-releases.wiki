@@ -77,8 +77,8 @@
     },
     "tagAddress": {
       "type": "string",
-      "pattern": "^(?!__proto__$)(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?(\\.((\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?|[0-9]+))*$",
-      "description": "An atomic tag, a dotted member path or an array element: Motor, Motor.Sts.Running, Data[3]. No whole-UDT or whole-array form, and no module addressing: specs drive the buffer tags a testable program reads its physical I/O from. In a flow mapping, quote a subscripted address: { 'Data[3]': 1 }. From version 2, an each name stands in it as $n: Tank[$n].Out.Valve."
+      "pattern": "^(?!__proto__$)([A-Za-z0-9_-]+/)?(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?(\\.((\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?|[0-9]+))*$",
+      "description": "An atomic tag, a dotted member path or an array element: Motor, Motor.Sts.Running, Data[3]. No whole-UDT or whole-array form, and no module addressing: specs drive the buffer tags a testable program reads its physical I/O from. In a flow mapping, quote a subscripted address: { 'Data[3]': 1 }. From version 2, an each name stands in it as $n: Tank[$n].Out.Valve. In a harness of several controllers, each address starts with its controller's name: plant/Motor.Sts.Running."
     },
     "expectStep": {
       "description": "An expect runs under one window: within or holds, never both.",

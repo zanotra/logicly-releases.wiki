@@ -1,7 +1,7 @@
 # Connect a coding agent
 
-Give an agent that speaks the Model Context Protocol (MCP) read access to your project: its routines, tags, cross-reference, uncommitted changes and check reports.
-The agent still edits the tree's files; these tools only read.
+Give an agent that speaks the Model Context Protocol (MCP) access to your project: it reads the routines, tags, cross-reference, uncommitted changes and check reports, validates and checks the tree, and runs your specs on an emulator.
+The agent still edits the tree's files; no tool writes them, and none runs anything on hardware.
 
 ## Add the server
 
@@ -33,7 +33,7 @@ For another client, add a stdio server whose command is `logicly` with the argum
 }
 ```
 
-No daemon needs to be running. Start a new agent session after adding the server, and check that the agent lists the `logicly` tools. Run the install again if you move Logicly; **Settings > Agents** marks an entry that runs something else as **Stale**. See [mcp](CLI-mcp#registering-it) for each agent's file.
+Only running specs needs a daemon: start one with `logicly start` before the agent calls `run_specs`, or `check` with a target. Start a new agent session after adding the server, and check that the agent lists the `logicly` tools. Run the install again if you move Logicly; **Settings > Agents** marks an entry that runs something else as **Stale**. See [mcp](CLI-mcp#registering-it) for each agent's file.
 
 ## Ask about the project
 
@@ -51,7 +51,15 @@ The agent calls `read_rung` or `explain_rung`. `explain_rung` adds each tag's de
 
 The agent calls `diff`, which compares the working tree with `HEAD`, or with any commit you name.
 
-## What the agent reads
+## Check and test a change
+
+> Check my change, and run the specs on the bench emulator.
+
+The agent calls `validate` after an edit, then `check`, which records a check report as `logicly check` does, and `run_specs` with `target` set to `bench`. Each case's verdict comes back as `logicly test show` prints the run, and the run is in the workspace's history beside a person's.
+
+A run the agent asks for goes only to a target that answers as an emulator. On hardware the engine refuses every case and writes nothing, even where a person has armed the target. Testing on hardware stays a person's job, with `logicly test run` under the [hardware write rules](Hardware-writes).
+
+## The tools
 
 | Tool            | Use it to                                                        |
 | --------------- | ---------------------------------------------------------------- |
@@ -62,9 +70,12 @@ The agent calls `diff`, which compares the working tree with `HEAD`, or with any
 | `diff`          | See rungs, structured text lines and tags changed since a commit |
 | `get_report`    | Read a recorded check report, a page of results at a time        |
 | `explain_rung`  | Read a rung with every tag's declaration and its other users     |
+| `validate`      | Validate the tree as it is now, a page of findings at a time     |
+| `check`         | Check the tree, record the report and read it back               |
+| `run_specs`     | Run specs on an emulator through the running daemon              |
 
 References use the [usual forms](References-and-rung-text): `MainProgram/Main:3` for a rung, `AOI:Debounce/Logic:0` in an add-on instruction.
 Each call reads the files as they are now, so after an edit the agent's next call sees it.
-The tools never write: edits, validation and controller work go through the files and the other `logicly` commands, under the same [hardware write rules](Hardware-writes).
+No tool writes the tree or a controller other than an emulator: edits go through the files, and downloads, tag writes and arming through the other `logicly` commands, under the same [hardware write rules](Hardware-writes).
 
 [mcp command](CLI-mcp) · [Work with an AI agent](AI-agent) · [References and rung text](References-and-rung-text)

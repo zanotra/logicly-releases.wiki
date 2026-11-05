@@ -27,7 +27,7 @@ Choose an installed ladder font and text sizes for tags, comments, descriptions,
 Sizes are pixels at 100% ladder zoom. The preview includes a change, a finding and live values so you can check each state.
 
 Display settings choose heavier energized strokes and the default visibility of descriptions and contact values.
-The routine toolbar can change those views per tab.
+The routine's tab bar can change those views per tab.
 Ladder zoom belongs to this browser, not the shared server theme.
 
 ## Keyboard shortcuts
@@ -48,6 +48,7 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `[`, then `c`          | Previous change                                   | Ladder focused, Changes on              |
 | `]`, then `f`          | Next finding, into the next routine               | Ladder focused                          |
 | `[`, then `f`          | Previous finding                                  | Ladder focused                          |
+| `Ctrl` + mouse wheel   | Zoom the ladder                                   | Over the drawing                        |
 | `Escape`               | Close an open menu or dialog                      | Menu/dialog                             |
 
 On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.

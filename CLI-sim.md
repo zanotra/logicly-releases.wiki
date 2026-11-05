@@ -12,7 +12,7 @@ logicly sim follow <sim-id>
 
 ## What to know
 
-The target must be an emulator, the harness must declare at least one model, and scripting must be ready. A simulation allows operator tag writes but excludes test runs and other simulations on that controller.
+The target must be an emulator, the harness must declare at least one model, and scripting must be ready. A [system of controllers](Files-and-configuration#a-system-of-controllers) binds each controller as `--target <controller>=<target>`; see [Run a system interactively](Plant-models#run-a-system-interactively). A simulation allows operator tag writes but excludes test runs and other simulations on that controller.
 
 Ctrl+C stops a simulation started by `sim` and exits `0`. Ctrl+C in `sim follow` stops following without stopping the simulation. A viewer-started simulation continues after its page closes. Stop it from the target's simulation panel.
 
@@ -34,9 +34,9 @@ logicly sim <COMMAND>
 
 ### Options
 
-| Name                | Description                                           |
-| ------------------- | ----------------------------------------------------- |
-| `--target <TARGET>` | Which registered target (default: the one registered) |
+| Name                             | Description                                                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--target <[CONTROLLER=]TARGET>` | Which registered target (default: the one registered); for a system, each controller's as <controller>=<target> (default: the target of the controller's own name) |
 
 ## sim list
 

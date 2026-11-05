@@ -6,7 +6,8 @@ The selected Windows engine must have Echo and its SDK available.
 ## Create a controller
 
 In the **Targets** view, choose **Register a target > New Echo controller**.
-Choose the family, firmware, address, chassis and slot, then **Create and register**.
+Choose the family, firmware, address, chassis and slot, then **Create and register**. Where more
+than one engine has Echo, choose the **Engine** to create it on.
 
 ```sh
 logicly echo list --via studio
@@ -15,14 +16,23 @@ logicly echo create echo --family controllogix-5580 --firmware 38 --chassis Demo
 
 Replace the address with an unused address reachable from that Windows machine.
 Creation also registers the target with the correct **Via** setting.
-If Studio is on another machine, add that machine's engine after it, so the controller is loaded
-from there and run from the Echo machine without registering it again (here `studio-pc`):
+If Studio is on another machine, creation lists that machine's engine after the Echo machine's
+when it is connected, so the controller is loaded from there and run from the Echo machine. One
+connected later is added by registering the target again (here `studio-pc`):
 
 ```sh
 logicly target add echo 192.0.2.10 --via studio --via studio-pc
 ```
 
 The available families and firmware depend on the installed Echo release.
+
+## Register a controller Echo already holds
+
+Choose **Register a target > Find Echo controllers**. It lists the controllers on the engine with
+Echo, or on the **Engine** you choose where several have it: each with its address, emulator and
+firmware revision. **Register** fills in the registration through that engine, and a connected
+engine with Studio after it where that engine has none. A controller a target already names is
+marked **Registered**, and **Edit** opens that target.
 
 Load a matching [simulation project](Simulation-projects), then put the controller into Run mode.
 

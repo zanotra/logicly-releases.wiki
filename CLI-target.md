@@ -65,11 +65,11 @@ Register a controller or emulator, so later commands can name it; adding over a 
 
 ### Options
 
-| Name                          | Description                                                                                                                                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--slot <SLOT>`               | Which backplane slot its controller is in (default: 0)                                                                                                                                                                                |
-| `--description <DESCRIPTION>` | What it is, for whoever reads the register next                                                                                                                                                                                       |
-| `--via <VIA>`                 | An enrolled engine agent that serves this target; repeat for several, in order. Its tags, holds and arms go to the first, and a download, a mode change and Echo's clock and snapshots to the first that can do them (default: local) |
+| Name                          | Description                                                                                                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--slot <SLOT>`               | Which backplane slot its controller is in (default: 0)                                                                                                                                                                                           |
+| `--description <DESCRIPTION>` | What it is, for whoever reads the register next                                                                                                                                                                                                  |
+| `--via <VIA>`                 | An enrolled engine agent that serves this target; repeat for several, in order. Its tags, holds and arms go to the first, and a download, an upload, a mode change and Echo's clock and snapshots to the first that can do them (default: local) |
 
 ## target remove
 

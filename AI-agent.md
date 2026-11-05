@@ -27,7 +27,7 @@ Open the agent in the workspace folder.
 Install again after a Logicly upgrade: **Settings > Agents** marks a copy of the skill that is another release's **Stale**, and any `logicly` command warns of it. Point at an agent's name there to see the file or folder behind it.
 Keep your project conventions outside the bundled skill directory, because installation replaces that directory.
 
-An agent that speaks the Model Context Protocol can also read the project through Logicly's read-only tools. Choose **Install** under **MCP server** in the same section, or run `logicly mcp install --user`: see [Connect a coding agent](Connect-a-coding-agent).
+An agent that speaks the Model Context Protocol can also read and check the project, and run its specs on an emulator, through Logicly's MCP server. Choose **Install** under **MCP server** in the same section, or run `logicly mcp install --user`: see [Connect a coding agent](Connect-a-coding-agent).
 
 ## Give the agent a specific task
 

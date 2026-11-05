@@ -13,7 +13,7 @@ logicly project remove ConveyorSim
 
 `sim` creates or rebuilds `.logicly/derived/<name>` and its L5X. It removes physical I/O modules and redirects supported module references to generated controller tags. Derivation and validation refusals preserve the previous build. A post-install error can leave the new build in place; read the reported paths and recovery message.
 
-`--link` keeps a remote controller module, so two simulation projects on Echo exchange produced and consumed tags. A safety controller keeps its safety logic: a test writes each safety input through a standard tag, and the copy clears the parent's safety lock and signature and says so (`unsealed` in JSON output). Model files need scripting. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
+`--link` keeps a remote controller module, so two simulation projects on Echo exchange produced and consumed tags. A safety controller keeps its safety logic: a test writes each safety input through a standard tag, and the copy clears the parent's safety lock and signature and says so (`unsealed` in JSON output). A copy at revision 36 or later gets the current spelling of every instruction Logix renamed, and says how many (`renamed_instructions`, `renamed_rungs`). A GSV or SSV of a removed module reads or writes a `SIM_<module>_<attribute>` tag a model can drive. Model files need scripting. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
 
 `remove` unregisters the project and clears its pins. Files remain unless `--delete-tree` is supplied. `--force` permits deletion of files Git cannot recover. History remains. Active downloads block removal.
 
@@ -67,12 +67,12 @@ Rebuild a generated Echo simulation project from its registered parent
 
 ### Options
 
-| Name                      | Description                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| `--name <NAME>`           | Simulation controller name (default: &lt;parent&gt;Sim)                                  |
-| `--model <MODEL>...`      | Model files declaring owned controller tags                                              |
-| `--processor <PROCESSOR>` | Echo family compactlogix-5380 or controllogix-5580 (or their supported catalog)          |
-| `--revision <REVISION>`   | Processor major.minor revision (no downgrade)                                            |
-| `--link <MODULE=TARGET>`  | Keep a remote controller module, pointed at a registered target's address: MODULE=TARGET |
+| Name                      | Description                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--name <NAME>`           | Simulation controller name (default: &lt;parent&gt;Sim)                                                                                                                    |
+| `--model <MODEL>...`      | Model files declaring owned controller tags                                                                                                                                |
+| `--processor <PROCESSOR>` | Echo family compactlogix-5380 or controllogix-5580, or one of their catalogs. A family keeps the parent's catalog when it is one, and takes the family's largest otherwise |
+| `--revision <REVISION>`   | Processor major.minor revision (no downgrade)                                                                                                                              |
+| `--link <MODULE=TARGET>`  | Keep a remote controller module, pointed at a registered target's address: MODULE=TARGET                                                                                   |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)
