@@ -37,6 +37,7 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `Ctrl+K` or `Cmd+K`    | Open search                                       | Project view                            |
 | `Alt+[`                | Show or hide the side panel                       | Outside editable text                   |
 | `Alt+]`                | Show or hide Inspector                            | Outside editable text                   |
+| ``Ctrl+` ``            | Show or hide the terminal                         | Desktop app, anywhere                   |
 | `Tab`, `Shift+Tab`     | Move between controls                             | Anywhere                                |
 | `Up`, `Down`           | Previous or next rung                             | Ladder focused                          |
 | `Left`, `Right`        | Move between a rung and its elements              | Ladder focused                          |
@@ -52,6 +53,7 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `Escape`               | Close an open menu or dialog                      | Menu/dialog                             |
 
 On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.
+Ctrl+` is Ctrl on macOS too, and works from inside a terminal. A terminal's own copy and paste keys are in [Desktop app](Desktop-app#terminal).
 The tree also supports arrow-key navigation and Enter to open an item.
 Middle-click a view tab to close it. Its context menu offers splitting, moving and bulk close actions.
 

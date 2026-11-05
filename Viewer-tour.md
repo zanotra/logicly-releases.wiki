@@ -62,7 +62,8 @@ Right-click it for pinning, cross-references, watch actions, copying and annotat
 ## Keep several views open
 
 Routines, a scope's tags, tag references, data types, modules, add-on instruction definitions
-and files open in tabs.
+and files open in tabs, and in the desktop app so do terminals dragged from the shelf (see
+[Desktop app](Desktop-app#terminal)).
 Switch tabs without losing your place.
 
 Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.

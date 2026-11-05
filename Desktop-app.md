@@ -29,6 +29,24 @@ The window has no title bar of its own: the viewer's header is it.
 
 ![The Linux desktop app, its header holding Minimise, Maximise and Close at the right end](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/desktop-window.png)
 
+## Terminal
+
+The desktop app has a terminal: your own shell on this computer, drawn in the window. On Windows it
+is PowerShell (`pwsh` where it is installed); on macOS and Linux it is your login shell, with its
+own prompt and colours.
+
+- Press **Ctrl+`**, or **Terminal** in the header, to show or hide the shelf along the bottom of the page, under the panes. Showing it with no terminal in it opens one in the workspace's folder (your home folder outside a workspace).
+- In the shelf's top right corner, **+** opens another terminal and the bin kills the one shown. With more than one, they are listed down the shelf's right side: click one to show it.
+- Drag a terminal into a project's panes to make it a tab: by its row in the list, or by the grip in the corner when it is alone. Drop it on a tab strip or on a pane's edge to split, as with any tab. Its tab's menu has **Move to Shelf** to put it back.
+- Closing a terminal's tab ends its shell. Hiding the shelf, switching tabs or reloading the window keeps it running, with what it printed.
+- A shell that exits with an error stays on screen with its exit code until you close it.
+- Drag the shelf's top edge to make it taller or shorter.
+- Copy and paste are Ctrl+Shift+C and Ctrl+Shift+V on Windows and Linux (Ctrl+C copies a selection and Ctrl+V pastes on Windows), and Cmd+C and Cmd+V on macOS.
+
+Quitting Logicly ends every terminal. A browser viewer has none.
+
+![Two terminals in the shelf under the Conveyor ladder, one showing logicly search LineRunning](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/terminal.png)
+
 ## Workstation settings
 
 **Settings > Workstation** in the desktop app (Windows and Linux say tray where macOS says menu bar):
