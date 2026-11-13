@@ -14,6 +14,7 @@ logicly start --host 127.0.0.1
 The default host is `0.0.0.0`. Remote access uses HTTPS and a token. Use `127.0.0.1` for local-only access.
 
 If a daemon already runs, `start` reuses it. Stop it before changing its host or port. `--foreground` keeps it attached to the terminal. Its output omits the token.
+After a crash, start normally: `start` replaces the crashed daemon's record, never a running daemon's.
 
 On macOS, a daemon `start` detaches also gets your login shell's PATH, so the tools Git runs, such as Git LFS, are found when the desktop app starts it. A `--foreground` daemon keeps the PATH it was started with.
 

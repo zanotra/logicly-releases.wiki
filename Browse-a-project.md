@@ -34,6 +34,7 @@ Uses of a containing structure appear separately.
 **Stored values** lists the values the project file holds for the tag, not the controller's live values.
 
 Read, write, read/write, latch and unlatch roles help you distinguish how logic uses the tag.
+A JSR reads the tags it passes as inputs and writes those it takes back as returns, in a rung or a line of structured text alike.
 Cross-references cover ladder and supported structured-text references, not FBD or SFC logic.
 
 ```sh

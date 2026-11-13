@@ -33,10 +33,10 @@ The window has no title bar of its own: the viewer's header is it.
 
 The desktop app has a terminal: your own shell on this computer, drawn in the window. On Windows it
 is PowerShell (`pwsh` where it is installed); on macOS and Linux it is your login shell, with its
-own prompt and colours.
+own prompt and colours. Nerd Font icons in a prompt or a tool draw without installing a Nerd Font.
 
 - Press **Ctrl+`**, or **Terminal** in the header, to show or hide the shelf along the bottom of the page, under the panes. Showing it with no terminal in it opens one in the workspace's folder (your home folder outside a workspace).
-- In the shelf's top right corner, **+** opens another terminal and the bin kills the one shown. With more than one, they are listed down the shelf's right side: click one to show it.
+- In the shelf's top right corner, **+** opens another terminal and the bin kills the one shown. With more than one, they are listed down the shelf's right side: click one to show it, and drag the list's left edge to widen or narrow it.
 - Drag a terminal into a project's panes to make it a tab: by its row in the list, or by the grip in the corner when it is alone. Drop it on a tab strip or on a pane's edge to split, as with any tab. Its tab's menu has **Move to Shelf** to put it back.
 - Closing a terminal's tab ends its shell. Hiding the shelf, switching tabs or reloading the window keeps it running, with what it printed.
 - A shell that exits with an error stays on screen with its exit code until you close it.

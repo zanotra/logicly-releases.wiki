@@ -16,7 +16,7 @@ logicly inspect module Inputs
 
 These commands read project files, not live values. Use `tag read` for controller values.
 
-A member path narrows references to that member. Container-level uses are listed separately. Use `--controller` or `--program` for a name declared in several scopes. `Program:Tag` also selects a program tag. Module tags use their Logix address, such as `Local:1:I`.
+A JSR's arguments, in a rung or a line of structured text, are reads of its inputs and writes of its returns. A member path narrows references to that member. Container-level uses are listed separately. Use `--controller` or `--program` for a name declared in several scopes. `Program:Tag` also selects a program tag. Module tags use their Logix address, such as `Local:1:I`.
 
 ## inspect
 

@@ -90,32 +90,35 @@ logicly check --skip test --base origin/main --report report.json
 
 Keep `report.json` with the build. On GitHub, the logicly action does this for you: see [Check in GitHub Actions](Check-in-GitHub-Actions).
 
-A hosted runner reaches no daemon, so skip `test` there: a check that names a target with no daemon running exits `2`. To run the specs too, run the whole check, without `--skip`, on a runner beside the daemon: see [Run specs in CI](Run-specs-in-CI). Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
+A hosted runner reaches no daemon, so skip `test` there: a check that names a target with no daemon running exits `2`. To run the specs too, run the whole check, without `--skip`, on a runner beside the daemon, or run only the specs there and merge the two jobs' reports: see [Run specs in CI](Run-specs-in-CI). Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
 
 ## Result kinds
 
 Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name.
 
-| Kind                         | Layer      | Severity               | Meaning                                                                         |
-| ---------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------- |
-| `validate.rung-syntax`       | `validate` | error                  | Rung text that does not parse                                                   |
-| `validate.reference`         | `validate` | error                  | A tag, member, module or alias target that is not there                         |
-| `validate.arity`             | `validate` | error                  | An instruction given too many or too few operands                               |
-| `validate.operand-type`      | `validate` | error                  | An operand of a type the instruction does not take, or a write into a constant  |
-| `validate.jsr-target`        | `validate` | error                  | A JSR to a routine that is not there                                            |
-| `validate.label`             | `validate` | error                  | A JMP to a label its routine lacks, a label declared twice, or an LBL not first |
-| `validate.sfc-target`        | `validate` | error                  | An SFR or SFP naming a routine that is not there or is not SFC                  |
-| `validate.duplicate-tag`     | `validate` | error                  | Two tags of one name in one scope                                               |
-| `validate.data-type-layout`  | `validate` | error                  | A data type's hidden BOOL host out of place                                     |
-| `validate.language`          | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block       |
-| `validate.renamed-mnemonic`  | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                     |
-| `validate.consumed-producer` | `validate` | error                  | A consumed tag whose producer module is not in the project                      |
-| `validate.module-type`       | `validate` | error                  | A declaration of a module-defined type no module of the project defines         |
-| `validate.stored-data`       | `validate` | error                  | Stored data Studio would drop on import, such as a member missing or misordered |
-| `validate.duplicate-writer`  | `validate` | warning                | A bit two or more OTEs write                                                    |
-| `validate.suppression`       | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                       |
-| `changes.rung`               | `changes`  | info                   | A rung added, removed or modified, with its text before and after               |
-| `changes.routine`            | `changes`  | info                   | A structured text, function block or SFC routine that changed                   |
-| `changes.tag`                | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                      |
-| `test.case`                  | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails         |
-| `test.spec`                  | `test`     | error                  | A spec that does not validate, so no case ran                                   |
+| Kind                              | Layer      | Severity               | Meaning                                                                                                 |
+| --------------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `validate.rung-syntax`            | `validate` | error                  | Rung text that does not parse                                                                           |
+| `validate.reference`              | `validate` | error                  | A tag, member, module or alias target that is not there                                                 |
+| `validate.arity`                  | `validate` | error                  | An instruction given too many or too few operands                                                       |
+| `validate.operand-type`           | `validate` | error                  | An operand or part of an expression of a type the instruction does not take, or a write into a constant |
+| `validate.expression`             | `validate` | error                  | A CPT, CMP, FAL or FSC expression Studio cannot read, or an operator it refuses                         |
+| `validate.jsr-target`             | `validate` | error                  | A JSR or FOR to a routine its program lacks, or a JSR to its main routine                               |
+| `validate.label`                  | `validate` | error                  | A JMP to a label its routine lacks, a label declared twice, or an LBL not first                         |
+| `validate.sfc-target`             | `validate` | error                  | An SFR or SFP naming a routine that is not there or is not SFC                                          |
+| `validate.duplicate-tag`          | `validate` | error                  | Two tags of one name in one scope                                                                       |
+| `validate.data-type-layout`       | `validate` | error                  | A data type's hidden BOOL host out of place                                                             |
+| `validate.language`               | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block                               |
+| `validate.renamed-mnemonic`       | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                                             |
+| `validate.consumed-producer`      | `validate` | error                  | A consumed tag whose producer module is not in the project                                              |
+| `validate.module-type`            | `validate` | error                  | A declaration of a module-defined type no module of the project defines                                 |
+| `validate.stored-data`            | `validate` | error                  | Stored data Studio would drop on import, such as a member missing or misordered                         |
+| `validate.structured-text-syntax` | `validate` | error                  | A structured-text statement Studio refuses, such as a missing `THEN` or an `EXIT` outside a loop        |
+| `validate.structured-text-type`   | `validate` | error                  | A structured-text type Studio refuses, such as `IF Count THEN` or a number assigned to a string         |
+| `validate.duplicate-writer`       | `validate` | warning                | A bit two or more OTEs write                                                                            |
+| `validate.suppression`            | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                                               |
+| `changes.rung`                    | `changes`  | info                   | A rung added, removed or modified, with its text before and after                                       |
+| `changes.routine`                 | `changes`  | info                   | A structured text, function block or SFC routine that changed                                           |
+| `changes.tag`                     | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                                              |
+| `test.case`                       | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails                                 |
+| `test.spec`                       | `test`     | error                  | A spec that does not validate, so no case ran                                                           |

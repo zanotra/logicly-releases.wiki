@@ -1,6 +1,6 @@
 # Run specs in CI
 
-`logicly check` runs the workspace's specs only on a registered target, through a daemon that reaches it. A hosted runner reaches none, so run the check on a self-hosted runner beside the daemon, where every layer runs in one job and writes one report.
+`logicly check` runs the workspace's specs only on a registered target, through a daemon that reaches it. A hosted runner reaches none, so run the check on a self-hosted runner beside the daemon, where every layer runs in one job and writes one report, or [split it across two jobs](#split-the-check-across-two-jobs) and merge their reports.
 
 ## Without a target
 
@@ -64,7 +64,34 @@ jobs:
 
 `queue: max` lets every pull request's job wait its turn; without it, GitHub keeps one waiting job per group and cancels it when a newer one queues. A group holds within one repository; a job from another repository on the same target is refused while this one runs.
 
-Keep `report.json` with the build. Run the whole check in this one job: a report from another job's checkout does not merge into it, since each checkout has a workspace identity of its own.
+Keep `report.json` with the build.
+
+## Split the check across two jobs
+
+A hosted runner can run every layer but `test`, so the runner beside the daemon need run only the specs. Each job checks its own checkout of the commit, and their reports merge because both are of one tree.
+
+On the hosted runner:
+
+```sh
+logicly check --base origin/main --skip test --report hosted.json
+```
+
+On the runner beside the daemon:
+
+```sh
+logicly check --only test --report test.json
+```
+
+Pass both files to one job, as workflow artifacts, and merge them there:
+
+```sh
+logicly report merge hosted.json test.json > report.json
+```
+
+- Each job exits for the layers it ran: the first fails on a finding, the second on a failed case.
+- Validation runs in both, since it cannot be skipped.
+- The order of the files does not lose a result: a section that did not run never replaces one that ran.
+- Both jobs must check the same commit. A report of another tree is refused, and `report merge` exits `1` naming both hashes.
 
 ## Set up the runner
 

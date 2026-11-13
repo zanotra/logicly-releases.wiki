@@ -14,12 +14,12 @@ An editor, AI agent or Python script changes the project files. The viewer refre
 | Side panel     | Browse the project's structure, files and tests, and work with targets      |
 | Main area      | Read routines, tag references, definitions and files                        |
 | Inspector      | Read a selection, manage pins and watch tags                                |
-| Header actions | Search, verify, implode or explode, convert, select a target and go online  |
+| Header actions | Search, verify, implode, convert, select a target and go online             |
 | Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications |
 | Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms |
 
 Hover over an icon to see its action name.
-In a narrow window, **Verify**, **Implode or explode** and **Convert revision** are under **More actions** (the `...` button).
+In a narrow window, **Verify**, **Implode** and **Convert revision** are under **More actions** (the `...` button).
 The settings pages list their sections down the left. In a narrow window, **Settings** opens on that list, and each section's **Settings** link returns to it.
 
 ## The activity rail
@@ -36,6 +36,8 @@ An icon carries a count when its page or view has something to look at:
 | Tests   | `…` while a run goes, else the last run's failures |
 | Targets | `!` while a target in this workspace is armed      |
 
+While the project's tree does not read, the **Project** view's title says so in a word: **Not watched**, **Tree will not read** or **Unread**. The page beside it says why.
+
 Use **Inspector** to show or hide the Inspector.
 Drag the side panel's and the Inspector's dividers to resize them.
 
@@ -48,11 +50,11 @@ Other routine formats remain available as files but are not drawn as ladder.
 
 The end of the routine's tab bar provides:
 
-- **Previous finding** and **Next finding:** step through the project's findings on rungs, shown while it has any.
 - The zoom percentage, shown when the routine is not at 100%. Click it to pick another zoom.
 - **Descriptions:** show tag descriptions.
 - **Rung comments:** show comments above rungs.
-- **Changes:** compare the routine with the current baseline.
+- **Changes:** compare the routine with the current baseline. Hover it for the routine's counts.
+- **Ladder** and **Text:** while Changes is on, draw a ladder routine's changes as rungs or as its file's text.
 
 Zoom the ladder with `Ctrl` and the mouse wheel, or pinch on a trackpad, over the drawing.
 
@@ -69,7 +71,8 @@ Switch tabs without losing your place.
 Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.
 Choose **Split Below** or **Split Right** to open the view again in a new pane beside it.
 Any pane splits again, as often as you need.
-Drag tabs to reorder them or move them between panes.
+Drag tabs to reorder them or move them between panes. A tab dropped on the left half of another
+goes before it, on the right half after it, and past the last tab at the strip's end.
 Drag a tab to an edge of any pane's view to split that pane there.
 Use **Move to Pane** from the tab menu to send a view to another pane.
 A pane whose last tab closes or moves away gives its room to the pane beside it.

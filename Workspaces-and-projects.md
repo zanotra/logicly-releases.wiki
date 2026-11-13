@@ -26,11 +26,15 @@ The workspace name appears in viewer URLs.
 Do not nest one workspace inside another.
 
 The daemon remembers workspaces across restarts.
-A disconnected drive appears as **unavailable** until its path returns.
+A disconnected drive appears as **Unavailable** on the list of workspaces until its path returns, and cannot take a new project until then.
 
 ## Add another project
 
-Choose **Add a project** from the project menu in the header, or **Implode or explode > Add a project**. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
+![The list of workspaces, one workspace holding Conveyor and Mixer with Add a project on its header](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
+
+Choose **Add a project** beside the workspace on the list of workspaces, or from the project's breadcrumb menu. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
+
+The tree goes into a folder named after the controller, in the workspace. To put it somewhere else, choose **Change** beside **Into** and name the folder: relative to the workspace, or an absolute path. **Default** goes back to the controller's name.
 
 ![Add a project with The server's browser open on a folder of L5X exports, MotorBench.L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/add-project-server.png)
 
@@ -43,6 +47,7 @@ logicly explode /path/to/Mixer.L5X
 The project name comes from the controller name in the export.
 Use a distinct controller name for each project in a workspace.
 Importing the same name into another folder repoints the register at the new folder and reports a warning.
+If the server cannot watch the new tree, the project is still added, and the page you land on says why it is not watched yet. The side panel's **Project** view and the status bar say **Not watched**. The server tries again every few seconds, and the page shows the project once it can.
 
 The destination must be empty. Import does not merge into an existing tree.
 
@@ -51,7 +56,7 @@ The destination must be empty. Import does not merge into an existing tree.
 When you take a fresh export or ACD backup from site, put it in place of the project's tree rather than beside it.
 What it changed then shows against your last commit.
 
-1. Choose **Replace** from the project's breadcrumb menu, or **Implode or explode > Replace** in the header.
+1. Choose **Replace** from the project's breadcrumb menu.
 2. Choose the file, from **This computer** or by browsing **The server**.
 3. Read what replacing takes: the tree's folder and file count, files git cannot bring back, and any verification it stops.
 4. Choose **Replace**.

@@ -101,7 +101,7 @@ They show model execution, not a test verdict.
 
 ## Check reports
 
-A check report is the sections the checking layers wrote for one tree of one workspace: each section has its own verdict, results, suppressions and coverage. [`logicly check`](Check-a-change) writes one.
+A check report is the sections the checking layers wrote for one tree: each section has its own verdict, results, suppressions and coverage. [`logicly check`](Check-a-change) writes one.
 
 ```sh
 logicly check
@@ -111,7 +111,7 @@ logicly report merge validate.json test.json > report.json
 ```
 
 The report's ID is its tree hash. The list shows its overall verdict, `pass`, `warn` or `fail`, under the workspace's profile. A later section for a layer replaces the earlier one, which is listed under it with the baseline and configuration it was computed from.
-`report merge` merges report files of one tree and one workspace, earliest first, and exits `1` naming both hashes when a file is of another tree or workspace.
+`report merge` merges report files of one tree, earliest first, and exits `1` naming both hashes when a file is of another tree. Reports of two checkouts of one commit merge, and a section that did not run never replaces one that ran.
 Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
 
 ## Keep evidence

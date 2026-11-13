@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.15.1**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.16.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh

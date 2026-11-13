@@ -13,7 +13,7 @@ logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
 ACD import creates the same editable project tree as L5X import.
 To keep ACD files in Git and review them as ladder text, see [Commit an ACD repository](Commit-an-ACD-repository).
 Export validates the project first. Errors stop it.
-Studio's import warnings for the ACD are listed after the export, under **Implode or explode** in the viewer.
+Studio's import warnings for the ACD are listed after the export, under **Implode** in the viewer.
 
 ## Verify a project
 

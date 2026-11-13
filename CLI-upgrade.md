@@ -20,7 +20,7 @@ Scripting, where it is set up, is prepared for the new release. If that preparat
 
 On a Windows computer with the `LogiclyEngineAgent` service, an upgrade of the CLI installed alone updates the engine agent too; the desktop app's update leaves the service as it is, to take its daemon's release from **Update to** in that daemon's **Settings > Engines**. Run it in an elevated terminal. A running service is stopped first, which ends any engine operation the daemon has routed through it: at a terminal you are asked, a script passes `--yes`, and without either the upgrade refuses. After the CLI is replaced, the new release reinstalls the service over its existing settings and starts it again if it was running, waiting up to 90 seconds for the engine to report itself connected. If the engine does not connect, or a step fails after the stop, the previous engine is started again and the report gives the command to retry. `--json` reports this as `agent`, with `upgraded`, `started` and `error`.
 
-This command acts on the local installation and refuses `LOGICLY_DAEMON`. See [Install and update](Install-and-update).
+This command acts on the local installation and refuses a `LOGICLY_DAEMON` that names a daemon. An empty or blank `LOGICLY_DAEMON` counts as unset, as it does for every command. See [Install and update](Install-and-update).
 
 ## upgrade
 

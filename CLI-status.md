@@ -15,6 +15,8 @@ This does not start a daemon. No running daemon is a successful answer. Scripts 
 
 A held workspace whose `.logicly/targets.json` will not read is still reported. Its targets are left out rather than listed as none: the JSON has `targetsUnread` with the file's error in place of `targets`, and a warning goes to stderr. Fix the file. If it names models, run `logicly harness init`.
 
+A registered project whose tree will not load is listed under the workspace's `loadFailures`, with the error and when it happened. One marked `"unwatched": true` has a tree the daemon could not watch yet: the error names the path and the OS error, and the daemon tries again every few seconds. See [Troubleshooting](Troubleshooting).
+
 An engine can support tag access while Studio or Echo operations are unavailable. Read the reason beside each capability. See [Troubleshooting](Troubleshooting).
 
 ## status

@@ -33,9 +33,11 @@ The page always compares against the baseline you pick, even where `check.baseli
 ## Read a change
 
 Click a row to see its rung changes and every result on them. Its icon says what it is: a routine, a routine of an Add-On Instruction, a tag or a program. A routine's program is named beside it.
+Click a tag's name to open its references. A program tag is named `Program:Tag` and opens in that program's scope; a controller tag has its bare name.
+Its validation warnings stay on the scoped row. A bare tag suppression appears on every changed scope whose tag it matches.
 Click a result to open where it is: its rung or instruction, the line's structured-text routine, or the file of one on no rung, such as a duplicate tag.
 Every finding in the project is on the page, so **Review** on the activity rail carries their count. See [Validate and export](Validate-and-export#read-findings).
-A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many rungs write and read it.
+A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many uses write and read it. A use that reads and writes counts in both.
 
 ![A rung that writes an undeclared tag: Validate fails, and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
@@ -47,9 +49,8 @@ Specs run on the tab's target. With none, the page says so; click **Targets** to
 
 ## Open a routine
 
-Click a routine's name. Its ladder opens in another tab with **Changes** on.
-The line above the ladder says what each layer found in the routine, and each finding sits on its rung.
-**Review** on that line returns to the page.
+Click a routine's name. Its ladder opens in another tab with **Changes** on, and each finding sits on its rung.
+**Review** on the activity rail returns to the page.
 
 ![A routine opened from the Review page, its finding on the added rung](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-routine.png)
 
@@ -57,7 +58,8 @@ The line above the ladder says what each layer found in the routine, and each fi
 
 1. Open a routine.
 2. Turn on **Changes** at the end of the routine's tab bar.
-3. Use **Next change** and **Previous change** to move through the routine.
+3. Hover **Changes** to see how many rungs were added, modified and removed, and against which baseline.
+4. With the ladder focused, press `]` then `c` for the next change, or `[` then `c` for the previous one.
 
 ![A comment edit highlighted against the Conveyor baseline](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/changes.png)
 
@@ -108,7 +110,7 @@ Files stored through a Git filter, such as Git LFS, are compared as a checkout w
 
 Added lines have `+`. Removed lines have `−`.
 Long unchanged sections are folded. Expand either end to reveal more context.
-Ladder routines provide **Ladder** and **Text** views for the same comparison.
+Ladder routines provide **Ladder** and **Text** views for the same comparison: switch between them beside **Changes** in the tab bar.
 
 Conflicted files show Git conflict markers. Resolve them in your editor or agent before continuing.
 A conflicted ladder file is available as text until it can be parsed again.

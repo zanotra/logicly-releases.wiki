@@ -16,6 +16,8 @@ Create the workspace first. The default destination is the controller name from 
 
 Outside an existing Git repository, explode creates a repository and initial commit when Git and your author identity are available. A Git failure leaves the imported project usable and reports how to finish setup. `--no-git` skips repository creation.
 
+If the daemon cannot start watching the new tree, explode still succeeds: the project is written and registered, and a warning says why it is not watched, such as Linux's limit on inotify instances (`/proc/sys/fs/inotify/max_user_instances`). Until the daemon can watch it, the project stays registered and a command that reads it says why; the daemon tries again every few seconds. `--json` reports the reason as `unwatchedTree`. A replacement reports it the same way.
+
 ACD import needs a Windows engine with Studio and its SDK. Importing an already registered controller name into another folder repoints that project at the new folder and reports a warning. It does not merge the two trees.
 
 ## Replace a project with a newer backup

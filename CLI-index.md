@@ -10,7 +10,7 @@ logicly index --project Conveyor
 
 ## What to know
 
-The index is saved under `.logicly/index/<Project>.json`. The daemon also refreshes it after file changes. It includes programs, routines, tags, add-on instructions and references.
+The index is saved under `.logicly/index/<Project>.json`. The daemon also refreshes it after file changes. It includes programs, routines, tags, add-on instructions and references. Each routine lists its `callers`: the rungs and structured-text lines whose JSR calls it, and the rungs whose FOR runs it. A routine called only from structured text, or run only by a FOR, has its caller there too.
 
 Cross-references cover ladder and supported structured-text references. They do not cover FBD or SFC logic. Tag names shared by several scopes share an index entry. Use scoped inspection when needed.
 

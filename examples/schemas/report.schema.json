@@ -2,7 +2,7 @@
   "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "logicly report",
-  "description": "What a check of one tree of one workspace produced: one section per layer, each with its results, coverage and verdict. See https://github.com/zanotra/logicly-releases/wiki/Results-and-history. Merge reports of separate jobs with logicly report merge.",
+  "description": "What a check of one tree produced: one section per layer, each with its results, coverage and verdict. See https://github.com/zanotra/logicly-releases/wiki/Results-and-history. Merge reports of separate jobs with logicly report merge.",
   "type": "object",
   "properties": {
     "commit": {
@@ -20,16 +20,12 @@
     },
     "tree_hash": {
       "type": "string"
-    },
-    "workspace_id": {
-      "type": "string"
     }
   },
   "additionalProperties": false,
   "required": [
     "schema_version",
     "tree_hash",
-    "workspace_id",
     "commit",
     "sections"
   ],
@@ -86,6 +82,7 @@
           "type": "string"
         },
         "workspace_id": {
+          "description": "The checkout the layer ran in, which is no part of the report's identity.",
           "type": "string"
         }
       },
@@ -215,7 +212,7 @@
     "SchemaVersion": {
       "description": "The version of this schema the report was written to; a reader refuses one it does not know, naming both.",
       "type": "integer",
-      "const": 1
+      "const": 2
     },
     "Scope": {
       "description": "What a suppression addresses: a rung inline, a routine or a tag in the workspace file, or its\nkind workspace-wide.",
