@@ -1,8 +1,8 @@
 # Python automation
 
 Use Python for repeatable project edits, live tag operations and plant models.
-They run with scripting, an optional add-on: this release's Python interpreter and the matching
-Logicly SDK, nothing else. A script that imports another package fails with Python's own
+They run with scripting: this release's Python interpreter and the matching
+Logicly SDK, nothing else. It comes with Logicly, which prepares it by itself. A script that imports another package fails with Python's own
 `ModuleNotFoundError` naming it.
 
 ## Migrate from the 0.8.1 SDK
@@ -28,21 +28,18 @@ There are no compatibility aliases. Migrate scripts and their models together:
 
 CLI flags, YAML specs, project files and recorded run formats keep their existing spelling.
 
-## Set up scripting
+## Check scripting
+
+Logicly prepares scripting when it starts after an install or an update, or the first time you run a script.
+It reads the kit your installation carries and downloads nothing, so it works offline.
+A test run or simulation started meanwhile waits for it.
 
 ```sh
-logicly scripting prepare
 logicly scripting status
 ```
 
-Or open **Settings > Scripting** and choose **Set up scripting**.
-For an offline machine, supply the matching release kit:
-
-```sh
-logicly scripting prepare --kit /path/to/logicly-scripting-linux-x64.tar
-```
-
-The kit must match the daemon's platform and Logicly release, and the file must be on that computer.
+**Settings > Scripting** shows the same.
+If it is not ready, prepare it again with `logicly scripting prepare` or **Prepare** there; the last failure is shown until then.
 
 ## Run a script
 

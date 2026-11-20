@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json",
+  "title": "logicly standard",
+  "description": "standard.yaml in a standard's folder, beside conventions.md: its name and version, where shared add-on instructions and data types come from, and its rule settings. See https://github.com/zanotra/logicly-releases/wiki/Standards. logicly refuses the file for what this schema refuses, each problem at its line.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "number",
+      "const": 1,
+      "description": "The format of this file: 1."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+      "description": "The standard's name: lower case letters, digits and -."
+    },
+    "version": {
+      "type": "number",
+      "minimum": 1,
+      "description": "The standard's version: a whole number from 1, each new one higher.",
+      "multipleOf": 1
+    },
+    "description": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "description": "What the standard is for, in a line."
+    },
+    "shared": {
+      "type": "object",
+      "properties": {
+        "add-on-instructions": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "description": "Where the add-on instructions a project shares come from: a repository or a path."
+        },
+        "data-types": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "description": "Where the data types a project shares come from: a repository or a path."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the add-on instructions and data types a project shares with others come from."
+    },
+    "rules": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$",
+        "description": "A built-in rule, by its id.",
+        "enum": [
+          "latch-without-unlatch",
+          "storage-reused",
+          "written-by-several-tasks",
+          "unused-tag",
+          "tag-name",
+          "rung-comment"
+        ]
+      },
+      "additionalProperties": {
+        "description": "A built-in rule the standard sets: its severity, error, warning, info or off, or a mapping of severity and the rule's options.",
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(error|warning|info|off)$",
+            "description": "The rule's severity, or off where the standard does not run it."
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "description": "An option of the rule, by its name."
+            },
+            "additionalProperties": {},
+            "description": "The rule's severity, under severity, and its options, each by its name; without severity, the rule's own.",
+            "properties": {
+              "severity": {
+                "type": "string",
+                "pattern": "^(error|warning|info|off)$"
+              }
+            }
+          }
+        ]
+      },
+      "description": "logicly's built-in rules this standard sets, each by its id; one it does not name runs at its own severity, apart from tag-name and rung-comment, which run only where named. tag-name takes pattern, a regular expression a whole name matches; rung-comment takes rungs, all or writing-shared. A finding of one is of the kind rules.<id>."
+    },
+    "own-rules": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$",
+        "description": "A rule of this standard's own, by an id it gives it."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "says": {
+            "type": "string",
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+            "description": "What the rule means, in one sentence: the message of each finding of it."
+          },
+          "severity": {
+            "type": "string",
+            "pattern": "^(error|warning|info)$",
+            "description": "The severity of each finding of it: error, warning or info."
+          },
+          "query": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "What the rule selects in the project and the condition it holds it to: use names the query, and writes-confined holds every write of the tags matching tags (a name or a list, * for any run of characters) to the programs under programs and the routines, <Program>/<Routine>, under routines."
+          }
+        },
+        "required": [
+          "says",
+          "severity",
+          "query"
+        ],
+        "additionalProperties": false,
+        "description": "A rule the standard defines: what it says, its severity and its query."
+      },
+      "description": "The rules this standard defines, each by an id of its own. A finding of one is of the kind rules.own.<id>, so no built-in rule's id is ever taken."
+    }
+  },
+  "required": [
+    "format",
+    "name",
+    "version"
+  ],
+  "additionalProperties": false
+}

@@ -28,6 +28,17 @@ changes (version 1): pass
   not checked (changes compares routines):
     - Tag, data type and module declarations
 
+rules (version 1): pass
+  info tag MotorStart rules.unused-tag: No rung or line names MotorStart
+  checked:
+    - The whole tree, with no standard: each defect rule at its default
+    - What the change introduced, against 914c6c64c69b (the merge-base with main): a finding the baseline had is info
+    - rules.latch-without-unlatch (warning): A bit a latch sets is cleared somewhere, by an unlatch or another write.
+    - …
+  not checked (the standard does not name it):
+    - rules.tag-name: Every tag's name matches the standard's pattern.
+    - rules.rung-comment: Rungs carry a comment.
+
 test (version 1): not_run
   not checked (no target: name one with --target or check.target):
     - test
@@ -41,10 +52,10 @@ Each layer writes its own section. Read a section's `checked` and `not checked` 
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `validate` | The tree, as [Validate and export](Validate-and-export) does. Always runs                                     |
 | `changes`  | Every rung added, removed or modified against the baseline, and who reads and writes each tag those rungs use |
-| `rules`    | Only where `check.rules.profile` names a rules pack's profile. Not run until the pack is installed            |
+| `rules`    | The whole tree against the [standard](Standards)'s rule settings, counting what the change introduced         |
 | `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
 
-A check has no `rules` section unless `logicly.yaml` names a rules profile, so a project without the rules pack can pass. A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
+A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
 
 To run the specs, start the daemon and name a target:
 
@@ -63,12 +74,33 @@ logicly check --target echo
 | -------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
 | A validation finding                               | fail           | fail                                                                  |
 | A validation warning, such as a bit two OTEs write | warn, exit `0` | fail                                                                  |
+| A rule's finding at `error`                        | fail           | fail                                                                  |
+| A rule's finding at `warning`                      | warn, exit `0` | fail                                                                  |
 | A spec case that failed                            | fail           | fail                                                                  |
 | A layer not run                                    | warn, exit `0` | fail, where `logicly.yaml` asks for that layer and no flag skipped it |
 
-`check.target` asks for `test`, and `check.rules.profile` for `rules`. A section shows a severity the profile or `logicly.yaml` changed, such as `(warning raised to error by profile strict)`.
+`check.target` asks for `test`. A rule's finding at `info` only informs. A section shows a severity the profile, `logicly.yaml` or the baseline changed, such as `(warning raised to error by profile strict)`.
 
 The viewer and every other command still stop nothing on a validation warning, whatever the profile.
+
+## Rules
+
+`rules` runs in every check. With no standard, it runs logicly's defect rules at their defaults. A [standard](Standards) sets each rule's severity, turns one `off`, gives a pattern rule its options, and adds rules of its own.
+
+| Rule                       | Finds                                                                                                            | Default              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `latch-without-unlatch`    | A bit an OTL latches that no rung or line unlatches or writes                                                    | warning              |
+| `storage-reused`           | One storage bit or timer used by two one-shots or timers                                                         | warning              |
+| `written-by-several-tasks` | A tag two tasks write                                                                                            | warning              |
+| `unused-tag`               | A tag no rung or line names, itself or through an alias                                                          | info                 |
+| `tag-name`                 | A tag whose name the standard's `pattern` does not match                                                         | warning, where named |
+| `rung-comment`             | A rung with no comment: every rung, or with `rungs: writing-shared` each that writes a tag another program reads | warning, where named |
+
+The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing. Outside git, every finding counts.
+
+`unused-tag` only informs, since an HMI or a message may read a tag no logic names. A write through an index that is a tag, or by an instruction logicly does not know, never counts as a conflict.
+
+A standard that names a rule logicly does not have, an option a rule does not take, or a query it does not know stops the check with exit `2`, naming the line.
 
 ## Suppress a result
 
@@ -120,5 +152,7 @@ Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name
 | `changes.rung`                    | `changes`  | info                   | A rung added, removed or modified, with its text before and after                                       |
 | `changes.routine`                 | `changes`  | info                   | A structured text, function block or SFC routine that changed                                           |
 | `changes.tag`                     | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                                              |
+| `rules.<rule>`                    | `rules`    | the standard's         | A finding of one of logicly's rules: see [Rules](#rules)                                                |
+| `rules.own.<rule>`                | `rules`    | the standard's         | A finding of a rule the standard defines, saying what its `says` says                                   |
 | `test.case`                       | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails                                 |
 | `test.spec`                       | `test`     | error                  | A spec that does not validate, so no case ran                                                           |

@@ -26,6 +26,7 @@ The workspace name appears in viewer URLs.
 Do not nest one workspace inside another.
 
 The daemon remembers workspaces across restarts.
+After a restart the list shows every workspace at once, and one the daemon is still reading says **Loading** until its projects appear.
 A disconnected drive appears as **Unavailable** on the list of workspaces until its path returns, and cannot take a new project until then.
 
 ## Add another project

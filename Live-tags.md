@@ -58,9 +58,19 @@ Each tag has its own result. One failed read does not make other values disappea
 | Structure member       | `Motor.Cmd.Start`                  |
 | Constant array element | `Data[3]`, `Grid[1,2]`             |
 | Integer bit            | `Status.3`                         |
+| BOOL array element     | `Bits[37]`                         |
 | STRING value           | `Recipe.Name`                      |
+| Whole structure        | `Motor`, `Motor.Cmd`               |
+| Whole array            | `Data`, `Valves`                   |
 
-Whole arrays, whole structures, variable subscripts and module I/O addresses are outside the live value interface.
+A read of a whole structure or array answers each value it holds, by its own path: `Motor` reads as `Motor.Cmd.Start`, `Motor.Speed` and the rest, and `Grid` as `Grid[0,0]` onward.
+STRING members read as text, and a BOOL array as one BOOL per element (`Bits[0]` to `Bits[63]` for a `BOOL[64]`).
+A string type of your project's own reads as its `LEN` and each `DATA[n]` character code, since the controller describes it the same way as a data type with those members.
+An add-on instruction's InOut parameters are left out: they hold no value of their own, so read the tag the call passes.
+A member whose External Access is None answers in its place as refused. The controller will not serve an instance holding one whole, so logicly reads it a value at a time.
+One read answers at most 10,000 values; a larger tag is refused, naming its count, so read a member or an element of it.
+Writes, watches and test specs take one value: a whole structure or array is refused there.
+Variable subscripts and module I/O addresses are outside the live value interface.
 `tag list --program MainProgram` lists program tags.
 To read, write or watch a live program tag, use the literal `Program:` prefix, then the program name, a dot and the tag:
 

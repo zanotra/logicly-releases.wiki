@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json
+format: 1
+name: line
+version: 1
+description: Conveyor lines written to one pattern
+shared:
+  add-on-instructions: https://github.com/example/plc-library
+  data-types: https://github.com/example/plc-library
+rules:
+  unused-tag: warning
+  tag-name:
+    severity: error
+    pattern: '[A-Z][A-Za-z0-9]*'
+  rung-comment:
+    rungs: writing-shared
+own-rules:
+  bypass-writes-confined:
+    says: A bypass tag is written only in the maintenance program.
+    severity: error
+    query:
+      use: writes-confined
+      tags: '*Bypass'
+      programs: [Maintenance]

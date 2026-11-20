@@ -22,6 +22,8 @@
 | Fragment        | Reusable test steps inserted with `use`; not an independent test                                                                   |
 | Harness         | The `harness` section of `logicly.yaml`: the project, or system, a workspace's specs resolve against, its models and its spec root |
 | Spec root       | The directory whose `.yaml` and `.yml` files are the workspace's specs                                                             |
+| Standard        | What a workspace's logic is written to: conventions in Markdown and rule settings, named and versioned, kept in your library       |
+| Library         | The standards you keep in Logicly's own files on your computer, the latest version of each                                         |
 | Hold            | Exclusive run ownership, or simulation ownership that permits interactive writes; not hardware permission                          |
 | Implode         | Validate and gather a project tree into L5X or ACD                                                                                 |
 | Kind            | The dotted name of one sort of check result, such as `validate.duplicate-writer`                                                   |
@@ -49,6 +51,6 @@
 | Verify          | Import and compile the project in Studio                                                                                           |
 | Via             | The enrolled engine assigned to a target; absent means local                                                                       |
 | Workspace       | Folder holding projects, tests and shared registrations                                                                            |
-| Workspace file  | `logicly.yaml` at the workspace root: the harness, and what a check runs under                                                     |
+| Workspace file  | `logicly.yaml` at the workspace root: the harness, what a check runs under, and the standard the workspace carries a copy of       |
 
 [Home](Home) · [First project](First-project)

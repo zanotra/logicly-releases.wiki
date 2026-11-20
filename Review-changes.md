@@ -21,12 +21,11 @@ Click **Review** on the activity rail. The page opens as a tab.
 | Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                       |
 | Specs                  | Each spec case, its verdict and the run that ran it                                                |
 
-Validate and Changes are read again whenever the tree or the baseline changes.
+Validate, Changes and Rules are read again whenever the tree or the baseline changes.
 Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
 While a check runs, each step waits, spins while its layer works, then shows its mark: pass, warn, fail or not run. The Specs step counts its cases as they settle; click it to watch the run.
 
 ![A check under way: Validate clean, Changes running and Specs waiting](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-steps.png)
-Rules appear only where [logicly.yaml](Files-and-configuration#check) names a rules profile, and stay **Not run** until the rules pack is installed.
 What each layer did not check is in the report `logicly check` prints and writes, not on the page.
 The page always compares against the baseline you pick, even where `check.baseline` in [logicly.yaml](Files-and-configuration#check) names another for `logicly check`.
 
@@ -41,7 +40,11 @@ A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag
 
 ![A rung that writes an undeclared tag: Validate fails, and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
-A validation finding fails the change and leaves Specs **Not run**, and Rules where they are asked for: fix it first.
+A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first.
+
+A rule's finding sits on the row of the tag or routine it is about, in the Rules column, and says what the rule found. One the baseline already had is a note, so an older project shows its findings without failing the change; one the change brought in counts at the severity the [standard](Standards) gives it. See [Rules](Check-a-change#rules).
+
+![A latch the change added that nothing unlatches: Rules warns on the tag's row](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-rule.png)
 
 Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
 
@@ -110,7 +113,7 @@ Files stored through a Git filter, such as Git LFS, are compared as a checkout w
 
 Added lines have `+`. Removed lines have `−`.
 Long unchanged sections are folded. Expand either end to reveal more context.
-Ladder routines provide **Ladder** and **Text** views for the same comparison: switch between them beside **Changes** in the tab bar.
+Ladder routines show the same comparison as rungs or as text: switch with **Text**, beside **Changes** in the tab bar. With **Changes** off, **Text** shows the file as it is.
 
 Conflicted files show Git conflict markers. Resolve them in your editor or agent before continuing.
 A conflicted ladder file is available as text until it can be parsed again.

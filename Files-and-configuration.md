@@ -14,6 +14,9 @@ plant/
     specs/
     fragments/
   models/
+  standard/
+    standard.yaml
+    conventions.md
   logicly.yaml
   .logicly/
     projects.json
@@ -24,7 +27,7 @@ Read the imported project's `TREE.md` before editing its file structure.
 It explains the root metadata, object fragments, ordering and stored-data conventions for that tree.
 Use an editor, coding agent or [Python transform](Python-project-reference); the viewer reads these files and refreshes automatically.
 
-Commit project files, specs, fragments, models, `logicly.yaml` and workspace registrations together.
+Commit project files, specs, fragments, models, the `standard/` copy, `logicly.yaml` and workspace registrations together.
 Keep a Git baseline before making changes you want to compare.
 
 ## Project register
@@ -67,7 +70,7 @@ The target's class is obtained from a live probe, not declared in this file.
 
 ## Workspace file
 
-`logicly.yaml` at the workspace root holds what you configure for the workspace: its harness and what a check runs under.
+`logicly.yaml` at the workspace root holds what you configure for the workspace: its harness, what a check runs under and the standard it is written to.
 It is optional. Without it, every setting below takes its default.
 
 ```yaml
@@ -87,6 +90,11 @@ check:
       tag: Motor
       reason: the jog and run routines never run together
       until: 2027-03-31
+standard:
+  name: line
+  version: 1
+  digest: sha256:c4aaf652a2aa02d5e7871f1aef374d9109a98e0cf8b5ee3165032bb9e0207086
+  path: standard
 ```
 
 `version` is always `1`. A mistake is refused with the line it is on, by every command that reads the file.
@@ -142,14 +150,13 @@ The harness once lived in `harness.yaml`, its models on targets and its spec roo
 
 The `check` section says what [`logicly check`](Check-a-change) runs under. A flag given to `check` overrides it for that run.
 
-| Key             | Meaning                                                                                                                                                         |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseline`      | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer.        |
-| `target`        | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).               |
-| `profile`       | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                 |
-| `rules.profile` | The rules pack's profile. Naming one asks for the `rules` layer, which a check has only then, and which `strict` fails while no rules pack is installed.        |
-| `severities`    | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`. A validation error cannot be changed.                            |
-| `suppress`      | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date. |
+| Key          | Meaning                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline`   | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer.                          |
+| `target`     | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).                                 |
+| `profile`    | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                                   |
+| `severities` | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`, in place of the profile's or the standard's. A validation error cannot be changed. |
+| `suppress`   | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date.                   |
 
 A suppression always has a reason. To suppress on one rung, write it in that rung's comment instead, so it moves with the rung:
 
@@ -158,6 +165,19 @@ logicly: allow validate.duplicate-writer "the jog and run routines never run tog
 ```
 
 A validation error can never be suppressed.
+
+Which rules run, and at what severity, is the [standard](Standards)'s to say, not this file's. A `check` section that still has `rules:` is refused: delete it, and apply a standard to set the rules.
+
+### Standard
+
+The `standard` section names the standard the workspace carries a copy of. `logicly standard apply` writes it; you do not edit it by hand. Without it, the workspace follows the existing code. See [Standards](Standards).
+
+| Key       | Meaning                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `name`    | The standard's name                                                                                       |
+| `version` | The version applied                                                                                       |
+| `digest`  | The digest of the copy's files as applied, which tells a copy edited in the workspace from the library's  |
+| `path`    | The folder the copy is in, from the workspace root. `apply` writes `standard` and keeps a path you change |
 
 ## Generated and local files
 
@@ -189,6 +209,7 @@ Project removal preserves history.
 | Configuration, token, CA, engine/workspace registrations | `~/.config/logicly`                                                               | `%APPDATA%\logicly`                         |
 | Daemon logs                                              | `~/.local/state/logicly`                                                          | `%LOCALAPPDATA%\logicly`                    |
 | Scripting                                                | `~/.local/share/logicly`                                                          | `%LOCALAPPDATA%\logicly`                    |
+| Your library of standards                                | `~/.local/share/logicly/standards`                                                | `%LOCALAPPDATA%\logicly\standards`          |
 | Discovery record                                         | `$XDG_RUNTIME_DIR/logicly`, otherwise temporary directory's `logicly-controllers` | Temporary directory's `logicly-controllers` |
 
 On Linux/macOS, `XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_DATA_HOME` override the corresponding base directories.

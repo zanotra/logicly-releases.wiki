@@ -89,6 +89,31 @@ The **Files** panel shows workspace files, including specs and models.
 A file or folder opens in a tab; a folder's subfolders open in its own tab, and its files beside it.
 Opening a file is read-only. Change it in your editor or through your agent.
 
+### Markdown files
+
+A Markdown file (`.md` or `.markdown`) opens as a formatted document: your agent's notes, a README, `.logicly/context.md`.
+Click **Source** to read its text with line numbers, and **Preview** to return.
+A changed file still opens on **Changes** from the tree.
+
+![A Markdown file of notes on the Conveyor line, shown formatted](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/markdown-preview.png)
+
+| In the file                                                                | In the preview                                                 |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| A link to another workspace file or folder                                 | Opens it in a tab                                              |
+| A link to a line of a file, such as `specs/start.yaml#L12`                 | Opens that file's text at the line                             |
+| A link to a heading of the file                                            | Scrolls to it                                                  |
+| A link to a heading of another file, such as `Install.md#update`           | Opens that file at the heading                                 |
+| A web link                                                                 | Opens in your browser                                          |
+| An image in the workspace (PNG, JPEG, GIF, WebP, AVIF or SVG, up to 8 MiB) | Shown                                                          |
+| An image on the web                                                        | A link with the image's description. Logicly does not fetch it |
+| HTML                                                                       | Shown as text, never run                                       |
+| Front matter                                                               | Listed as its keys and values                                  |
+| A fenced code block                                                        | Shown in a fixed-width font, without colouring                 |
+
+Paths are read as a Git host reads them: relative to the file's folder, or from the workspace root when they start with `/`.
+The address of the page opens the preview, the same address ending in `#source` opens the text, and one ending in a line such as `#L12` opens the text at that line.
+The preview follows the file and its images as they are written.
+
 Run `logicly index` for a project summary and saved cross-reference index.
 Refresh it after edits before using positional rung references in scripts.
 

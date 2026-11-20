@@ -1,12 +1,11 @@
 # scripting
 
-Set up scripting, the add-on that runs models, scripts and transforms, and run your automation scripts with it.
+Run your automation scripts with scripting, which also runs models and transforms, and check or repair it.
 
 ## Example
 
 ```sh
 logicly scripting status
-logicly scripting prepare
 logicly scripting run rename_tag.py Conveyor
 logicly scripting run -c "import logicly; print(logicly.__all__)"
 ```
@@ -15,11 +14,11 @@ logicly scripting run -c "import logicly; print(logicly.__all__)"
 
 The rename example runs from the workspace containing the imported Conveyor tree and the [downloaded script](Examples). It defaults to a dry run.
 
-Preparation installs this release's Python interpreter and the Logicly SDK, nothing else. An offline kit must match the daemon machine's platform and release. `--kit` names a file on that machine.
+Logicly prepares scripting by itself: the daemon does it as it starts after an install or an update. It installs this release's Python interpreter and the Logicly SDK, nothing else, from the kit the installation carries, and downloads nothing. A test run, a simulation or a script's hold on a target started meanwhile waits for it.
 
-`--if-present` skips a machine where scripting is missing or ready. `--preserve-daemon` preserves whether the public daemon was running. Preparation is blocked during runs or simulations.
+`status` says whether it is ready and why the last prepare failed. `prepare` prepares it again, to repair it; it is refused during runs or simulations, and waits for a prepare already under way. `--kit` names another kit, a file on the daemon's machine for its platform and release.
 
-`run` forwards arguments to Python. Use `-` for standard input, `-c` for a short command or `-m` for a module. It returns the script's exit code and refuses `--json`. See [Python automation](Python-automation).
+`run` forwards arguments to Python. Use `-` for standard input, `-c` for a short command or `-m` for a module. It returns the script's exit code and refuses `--json`. Where this release has not prepared scripting yet, it starts the daemon to prepare it first. It leaves a broken set for `prepare`. With `LOGICLY_DAEMON` set it prepares nothing, since that daemon prepares its own machine: run `logicly scripting prepare` once with `LOGICLY_DAEMON` unset. See [Python automation](Python-automation).
 
 `logicly python` was this command's name before; typing it says to use `logicly scripting`.
 
@@ -31,11 +30,11 @@ logicly scripting [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------- |
-| `status`  | Read whether scripting is ready on the daemon's machine, without preparing it               |
-| `prepare` | Set up scripting: this release's Python interpreter and logicly, in Logicly's own directory |
-| `run`     | Run a script, or any interpreter arguments, with scripting's interpreter                    |
+| Name      | Description                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `status`  | Read whether scripting is ready on the daemon's machine, without preparing it                      |
+| `prepare` | Prepare scripting again: this release's Python interpreter and logicly, in Logicly's own directory |
+| `run`     | Run a script, or any interpreter arguments, with scripting's interpreter                           |
 
 ## scripting status
 
@@ -51,15 +50,13 @@ Read whether scripting is ready on the daemon's machine, without preparing it
 logicly scripting prepare [OPTIONS]
 ```
 
-Set up scripting: this release's Python interpreter and logicly, in Logicly's own directory
+Prepare scripting again: this release's Python interpreter and logicly, in Logicly's own directory
 
 ### Options
 
-| Name                | Description                                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `--if-present`      | Re-prepare scripting where it is set up; leave a fresh installation without it, and a prepare already under way to finish |
-| `--preserve-daemon` | Prepare without changing whether the public daemon is running (for installers)                                            |
-| `--kit <FILE>`      | The release's offline kit for this machine, logicly-scripting-&lt;platform&gt;.tar, already here                          |
+| Name           | Description                                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `--kit <FILE>` | A kit for this machine and release, logicly-scripting-&lt;platform&gt;.tar, in place of the installation's own |
 
 ## scripting run
 

@@ -35,17 +35,18 @@ It never arms or disarms hardware and never restores tag values.
 
 ## Target
 
-| Target field or `logicly.target` function                                                                                           | Meaning                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `name`, `address`, `slot`, `via`                                                                                                    | Target registration; `via` lists its engine agents in order, empty for local                 |
-| `probe(target)`                                                                                                                     | Current `ProbeResult`, never a cached classification                                         |
-| `read(target, tags)`                                                                                                                | Map from requested addresses to `Reading` objects                                            |
-| `write(target, values)`                                                                                                             | Sequential gated writes from an ordered mapping; returns `WriteReport` on success            |
-| `watch(target, tags, intervalSeconds=0.1)`                                                                                          | A `Watch` iterator/context manager                                                           |
-| `hold(target, kind="run")`                                                                                                          | A `Hold` context manager, taken when entered                                                 |
-| `expect(target, tag, *, eq, ne, gt, gte, lt, lte, withinSeconds=None, holdsSeconds=None, tolerance=None, pollIntervalSeconds=None)` | Supply exactly one comparator; returns its settling `Reading`, or raises `ExpectationFailed` |
+| Target field or `logicly.target` function                                                                                           | Meaning                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `name`, `address`, `slot`, `via`                                                                                                    | Target registration; `via` lists its engine agents in order, empty for local                                     |
+| `probe(target)`                                                                                                                     | Current `ProbeResult`, never a cached classification                                                             |
+| `read(target, tags)`                                                                                                                | Map from each address read to its `Reading`; a whole structure or array maps each value it holds by its own path |
+| `write(target, values)`                                                                                                             | Sequential gated writes from an ordered mapping; returns `WriteReport` on success                                |
+| `watch(target, tags, intervalSeconds=0.1)`                                                                                          | A `Watch` iterator/context manager                                                                               |
+| `hold(target, kind="run")`                                                                                                          | A `Hold` context manager, taken when entered                                                                     |
+| `expect(target, tag, *, eq, ne, gt, gte, lt, lte, withinSeconds=None, holdsSeconds=None, tolerance=None, pollIntervalSeconds=None)` | Supply exactly one comparator; returns its settling `Reading`, or raises `ExpectationFailed`                     |
 
 Reads return per-tag `ok` or `error` quality rather than aborting the entire read for one bad tag.
+`read(target, ["Motor"])` of a structure answers `Motor.Speed`, `Motor.Cmd.Start` and its other members, never `Motor`; `write`, `watch` and `expect` take one value.
 Check quality before using a value.
 Live program-tag addresses use `Program:MainProgram.StartPressed` in `read`, `write`, `watch` and `expect`.
 That differs from the project-inspection reference `MainProgram:StartPressed`; YAML specs remain controller-scope only.

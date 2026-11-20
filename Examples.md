@@ -2,7 +2,7 @@
 
 These are generic projects for learning Logicly.
 Download each file using **Save link as**, preserving the folder layout shown below.
-The examples target Logicly 0.16.0, including its Python SDK.
+The examples target Logicly 0.17.0, including its Python SDK.
 
 ## Conveyor: browse and edit
 
@@ -16,7 +16,6 @@ Its primary tags are `Motor.Start`, `Motor.Stop`, `LineRunning` and program-loca
 Preview a declaration-and-reference rename:
 
 ```sh
-logicly scripting prepare
 logicly scripting run rename_tag.py Conveyor
 ```
 
@@ -74,19 +73,26 @@ This checks a delayed feedback signal without a controller.
 The model reads `Motor.Sts.Running` and writes its own `SIM_MotorFeedback` BOOL.
 Use [Simulation projects](Simulation-projects) to add that owned tag to a derived MotorBench project before hosting the model on Echo.
 
+## Line: a standard
+
+[standard.yaml](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/standard.yaml) and [conventions.md](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/conventions.md) are a standard for the Conveyor project.
+Save both in a folder named `line`, then add it to your library and apply it, as [Standards](Standards) describes.
+
 ## Editor schemas
 
 - [Test spec v2 schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json)
 - [Fragment v2 schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-fragment-v2.schema.json)
+- [Standard schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json)
 
 The specs include public schema URLs for compatible YAML editors.
 `logicly test validate` adds project-aware checks beyond schema validation.
 
 ## What was checked
 
-The L5X files were imported, validated and exported with Logicly 0.16.0.
+The L5X files were imported, validated and exported with Logicly 0.17.0.
 The specs were validated against MotorBench, including fragment expansion.
-The rename and offline bench scripts were run with the 0.16.0 Python kit.
+The rename and offline bench scripts were run with 0.17.0's scripting.
+The Line standard was added to a library, applied to Conveyor and checked with `logicly check`.
 These checks do not claim an Echo or physical-controller execution of the downloadable tests.
 
 [Test spec reference](Test-spec-reference) · [Python automation](Python-automation)

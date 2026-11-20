@@ -16,7 +16,7 @@ logicly tag watch LineRunning Motor.Start --snapshot --interval 200 --target ech
 
 `declare` edits project files only. It validates before saving. Repeat `--dim` for up to three array dimensions. `--dry-run` reports the proposed edit.
 
-The other commands use the live target. `list --program` lists that program's tag table. Read and write atomic values, structure members, constant array elements, integer bits and STRING values. Live program tags use `Program:MainProgram.StartPressed`, unlike the project-reference form `MainProgram:StartPressed`. Whole arrays and whole structures are refused.
+The other commands use the live target. `list --program` lists that program's tag table. Read and write atomic values, structure members, constant array elements, integer bits and STRING values. Live program tags use `Program:MainProgram.StartPressed`, unlike the project-reference form `MainProgram:StartPressed`. `read` also takes a whole structure or array and prints each value it holds by its own path, up to 10,000 in one read; `write` and `watch` refuse one.
 
 Write arguments use `Tag=value`. Quote the whole argument when text contains spaces. BOOL accepts `0`, `1`, `true` or `false`. A batch can partially succeed. Failed members are reported and the command exits `2`. Hardware writes require an arm.
 
@@ -30,13 +30,13 @@ logicly tag [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `declare` | Declare a tag in the project's tree, as a fragment of its own, through the project transform                                                                                   |
-| `list`    | List what a target holds, with the shape each tag is in (the controller's word). A tag shown as DINT[7] is seven values, and is read and written one element at a time: Tag[0] |
-| `read`    | Read tags off a live target and print what they hold                                                                                                                           |
-| `write`   | Set tags on a live target: emulators take writes, hardware has to be armed                                                                                                     |
-| `watch`   | Poll tags and print each change, with its time, until stopped                                                                                                                  |
+| Name      | Description                                                                                                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `declare` | Declare a tag in the project's tree, as a fragment of its own, through the project transform                                                                                                   |
+| `list`    | List what a target holds, with the shape each tag is in (the controller's word). A tag shown as DINT[7] is seven values: a read answers each, and a write or a watch takes one element: Tag[0] |
+| `read`    | Read tags off a live target and print what they hold: a structure or an array as each of its members or elements, by path                                                                      |
+| `write`   | Set tags on a live target: emulators take writes, hardware has to be armed                                                                                                                     |
+| `watch`   | Poll tags and print each change, with its time, until stopped                                                                                                                                  |
 
 ## tag declare
 
@@ -69,7 +69,7 @@ Declare a tag in the project's tree, as a fragment of its own, through the proje
 logicly tag list [OPTIONS]
 ```
 
-List what a target holds, with the shape each tag is in (the controller's word). A tag shown as DINT[7] is seven values, and is read and written one element at a time: Tag[0]
+List what a target holds, with the shape each tag is in (the controller's word). A tag shown as DINT[7] is seven values: a read answers each, and a write or a watch takes one element: Tag[0]
 
 ### Options
 
@@ -84,13 +84,13 @@ List what a target holds, with the shape each tag is in (the controller's word).
 logicly tag read [OPTIONS] <TAGS>...
 ```
 
-Read tags off a live target and print what they hold
+Read tags off a live target and print what they hold: a structure or an array as each of its members or elements, by path
 
 ### Arguments
 
-| Name        | Description                                                 |
-| ----------- | ----------------------------------------------------------- |
-| `<TAGS>...` | Tags to read: atomics, member paths, array elements, STRING |
+| Name        | Description                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `<TAGS>...` | Tags to read: atomics, member paths, array elements, bits, STRING, whole structures and arrays |
 
 ### Options
 
@@ -128,9 +128,9 @@ Poll tags and print each change, with its time, until stopped
 
 ### Arguments
 
-| Name        | Description   |
-| ----------- | ------------- |
-| `<TAGS>...` | Tags to watch |
+| Name        | Description                                                                             |
+| ----------- | --------------------------------------------------------------------------------------- |
+| `<TAGS>...` | Tags to watch, one value each: a member or an element, never a whole structure or array |
 
 ### Options
 

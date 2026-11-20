@@ -61,7 +61,6 @@ Download the files for one release from the [release page](https://github.com/za
 | ------------------------------------- | -------------------------------------------------------- |
 | `logicly-desktop-*`                   | Desktop app with CLI and engine, for the install command |
 | `logicly-<platform>.tar.gz` or `.zip` | Standalone CLI and engine                                |
-| `logicly-scripting-<platform>.tar`    | Optional offline scripting kit                           |
 | `logicly-<version>-*.whl`             | Python SDK package for a compatible existing environment |
 | `checksums.txt`                       | SHA-256 checksums for manual downloads                   |
 | `install.sh`, `install.ps1`           | Install commands                                         |
@@ -72,32 +71,23 @@ GitHub's **Source code** archives are not installers.
 Check a manual download with `sha256sum <file>` on Linux, `shasum -a 256 <file>` on macOS, or `Get-FileHash <file> -Algorithm SHA256` in PowerShell.
 Compare the result with that release's `checksums.txt`.
 
-For a standalone archive, extract it and keep `logicly` beside `Logicly.Engine`.
-Both filenames end in `.exe` on Windows. Add their directory to PATH.
+For a standalone archive, extract it and keep everything it holds together: `logicly`, `Logicly.Engine` and the scripting kit, `logicly-scripting-<platform>.tar`.
+The two executables' filenames end in `.exe` on Windows. Add their directory to PATH.
 
-For offline scripting setup:
-
-```sh
-logicly scripting prepare --kit /absolute/path/to/logicly-scripting-linux-x64.tar
-```
-
-Use the kit for the daemon machine's platform and installed Logicly release.
-The file must be on that machine.
+Both the archive and the desktop app carry the scripting kit. Logicly prepares scripting from it by itself the first time it starts, with no download, so it works offline.
 
 ### Install command options
 
 Set these environment variables before running the install command when needed:
 
-| Variable                 | Purpose                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `LOGICLY_VERSION`        | Install a specific release, such as `0.8.1`                          |
-| `LOGICLY_DESKTOP`        | `0` installs the CLI alone, `1` the desktop app                      |
-| `LOGICLY_INSTALL`        | Root of a CLI installed alone. Executables go in its `bin` directory |
-| `LOGICLY_REPO`           | Release repository. Default: `zanotra/logicly-releases`              |
-| `LOGICLY_DOWNLOAD_BASE`  | Mirror containing release assets                                     |
-| `LOGICLY_ARCHIVE`        | Local CLI archive, installed alone. Check its checksum yourself      |
-| `LOGICLY_WITH_SCRIPTING` | `1` sets up scripting on a first install, as `--with-scripting` does |
-| `LOGICLY_SCRIPTING_KIT`  | Offline scripting kit to set up from, as `--kit <file>` does         |
+| Variable                | Purpose                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`                          |
+| `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                      |
+| `LOGICLY_INSTALL`       | Root of a CLI installed alone. Executables go in its `bin` directory |
+| `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`              |
+| `LOGICLY_DOWNLOAD_BASE` | Mirror containing release assets                                     |
+| `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself      |
 
 ## Update Logicly
 
@@ -135,8 +125,7 @@ logicly updates check
 logicly updates automatic on
 ```
 
-Scripting, where it is set up, is prepared again for the new release.
-If preparation fails, follow the reported recovery command.
+Logicly prepares scripting again for the new release when it starts.
 To return to an earlier release, stop Logicly and install that release. Configuration and history are not rolled back.
 
 **Next:** [Open your first project](First-project) · [Upgrade options](CLI-upgrade)

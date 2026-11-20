@@ -54,7 +54,7 @@ The end of the routine's tab bar provides:
 - **Descriptions:** show tag descriptions.
 - **Rung comments:** show comments above rungs.
 - **Changes:** compare the routine with the current baseline. Hover it for the routine's counts.
-- **Ladder** and **Text:** while Changes is on, draw a ladder routine's changes as rungs or as its file's text.
+- **Text:** show a ladder routine as its file's text instead of rungs. With Changes on, the text shows the comparison. Switching keeps the rung you were reading.
 
 Zoom the ladder with `Ctrl` and the mouse wheel, or pinch on a trackpad, over the drawing.
 

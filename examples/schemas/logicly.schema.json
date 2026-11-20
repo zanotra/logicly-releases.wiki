@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/logicly.schema.json",
   "title": "logicly workspace file",
-  "description": "logicly.yaml at a workspace's root: the harness its specs run with, and what logicly check runs under. See https://github.com/zanotra/logicly-releases/wiki/Files-and-configuration. logicly refuses the file for what this schema refuses, each problem at its line.",
+  "description": "logicly.yaml at a workspace's root: the harness its specs run with, what logicly check runs under, and the standard it is written to. See https://github.com/zanotra/logicly-releases/wiki/Files-and-configuration. logicly refuses the file for what this schema refuses, each problem at its line.",
   "type": "object",
   "properties": {
     "version": {
@@ -104,21 +104,6 @@
           "pattern": "^(default|strict)$",
           "description": "The severities a check starts from: default, or strict, which fails on validation warnings and on a layer this file asks for that did not run."
         },
-        "rules": {
-          "type": "object",
-          "properties": {
-            "profile": {
-              "type": "string",
-              "pattern": "^.+$",
-              "description": "The rules pack's profile, which asks for the rules layer."
-            }
-          },
-          "required": [
-            "profile"
-          ],
-          "additionalProperties": false,
-          "description": "What the rules layer runs under."
-        },
         "severities": {
           "type": "object",
           "propertyNames": {
@@ -176,6 +161,40 @@
       },
       "additionalProperties": false,
       "description": "What logicly check runs under."
+    },
+    "standard": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "The name of the standard the copy is of."
+        },
+        "version": {
+          "type": "number",
+          "minimum": 1,
+          "description": "The version of the standard the copy is of.",
+          "multipleOf": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The digest of the copy's files as applied, which tells a copy edited here from the library's."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))[^\\x00-\\x1f\\x7f]+$",
+          "description": "The folder the copy is in, from the workspace root and /-separated."
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "digest",
+        "path"
+      ],
+      "additionalProperties": false,
+      "description": "The standard the workspace is written to, as logicly standard apply copied it in. Without it, the workspace follows the existing code."
     }
   },
   "required": [

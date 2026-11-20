@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.16.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.17.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -38,28 +38,29 @@ Commands that need a daemon generally start it automatically; history readers, `
 | [upgrade](CLI-upgrade)         | Install a release or update the desktop app                    |
 | [agent](CLI-agent)             | Enroll remote engines and install/manage their Windows service |
 | [certificate](CLI-certificate) | Show, install or remove the HTTPS certificate                  |
-| [scripting](CLI-scripting)     | Set up scripting and run scripts                               |
+| [scripting](CLI-scripting)     | Run scripts, and check or repair scripting                     |
 | [skills](CLI-skills)           | Install the bundled coding-agent instructions                  |
+| [standard](CLI-standard)       | Add, apply and show the standard a workspace is written to     |
 
 ## Projects and files
 
-| Command                    | Purpose                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| [workspace](CLI-workspace) | Add, list and disconnect workspaces                                            |
-| [project](CLI-project)     | Remove projects and generate simulation copies                                 |
-| [explode](CLI-explode)     | Import L5X or ACD                                                              |
-| [implode](CLI-implode)     | Validate and export L5X or ACD                                                 |
-| [validate](CLI-validate)   | Static findings and coverage                                                   |
-| [check](CLI-check)         | Validate, changes and specs as one report, journaled, with a pass or fail exit |
-| [verify](CLI-verify)       | Compile through Studio and save the result                                     |
-| [convert](CLI-convert)     | Export for another Studio revision                                             |
-| [index](CLI-index)         | Project inventory and cross-reference index                                    |
-| [search](CLI-search)       | Find names, rung text and comments                                             |
-| [inspect](CLI-inspect)     | Tag, type, AOI and module definitions and uses                                 |
-| [changes](CLI-changes)     | Compare objects or rungs against commits or the last load                      |
-| [rung](CLI-rung)           | Read a project reference, render SVG, or inspect a live rung with `rung state` |
-| [mcp](CLI-mcp)             | Serve the project to a coding agent over MCP, never writing it or hardware     |
-| [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder              |
+| Command                    | Purpose                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| [workspace](CLI-workspace) | Add, list and disconnect workspaces                                                   |
+| [project](CLI-project)     | Remove projects and generate simulation copies                                        |
+| [explode](CLI-explode)     | Import L5X or ACD                                                                     |
+| [implode](CLI-implode)     | Validate and export L5X or ACD                                                        |
+| [validate](CLI-validate)   | Static findings and coverage                                                          |
+| [check](CLI-check)         | Validate, changes, rules and specs as one report, journaled, with a pass or fail exit |
+| [verify](CLI-verify)       | Compile through Studio and save the result                                            |
+| [convert](CLI-convert)     | Export for another Studio revision                                                    |
+| [index](CLI-index)         | Project inventory and cross-reference index                                           |
+| [search](CLI-search)       | Find names, rung text and comments                                                    |
+| [inspect](CLI-inspect)     | Tag, type, AOI and module definitions and uses                                        |
+| [changes](CLI-changes)     | Compare objects or rungs against commits or the last load                             |
+| [rung](CLI-rung)           | Read a project reference, render SVG, or inspect a live rung with `rung state`        |
+| [mcp](CLI-mcp)             | Serve the project to a coding agent over MCP, never writing it or hardware            |
+| [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder                     |
 
 ## Viewer and controller
 

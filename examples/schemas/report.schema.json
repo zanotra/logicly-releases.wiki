@@ -270,7 +270,7 @@
           "$ref": "#/$defs/Layer"
         },
         "layer_version": {
-          "description": "Which version of the layer wrote it, so a reader can tell one rules pack from the next.",
+          "description": "Which version of the layer wrote it, so a reader can tell what one version said from the next.",
           "type": "string"
         },
         "results": {

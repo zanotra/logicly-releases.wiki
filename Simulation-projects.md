@@ -92,10 +92,9 @@ A controller that is still safety-locked accepts only a signed project and refus
 ## Add model-owned tags
 
 A model can declare tags that exist only in the simulation, such as a contactor feedback bit.
-Set up scripting, then include each model:
+Include each model:
 
 ```sh
-logicly scripting prepare
 logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedback.py
 ```
 

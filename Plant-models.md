@@ -34,10 +34,9 @@ Each file defines one `logicly.model.Model` subclass.
 `turn.deltaSeconds` is elapsed controller time in seconds; it is zero on the first tick.
 `logicly.model.write` queues a batch of writes until the turn ends.
 
-## Prepare and declare
+## Declare
 
 ```sh
-logicly scripting prepare
 logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedback.py
 logicly target add echo 192.0.2.10 --via studio
 ```
