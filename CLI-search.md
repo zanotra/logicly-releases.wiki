@@ -1,6 +1,6 @@
 # search
 
-Find routine names, tag names, rung text and comments.
+Find routine names, tag names, rung text and comments: in a [Micro800 project](Micro800-projects), its programs, user-defined function blocks and functions, and its variables.
 
 ## Example
 

@@ -18,6 +18,8 @@ These commands read project files, not live values. Use `tag read` for controlle
 
 A JSR's arguments, in a rung or a line of structured text, are reads of its inputs and writes of its returns. A member path narrows references to that member. Container-level uses are listed separately. Use `--controller` or `--program` for a name declared in several scopes. `Program:Tag` also selects a program tag. Module tags use their Logix address, such as `Local:1:I`.
 
+In a [Micro800 project](Micro800-projects) a tag is a variable, global or its program's, and `inspect aoi` reads a user-defined function block or function, labelled `UDFB:` or `UDF:`. It has no modules, so `inspect module` is refused.
+
 ## inspect
 
 ```text
@@ -26,12 +28,12 @@ logicly inspect [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                    |
-| -------- | ------------------------------------------------------------------------------ |
-| `tag`    | Inspect a tag, a member of one or a module tag, and its referencing rungs      |
-| `type`   | Inspect a user-defined data type, its members and what is declared of it       |
-| `aoi`    | Inspect an add-on instruction definition and its references                    |
-| `module` | Inspect an I/O module, its configuration, connections and addressed references |
+| Name     | Description                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `tag`    | Inspect a tag or Micro800 variable, a member of one or a module tag, and its referencing rungs                      |
+| `type`   | Inspect a user-defined data type, its members and what is declared of it                                            |
+| `aoi`    | Inspect an add-on instruction definition, or a Micro800 user-defined function block or function, and its references |
+| `module` | Inspect an I/O module, its configuration, connections and addressed references                                      |
 
 ## inspect tag
 
@@ -39,7 +41,7 @@ logicly inspect [OPTIONS] <COMMAND>
 logicly inspect tag [OPTIONS] <NAME>
 ```
 
-Inspect a tag, a member of one or a module tag, and its referencing rungs
+Inspect a tag or Micro800 variable, a member of one or a module tag, and its referencing rungs
 
 ### Arguments
 
@@ -81,7 +83,7 @@ Inspect a user-defined data type, its members and what is declared of it
 logicly inspect aoi [OPTIONS] <NAME>
 ```
 
-Inspect an add-on instruction definition and its references
+Inspect an add-on instruction definition, or a Micro800 user-defined function block or function, and its references
 
 ### Arguments
 

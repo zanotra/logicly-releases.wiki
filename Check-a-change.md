@@ -31,7 +31,7 @@ changes (version 1): pass
 rules (version 1): pass
   info tag MotorStart rules.unused-tag: No rung or line names MotorStart
   checked:
-    - The whole tree, with no standard: each defect rule at its default
+    - The whole project, with no standard: each defect rule at its default
     - What the change introduced, against 914c6c64c69b (the merge-base with main): a finding the baseline had is info
     - rules.latch-without-unlatch (warning): A bit a latch sets is cleared somewhere, by an unlatch or another write.
     - …
@@ -52,7 +52,7 @@ Each layer writes its own section. Read a section's `checked` and `not checked` 
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
 | `validate` | The tree, as [Validate and export](Validate-and-export) does. Always runs                                     |
 | `changes`  | Every rung added, removed or modified against the baseline, and who reads and writes each tag those rungs use |
-| `rules`    | The whole tree against the [standard](Standards)'s rule settings, counting what the change introduced         |
+| `rules`    | The whole project against the [standard](Standards)'s rule settings, counting what the change introduced      |
 | `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
 
 A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
@@ -99,6 +99,15 @@ The viewer and every other command still stop nothing on a validation warning, w
 The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing. Outside git, every finding counts.
 
 `unused-tag` only informs, since an HMI or a message may read a tag no logic names. A write through an index that is a tag, or by an instruction logicly does not know, never counts as a conflict.
+
+A rule reports only what it could check. Where a function block or SFC routine, or other logic Logicly does not read, may write a latched tag (any controller tag, or a tag of the program that holds that logic), `latch-without-unlatch` lists the latch under `not checked`, naming that logic, rather than warn of it:
+
+```text
+  not checked (logic not read may clear it: Diagnostics/Chart):
+    - rules.latch-without-unlatch: Held, latched at MainProgram/Main:3.e1
+```
+
+`unused-tag` likewise calls no tag unused that such logic may name.
 
 A standard that names a rule logicly does not have, an option a rule does not take, or a query it does not know stops the check with exit `2`, naming the line.
 

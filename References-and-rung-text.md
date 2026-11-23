@@ -17,9 +17,9 @@ Use references in commands, pins, findings and shared links.
 | `MainProgram:StartPressed`    | A program-scope tag                |
 | `Motor.Stop`                  | A tag member                       |
 
-Rung indexes start at zero.
+A rung is numbered as the tool that keeps it numbers it: Logix Designer and Design Workbench from 0, CCW from 1. In a CCW project, `WatchdogBit/WatchdogBit:1` is the first rung, and `:0` is refused.
 For live tag operations, program scope uses `Program:MainProgram.StartPressed` instead of the project reference `MainProgram:StartPressed`.
-Inserting or deleting a rung changes later indexes.
+Inserting or deleting a rung changes the numbers of the rungs after it.
 Element addresses describe positions within a drawing, not permanent identities across edits.
 
 ```sh

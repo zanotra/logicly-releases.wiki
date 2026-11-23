@@ -32,7 +32,7 @@ Run the last command inside the intended workspace.
 | Symptom                           | Check or action                                                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Workspace unavailable             | Restore its drive/path, or remove its registration if no longer needed                                             |
-| Command asks for a project        | Run inside its tree or add `--project <name>`                                                                      |
+| Command asks for a project        | Run inside its directory or add `--project <name>`                                                                 |
 | Explode destination is not empty  | Choose a new empty destination. Import does not merge into an existing tree                                        |
 | Explode refused: already exploded | The file is a newer backup of a registered project. Replace it: **Replace** in its menu, or `--replace`            |
 | Project is not watched yet        | The warning names why. On Linux, close programs holding inotify instances or raise `fs.inotify.max_user_instances` |

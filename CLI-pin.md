@@ -53,9 +53,9 @@ Pin a rung, element, tag, or a rung of a commit from a routine's changes
 
 ### Arguments
 
-| Name    | Description                                                                                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<REF>` | A rung or element ref, a rung of a commit (&lt;Program&gt;/&lt;Routine&gt;:&lt;index&gt;@&lt;commit&gt;) for one removed or changed since, or a tag name with --tag |
+| Name    | Description                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<REF>` | A rung or element ref, a rung of a commit (&lt;Program&gt;/&lt;Routine&gt;:&lt;rung&gt;@&lt;commit&gt;) for one removed or changed since, or a tag name with --tag |
 
 ### Options
 

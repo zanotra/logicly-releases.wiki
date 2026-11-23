@@ -18,6 +18,7 @@
 - [Check a change](Check-a-change)
 - [Check in GitHub Actions](Check-in-GitHub-Actions)
 - [Commit an ACD repository](Commit-an-ACD-repository)
+- [Micro800 projects](Micro800-projects)
 - [Validate and export](Validate-and-export)
 
 **Connect and test**

@@ -9,13 +9,14 @@ Import a project, review its ladder, check changes and test behavior on an emula
 
 ## Start here
 
-| I want to...                    | Read                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| Install Logicly or update it    | [Install and update](Install-and-update)                                     |
-| Try a small example             | [First project](First-project)                                               |
-| Learn the screen                | [Viewer tour](Viewer-tour)                                                   |
-| Ask an AI agent to change logic | [Work with an AI agent](AI-agent)                                            |
-| Review and export a change      | [Review changes](Review-changes), [Validate and export](Validate-and-export) |
+| I want to...                            | Read                                                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------- |
+| Install Logicly or update it            | [Install and update](Install-and-update)                                     |
+| Try a small example                     | [First project](First-project)                                               |
+| Learn the screen                        | [Viewer tour](Viewer-tour)                                                   |
+| Ask an AI agent to change logic         | [Work with an AI agent](AI-agent)                                            |
+| Review and export a change              | [Review changes](Review-changes), [Validate and export](Validate-and-export) |
+| Check a CCW or Design Workbench project | [Micro800 projects](Micro800-projects)                                       |
 
 ## Connect and test
 
@@ -50,11 +51,12 @@ Import a project, review its ladder, check changes and test behavior on an emula
 | Use ACD files, Studio verification, downloads or revision conversion | Windows with Studio 5000 and the Logix Designer SDK |
 | Manage Echo controllers, snapshots and time                          | Windows with FactoryTalk Logix Echo and its SDK     |
 | Run Python scripts or plant models                                   | Nothing more: scripting comes with Logicly          |
+| Check a Micro800 project from CCW or Design Workbench                | Logicly and Git: neither tool needs to be installed |
 
 You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
 Logicly does not include Rockwell software or licenses.
 
-This guide covers **Logicly 0.17.0**. Screenshots show that release running generic examples.
+This guide covers **Logicly 0.18.0**. Screenshots show that release running generic examples.
 Python scripts written for 0.8.1 need [migrating to the 0.9.0 SDK](Python-automation#migrate-from-the-081-sdk).
 Use `logicly --version` to check your installation.
 

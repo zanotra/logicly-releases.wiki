@@ -18,7 +18,8 @@ logicly search Motor --project Conveyor
 
 1. Open **Controller Tags** at the top of the project tree, or a program's tags above its routines.
    They open in a tab, as a routine does: on a double-click while you are reading a routine, and
-   on a single click anywhere else.
+   on a single click anywhere else. A [Micro800 project](Micro800-projects) calls them **Global
+   Variables** and each program's **Local Variables**.
 2. Select a tag.
 3. Select a reference to open its rung or structured-text location.
 
