@@ -42,6 +42,8 @@ In CCW, save the project, then commit.
 logicly check --project Controller
 ```
 
+Run from inside the project's folder, or any folder in it such as the one its `.stf` files are in, `logicly check` checks that project without `--project`.
+
 `check` validates the project, compares each rung and line with the baseline and runs the rules of your standard, as [Check a change](Check-a-change) describes. A rung's text names each element and its variable, such as `XIC(sec_pulse) OTE(N13[8].13)`, a function block with its inputs, then its outputs after a `;`, `TON TON_2(IN, PT := t#10s; Q, ET)`, and a parallel branch as Logix writes one: `BST XIC(Start) NXB XIC(Run) BND XIO(Stop) OTE(Run)`. A program's logic is addressed by the program's name twice, and a rung by the number your tool shows it: CCW numbers rungs from 1, so a CCW program's third rung is `WatchdogBit/WatchdogBit:3`, and Design Workbench from 0, so its third rung is `Main/Main:2`. A user-defined function block is `UDFB:Debounce`, its first rung in CCW `UDFB:Debounce/Debounce:1`, and a user-defined function `UDF:Scale2`. Logix's `AOI:` names nothing in a Micro800 project, and is refused naming the marker to use:
 
 ```text
@@ -122,8 +124,9 @@ The rung's wire enters a block at its first input and leaves by its first output
 - **Rung comments** hides or shows the comments. A Micro800 rung draws no variable's comment, so there is no **Descriptions** switch.
 - A rung Logicly cannot draw shows its comment beside its text. **Comment not read** and why is on each rung of a Design Workbench program whose `.AcfMlge` is missing or does not list each of its rungs.
 - Select a rung or an element to see it in the inspector, follow its variables, pin it for your agent or annotate it.
-- A variable's page gives its scope (**Global**, or its program), its type and the rungs, lines and diagrams that name it. The variable lists name a variable's text **Comment**, as the tool's variable tables do.
-- A user-defined function block's page is at `udfb/<Name>` and a function's at `udf/<Name>`; each lists its parameters with their **Direction**, its **Local variables** and its **Logic**, and none of an add-on instruction's default, required or visible columns.
+- A variable's page gives its scope (**Global**, or its program), its type and the rungs, lines and diagrams that name it.
+- The variable lists have the columns of your tool's variable table, in its order: **Alias** where a variable has one, **Data Type**, **Dimension** (such as `[1..10]`), **Initial Value** and **Comment**, and from the columns button CCW's **Retained** and **String Size** or Design Workbench's **String Size** and **Attribute**. The online **Value** or **Project Value** and Design Workbench's **External Access** are not offered: no file holds the one, and Logicly does not read the other. See [Browse a project](Browse-a-project#columns).
+- A user-defined function block's page is at `udfb/<Name>` and a function's at `udf/<Name>`; each lists its parameters with their **Data Type**, **Direction**, **Dimension**, **Comment** and **Initial Value** in your tool's order, its **Local variables** the same without **Direction**, and its **Logic**. **String Size** is offered from each table's columns button, and none of an add-on instruction's default, required or visible columns is.
 - The status bar names the CCW version a CCW project was saved by, and nothing for a Design Workbench project, which names none.
 
 The viewer offers none of what Logicly does with a Logix project alone: there is no Studio, no target or test, and no live value.
@@ -134,7 +137,7 @@ The viewer offers none of what Logicly does with a Logix project alone: there is
 - Ladder rungs with their parallel branches, nested up to 32 deep: contacts (`XIC`, `XIO`, and `XIP` and `XIF` on a rising or falling edge), coils (`OTE`, `OTO`, `OTS`, `OTR`), functions and function blocks, jumps, labels and returns.
 - Structured text as IEC 61131-3 writes it, line by line, with the variables each line reads and writes. A call of a function block instance, `T1(IN := Run, PT := T#5s);`, reads each input it names, writes each output it assigns (`Q => Done`), and uses the instance as the block's own storage, so `storage-reused` sees an instance called from text and from a rung. An input the library takes by its address, such as `COP`'s source and destination, is read and may be written.
 - Function block diagrams, from their wires: a variable a wire leaves is read, and one a wire reaches is written, so the cross-reference and every rule see them. A diagram is not drawn.
-- Global variables and each program's local variables, with their data types, arrays and I/O, and each user-defined function block's and function's parameters and local variables.
+- Global variables and each program's local variables, with their data types, arrays and the index each array starts at, I/O, alias, initial value, string size, and in CCW whether it is retained and in Design Workbench its attribute; and each user-defined function block's and function's parameters and local variables, with their comments, initial values and string sizes.
 - Rung comments: CCW's from the `.stf`, and Design Workbench's from each program's `.AcfMlge`, which lists one entry for each rung, in the rungs' order. Where that file is missing or lists another number of rungs, Logicly reads no comment for that program, and `rung-comment` lists it as not checked rather than report a rung missing a comment it may have.
 
 What Logicly cannot read is left unread and named, and the rest of the project is checked:

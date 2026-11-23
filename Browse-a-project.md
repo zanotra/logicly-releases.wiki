@@ -46,11 +46,29 @@ logicly inspect tag StartPressed --program MainProgram
 Program tags use `Program:Tag` in the viewer and reference commands.
 If a controller and program both declare the same name, select the scope explicitly.
 
+### Columns
+
+A tags table has the columns its project's tool lists, in the tool's order and under its headings.
+Click the columns button beside the filter to show or hide one.
+Your choice is kept in this browser for each tool's tags tables, so every Studio 5000 project's tags open the way you left them.
+**Name** is always shown, **Scope** shows in **All scopes**, and **Value** shows while the tab is online with **Values** on.
+A column the project's files do not hold is not offered: Design Workbench's **Value** and CCW's **Project Value** are the editor's online values, and Design Workbench's **External Access** is not read.
+
+| Tool             | Shown at first                                                                  | Offered as well                                          |
+| ---------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Studio 5000      | Data Type, Description, and Alias For when a tag in the list is an alias        | Usage, Base Tag, External Access, Constant, Style, Class |
+| CCW              | Data Type, Dimension, Initial Value, Comment, and Alias when a variable has one | Retained, String Size                                    |
+| Design Workbench | Data Type, Dimension, Comment, Initial Value, and Alias when a variable has one | String Size, Attribute                                   |
+
+![The Conveyor project's Controller Tags with the columns menu open](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tag-columns.png)
+
+A definition's parameters and local tags, and a data type's members, have a columns button of their own beside their heading.
+
 ## Data types
 
 Expand **Data Types** and open a type.
 It opens in a tab beside your routines, by the same clicks as a scope's tags.
-The tab lists its members, types, dimensions, radix and descriptions.
+The tab lists its members with their type, **Style** and description, and offers **External Access** from its columns button.
 Its uses lead to tags, other types and add-on instruction declarations.
 A type the agent changed says how beside its file, and that leads to its changes.
 
@@ -62,6 +80,7 @@ logicly inspect type MotorCmd
 
 Expand **Add-On Instructions**, then a definition, and open **Parameters and Local Tags**.
 Its tab lists parameters and local tags, each with its **Default**, its uses and its routines, and says what the agent changed.
+An alias parameter shows its **Alias For**, and the columns button offers **Style**, **External Access** and, for a parameter, **Constant**.
 
 ```sh
 logicly inspect aoi Debounce

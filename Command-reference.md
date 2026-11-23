@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.18.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.18.1**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 
 ```sh
@@ -22,7 +22,7 @@ Results go to stdout and diagnostics to stderr.
 Angle brackets in syntax mean a required argument; square brackets mean optional.
 Replace example paths, addresses and IDs with yours.
 
-Project commands normally choose `--project`, then the tree containing the current directory, then the workspace's only project.
+Project commands normally choose `--project`, then the project whose tree or folder contains the current directory, then the workspace's only project.
 Controller commands choose `--target`, or the only registered target when supported.
 Commands that need a daemon generally start it automatically; history readers, `mcp`, `git` (all but `git clean`) and local transforms work without it.
 

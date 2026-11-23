@@ -83,7 +83,7 @@ A download of the project blocks the replacement until it finishes.
 Commands choose a project in this order:
 
 1. The name supplied with `--project`.
-2. The project tree containing your current directory.
+2. The project containing your current directory: a Logix project's tree, or a [Micro800 project](Micro800-projects)'s folder, the one holding its solution, or any folder in it.
 3. The only registered project in the workspace.
 
 When more than one project matches, the command asks you to name one:
