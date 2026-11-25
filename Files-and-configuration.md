@@ -90,6 +90,9 @@ check:
       tag: Motor
       reason: the jog and run routines never run together
       until: 2027-03-31
+  shared:
+    add-on-instructions: Library
+    data-types: Library
 standard:
   name: line
   version: 1
@@ -157,6 +160,7 @@ The `check` section says what [`logicly check`](Check-a-change) runs under. A fl
 | `profile`    | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                                   |
 | `severities` | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`, in place of the profile's or the standard's. A validation error cannot be changed. |
 | `suppress`   | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date.                   |
+| `shared`     | The registered project the workspace's add-on instructions (`add-on-instructions`) and data types (`data-types`) come from. See [below](#shared-definitions).                     |
 
 A suppression always has a reason. To suppress on one rung, write it in that rung's comment instead, so it moves with the rung:
 
@@ -165,6 +169,16 @@ logicly: allow validate.duplicate-writer "the jog and run routines never run tog
 ```
 
 A validation error can never be suppressed.
+
+#### Shared definitions
+
+`check.shared` names the project that holds the add-on instructions and data types the workspace's other projects carry, such as a library. [`differs-between-projects`](Check-a-change#definitions-that-differ-between-projects) then compares each other project's with that project's alone, and says which is the source. Without it, each project is compared with every other.
+
+- Each key is optional, and both may name the same project.
+- In a Micro800 workspace, `add-on-instructions` names where the user-defined function blocks and functions come from.
+- A name that is no project of the workspace, or a simulation, stops the check with exit `2`.
+
+A standard's `shared` says in words where a site's definitions come from; `check.shared` names the project that holds them in this workspace.
 
 Which rules run, and at what severity, is the [standard](Standards)'s to say, not this file's. A `check` section that still has `rules:` is refused: delete it, and apply a standard to set the rules.
 

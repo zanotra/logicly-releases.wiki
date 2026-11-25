@@ -10,6 +10,8 @@ logicly convert --project Conveyor --to 38 -o Conveyor-v38.L5X
 
 ## What to know
 
+Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
+
 The source project stays unchanged. Validation runs first. The default filename is `<Project>-v<revision>.L5X`.
 
 Conversion needs a Windows engine with Studio and its SDK. The requested revision must be installed and at least 31. Conversion does not verify the result.

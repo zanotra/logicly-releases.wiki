@@ -52,13 +52,14 @@ logicly: Micro850 has no add-on instruction Scale2: Scale2 is a user-defined fun
 
 The rules read every program, user-defined function block and function in ladder, structured text or function block diagram. A rule reports only what it could check: where logic Logicly could not read might undo a finding, the finding is named in the rule's coverage as not checked, with the logic that might, rather than reported.
 
-| Rule                    | On a Micro800 project                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `latch-without-unlatch` | An `OTS` whose variable no `OTR`, other coil, line or diagram writes. One that logic Logicly could not read might clear is not checked |
-| `storage-reused`        | A function block instance, such as a `TON`, called from two places, in rungs or structured text                                        |
-| `unused-tag`            | A variable no rung, line or diagram names. I/O variables are never reported, nor one that logic Logicly could not read might name      |
-| `tag-name`              | As your standard sets it                                                                                                               |
-| `rung-comment`          | As your standard sets it. In Design Workbench, not checked in a program whose `.AcfMlge` is missing or does not list each of its rungs |
+| Rule                       | On a Micro800 project                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `latch-without-unlatch`    | An `OTS` whose variable no `OTR`, other coil, line or diagram writes. One that logic Logicly could not read might clear is not checked |
+| `storage-reused`           | A function block instance, such as a `TON`, called from two places, in rungs or structured text                                        |
+| `unused-tag`               | A variable no rung, line or diagram names. I/O variables are never reported, nor one that logic Logicly could not read might name      |
+| `tag-name`                 | As your standard sets it                                                                                                               |
+| `rung-comment`             | As your standard sets it. In Design Workbench, not checked in a program whose `.AcfMlge` is missing or does not list each of its rungs |
+| `differs-between-projects` | A user-defined function block, function or data type another Micro800 project of the workspace holds differently                       |
 
 A Micro800 controller runs every program in one scan and has no tasks, so `written-by-several-tasks` is not run on a Micro800 project, and its report does not list it.
 
@@ -66,7 +67,7 @@ A Micro800 controller runs every program in one scan and has no tasks, so `writt
 
 ## Read the project
 
-The commands that read a project read a Micro800 project in its tool's words: [`index`](CLI-index), [`inspect tag`](CLI-inspect), [`inspect type`](CLI-inspect), [`inspect aoi`](CLI-inspect) for a user-defined function block or function, [`search`](CLI-search), [`rung`](CLI-rung), [`show`](CLI-show), [`changes`](CLI-changes), [pins](CLI-pin) and the [MCP server](Connect-a-coding-agent). Each says variable where a Logix project says tag, names a global variable's scope `global`, and calls a program's logic by the program, user-defined function block or function that holds it. A program's local variable is spelled `Program:Variable`, as in `Alarms:TON_1`:
+The commands that read a project read a Micro800 project in its tool's words: [`index`](CLI-index), [`inspect tag`](CLI-inspect), [`inspect type`](CLI-inspect), [`inspect aoi`](CLI-inspect) for a user-defined function block or function, [`search`](CLI-search), [`rung`](CLI-rung), [`show`](CLI-show), [`changes`](CLI-changes) and [pins](CLI-pin). Each says variable where a Logix project says tag, names a global variable's scope `global`, and calls a program's logic by the program, user-defined function block or function that holds it. A program's local variable is spelled `Program:Variable`, as in `Alarms:TON_1`:
 
 ```sh
 logicly inspect tag sec_pulse

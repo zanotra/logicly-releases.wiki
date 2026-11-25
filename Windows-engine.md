@@ -61,12 +61,13 @@ The Windows service is named `LogiclyEngineAgent` and defaults to LocalSystem.
 Use `--account` when Studio activation or network access requires another account.
 Installation asks for that account's password interactively.
 
-To upgrade, run `logicly upgrade --version <the daemon's release>` in an elevated Windows terminal.
-It asks before stopping a running service, because that ends any engine operation the daemon has routed through it; a script passes `--yes`.
-It replaces the CLI, reinstalls the service with the new engine, and starts it again if it was running.
-The new engine has 90 seconds to report itself connected; otherwise the previous engine is put back and started, and the command says so.
+The engine takes its daemon's release from that daemon. Beside the daemon, `logicly agent upgrade studio` upgrades it to the daemon's release, and `logicly upgrade --carry studio` upgrades the daemon and then the engine with it.
+When the two are on different releases, `logicly agent list` and `logicly status` say which is older and the command that brings them level.
 
-Running `logicly agent install` again does the service's part alone.
+`logicly upgrade` on the Windows computer replaces its CLI and leaves the service on its release, saying which that is.
+To move the service to the CLI's release from there, once the daemon is on that release, run `logicly agent install` in an elevated Windows terminal.
+It stops the service, which ends any engine operation the daemon has routed through it, reinstalls it with the new engine, and starts it again if it was running.
+The new engine has 90 seconds to report itself connected; otherwise the previous engine is put back and started, and the command says so.
 On reinstall, omitted daemon, token and CA settings are retained.
 
 Use `logicly agent status` for the service state and log location.

@@ -17,6 +17,8 @@ A held workspace whose `.logicly/targets.json` will not read is still reported. 
 
 A registered project whose tree will not load is listed under the workspace's `loadFailures`, with the error and when it happened. One marked `"unwatched": true` has a tree the daemon could not watch yet: the error names the path and the OS error, and the daemon tries again every few seconds. See [Troubleshooting](Troubleshooting).
 
+Under each engine, `busy:` lines name what it is working on and `queued:` lines the Studio jobs waiting their turn behind it, in the order they will run. The JSON lists those as `busy` and `queued`, each `queued` entry with its job `id` and `askedAt`. See [Studio operations](Studio-operations#when-studio-is-busy).
+
 An engine can support tag access while Studio or Echo operations are unavailable. Read the reason beside each capability. See [Troubleshooting](Troubleshooting).
 
 ## status

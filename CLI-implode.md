@@ -11,6 +11,8 @@ logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
 
 ## What to know
 
+Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
+
 Errors stop the export. There is no skip-validation option. Warnings do not block it. With `--acd`, Studio's import warnings, what it ignored or flagged importing the tree, follow the report verbatim (`studioWarnings` under `--json`). The default output is `<Project>.L5X`, or `<Project>.ACD` with `--acd`, in the current directory. A simulation project's default is beside the L5X `logicly project sim` wrote, under `.logicly/derived/<Project>/`.
 
 ACD output needs Studio and its SDK. A clean export is not a Studio verification or a behavior-test result. See [Validate and export](Validate-and-export).

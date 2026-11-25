@@ -12,6 +12,8 @@ logicly target mode --target echo --set run
 
 ## What to know
 
+Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
+
 Use a matching [simulation project](Simulation-projects) for the example above. Download requires a target in Program mode and a target engine with Studio download support. Hardware also requires a human arm.
 
 `--agent` loads through another enrolled engine agent than the target's own: an Echo target served by the Echo box's agent loads through the Studio box's agent without being registered again. An arm lives on the engine it was made through, the target's own, so `--agent` naming another engine refuses a hardware target.

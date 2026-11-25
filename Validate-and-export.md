@@ -43,34 +43,37 @@ The screenshot shows a deliberate misspelling of `LineRunning` in the demo.
 | `stored-data`            | Stored data in the layout Studio imports: every member in order, a string as its text                                    |
 | `structured-text-syntax` | Structured-text statements Studio refuses, at their line and column, and an expression passed to JSR or an AOI           |
 | `structured-text-type`   | Structured-text types Studio refuses: a condition that is none, a CASE value or an assignment of the wrong kind          |
-| `duplicate-writer`       | Multiple OTE writers to a bit. This is a warning                                                                         |
+| `duplicate-writer`       | Multiple OTE writers to a bit in one scan. This is a warning                                                             |
 
 The structured-text rules also read an SFC routine's transitions, actions, presets and limits. A preset or limit must give a number: integer and real values are accepted; BOOLs, strings, whole arrays and structures are findings.
 A finding there names the step, transition or action, and the line and column in its text: `Transition Full, line 2, column 3: A transition takes a BOOL or a condition, and A is a number`.
 
+A `module-type` finding names a tag, add-on instruction parameter or data type member of a module-defined type, such as a drive's `AB:PowerFlex525V_EENET_Drive:I:0`, when no module of the project defines it.
+Studio opens and exports such a project, an add-on instruction library among them, but does not verify it, and does not say why.
+Add a module that defines the type to the I/O configuration: one of that drive or card.
+
 Errors block export, Studio verification, download and test execution.
 Duplicate-writer warnings remain visible but do not block those operations.
+An add-on instruction's EnableInFalse routine runs in place of its Logic, so its coils are compared only with each other.
 
-## Read the coverage statement
+## Read what a report left unchecked
 
-Every report ends with its coverage: a **Checked** list, then each **Not checked** list under the reason its points were left.
-The last of them name this project's instructions validation does not know and the data types whose member paths it could not check.
+Validation checks the same points in every project. `logicly validate --help` lists them, and the points it leaves to Studio verification and an Echo run.
+A report's text adds only what this project left unchecked: the instructions validation does not know and the data types whose member paths it could not check.
+A project with none ends at its counts.
+`--json` carries the whole statement as `coverage`.
 In the viewer, click the **Validate** cell on the Review page.
 Below its tables, the page lists each instruction validation does not know under **Unchecked instructions**; click one for its uses, each opening its rung.
 
 ```text
-Checked:
-- Rung syntax
-- …
-Not checked (an Echo run or Studio verification checks these):
-- Runtime behaviour and timing
-- …
+Not checked (their members are not described):
+- Member paths of SCALE
 ```
 
 Validation does not establish runtime behavior or timing. It does not check expression evaluation, module configuration, FBD routines, an SFC routine beyond its structured text, or the types of a structured-text FOR's counter and bounds.
 It also leaves other items listed by the installed version unchecked.
 
-Keep the coverage statement with an exported project.
+Keep the coverage statement (`--json`'s `coverage`) with an exported project.
 Use Studio verification and behavior tests for checks beyond static validation.
 
 ## Export the project

@@ -7,6 +7,7 @@ Install a verified release, or update the desktop app.
 ```sh
 logicly upgrade
 logicly upgrade --version 0.8.1
+logicly upgrade --carry studio
 logicly upgrade --desktop --install
 ```
 
@@ -18,7 +19,9 @@ Active holds, arms, engine operations, unfinished jobs or scripting preparation 
 
 The daemon of the new release prepares scripting for it by itself as it starts, from the kit the release carries. `logicly scripting status` says how that went.
 
-On a Windows computer with the `LogiclyEngineAgent` service, an upgrade of the CLI installed alone updates the engine agent too; the desktop app's update leaves the service as it is, to take its daemon's release from **Update to** in that daemon's **Settings > Engines**. Run it in an elevated terminal. A running service is stopped first, which ends any engine operation the daemon has routed through it: at a terminal you are asked, a script passes `--yes`, and without either the upgrade refuses. After the CLI is replaced, the new release reinstalls the service over its existing settings and starts it again if it was running, waiting up to 90 seconds for the engine to report itself connected. If the engine does not connect, or a step fails after the stop, the previous engine is started again and the report gives the command to retry. `--json` reports this as `agent`, with `upgraded`, `started` and `error`.
+`--carry <AGENT>` carries an engine agent of this daemon with the upgrade: once the new release is up, it offers the agent its release, as **Update to** in the viewer does. Repeat it for each agent. Each must be connected and carry no hold, arm or Studio operation, or the upgrade is refused before anything is installed, naming it. `logicly agent list` follows each agent's upgrade. `--json` lists them as `carried`.
+
+On a Windows computer with the `LogiclyEngineAgent` service, an upgrade leaves the service on the release it is on: an engine agent takes its daemon's release, from that daemon, and one upgraded ahead of its daemon would be routed nothing. The upgrade says which release the service is on, and whether its daemon routes it nothing now. To bring the agent to its daemon's release, run `logicly agent upgrade <name>` where the daemon runs, or `logicly agent install` here once the daemon is on this release. `--json` reports this as `agent`, with `version`, `state` and `lastError` from what the engine last wrote.
 
 This command acts on the local installation and refuses a `LOGICLY_DAEMON` that names a daemon. An empty or blank `LOGICLY_DAEMON` counts as unset, as it does for every command. See [Install and update](Install-and-update).
 
@@ -30,11 +33,11 @@ logicly upgrade [OPTIONS]
 
 ### Options
 
-| Name                  | Description                                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--version <VERSION>` | A release to install, including a pre-release; otherwise the latest stable release                                                                                   |
-| `--desktop`           | Download and verify the matching desktop app instead of replacing a CLI installed alone                                                                              |
-| `--install`           | Install the verified desktop app, and start the daemon again once the installation ends                                                                              |
-| `--yes`               | Stop this Windows box's engine agent service without asking: it is upgraded with the CLI, and stopping it ends any engine operation the daemon has routed through it |
+| Name                  | Description                                                                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--version <VERSION>` | A release to install, including a pre-release; otherwise the latest stable release                                                                                    |
+| `--desktop`           | Download and verify the matching desktop app instead of replacing a CLI installed alone                                                                               |
+| `--install`           | Install the verified desktop app, and start the daemon again once the installation ends                                                                               |
+| `--carry <AGENT>`     | An engine agent of this daemon to carry to the new release: once it is up, it offers the agent its release. Repeat it for each agent; each must be connected and idle |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -11,6 +11,8 @@ logicly verify --project Conveyor --last
 
 ## What to know
 
+Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
+
 Validation runs before Studio opens the project. `--last` reads the saved result without starting a verification.
 
 Studio may report only one error per build. Fix it and verify again. A result belongs to the recorded tree hash. The viewer marks it stale after edits.

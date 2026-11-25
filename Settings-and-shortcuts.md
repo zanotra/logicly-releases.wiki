@@ -7,16 +7,15 @@ Each section's badge says who it is saved for: **Server**, everyone using the da
 
 ## Settings sections
 
-| Section     | Use it for                                                                                                     | Saved for        |
-| ----------- | -------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Ladder      | Theme, color overrides, fonts, text sizes and display defaults                                                 | Server           |
-| Engines     | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release       | Server           |
-| HTTPS       | Current certificate, daemon CA download and custom certificate                                                 | Server           |
-| Scripting   | Whether scripting is ready, and preparing it again                                                             | Server           |
-| Standards   | The standard each workspace carries, and your library's standards: their rule settings and conventions         | Server           |
-| Agents      | Whether Logicly's instructions and MCP server are installed for your user's coding agents, and installing them | Server           |
-| Updates     | Availability, automatic check preference and updating the server with its Windows engines                      | Server           |
-| Workstation | Completion alerts for long jobs started here; in the desktop app also login, the window and network reach      | This browser/app |
+| Section     | Use it for                                                                                                    | Saved for        |
+| ----------- | ------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Ladder      | Theme, color overrides, fonts, text sizes and display defaults                                                | Server           |
+| Engines     | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release      | Server           |
+| HTTPS       | Current certificate, daemon CA download and custom certificate                                                | Server           |
+| Standards   | The standard each workspace carries, and your library's standards: their rule settings and conventions        | Server           |
+| Agents      | Whether Logicly's instructions are installed for your user's coding agents, and installing them               | Server           |
+| Updates     | Availability, automatic check preference, updating the server with its Windows engines, and scripting's state | Server           |
+| Workstation | Completion alerts for long jobs started here; in the desktop app also login, the window and network reach     | This browser/app |
 
 ## Ladder appearance
 

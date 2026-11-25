@@ -50,6 +50,21 @@ Every entry has exactly one action:
 
 `preconditions` accepts the same step grammar as `steps`.
 A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
+
+### Name a step
+
+In a version 2 spec or a fragment, `name` beside the action says what the step is for:
+
+```yaml
+steps:
+  - name: Seal-in holds after Start drops
+    expect: { Motor.Sts.Running: 1 }
+    holds: 2s
+```
+
+The report shows the name beside the step's place, `steps[3]`, and the run record and `--json` carry it.
+A name is one line of plain text, kept as written: `$n` in a name stays `$n`.
+A step taken from a fragment shows the `use` step's name beside its place and the fragment step's own name after `from`.
 Unreadable or unwritable tags cause `error`.
 
 A `set` has no automatic read-back. Running logic can overwrite the value legitimately.
@@ -120,6 +135,27 @@ Ordering still requires numbers. `eq: Predicted` compares literal text, not a ta
 | REAL    | `85.0`                    |
 | STRING  | `"Small batch"`           |
 
+### NaN and infinity
+
+A failed analog input reads NaN, and a runaway calculation reaches infinity.
+From version 2, a REAL or LREAL takes YAML's own words for them, written bare: `.nan`, `.inf` and `-.inf`.
+
+```yaml
+version: 2
+steps:
+  - set: { Tank.Level: .nan }
+  - expect: { Tank.Alarm.Failed: 1 }
+  - expect: { Tank.Level: { ne: .nan } }
+    holds: 1s
+```
+
+- `eq: .nan` holds where the tag is NaN, and `ne: .nan` where it is not.
+- `.inf` and `-.inf` compare as numbers do, so `{ lt: .inf }` holds for every number.
+- Nothing orders against `.nan`, and `tolerance` widens neither NaN nor an infinity.
+- Only a REAL or LREAL holds one. Validation refuses one for any other type the project states, and the run refuses it for the rest.
+- Text is never NaN: `'NaN'` is a string, which a REAL refuses. `1e400` is refused too, rather than read as `.inf`.
+- Reports say `.nan`, `.inf` and `-.inf`. A record and `--json` write `{ "nonFinite": "nan" }`, `"inf"` or `"-inf"`.
+
 Specs address controller-scope atomic tags, members, integer bits and constant array elements:
 
 ```yaml
@@ -166,6 +202,27 @@ Each combination of values makes one case. The first name varies slowest.
 Whole-value substitution preserves its number, BOOL or text type; substitution within text uses its text form.
 Quote zero-padded values, such as `"05"`, to preserve the zero.
 Duplicate values and combinations that produce ambiguous case names are refused.
+
+### A table of cases: rows
+
+When only some combinations mean anything, list the cases as rows instead: each row is one case, a cause and the effect it should have.
+
+```yaml
+version: 2
+each:
+  - { level: 10.0, low: 1, high: 0 }
+  - { level: 50.0, low: 0, high: 0 }
+  - { level: 95.0, low: 0, high: 1 }
+  - { level: .nan, low: 0, high: 0 }
+steps:
+  - set: { Tank.Level: $level }
+  - expect: { Tank.Alarm.Low: $low, Tank.Alarm.High: $high }
+```
+
+The spec runs once per row, in order, each case named by its row: `tank-alarms.yaml[level=10,low=1,high=0]`.
+Every row names the same values, in any order; a row that names others is refused, naming the row.
+Two identical rows are refused, since they would be two cases of one name.
+A row holds values only: no arithmetic, conditions or references to another row. `$a` in a row is the text `$a`.
 
 Names start with a letter or `_`, then contain letters, digits or `_`.
 Each name is defined once. Write `$$` for a literal `$`.
@@ -278,7 +335,7 @@ The `use` path starts at the workspace root and must contain only named relative
 A spec's `each` names can be passed through `with`; a capture can supply a value but cannot become an address.
 
 Expanded steps inherit their phase, restore policy and default window from the spec.
-Reports name the fragment source alongside the compiled step index.
+Reports name the fragment source alongside the compiled step index, with the fragment step's name where it has one.
 A fragment inside a spec root is refused because the Tests view would otherwise list it as a test.
 
 ## What validation proves

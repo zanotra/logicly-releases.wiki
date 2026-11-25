@@ -12,7 +12,6 @@
 - [Viewer tour](Viewer-tour)
 - [Browse a project](Browse-a-project)
 - [Work with an AI agent](AI-agent)
-- [Connect a coding agent](Connect-a-coding-agent)
 - [Standards](Standards)
 - [Review changes](Review-changes)
 - [Check a change](Check-a-change)

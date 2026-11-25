@@ -157,6 +157,23 @@
             "description": "A reasoned decision that a kind does not count in a routine, on a tag, or with neither workspace-wide. A rung is suppressed in its own comment: logicly: allow <kind> \"<reason>\"."
           },
           "description": "The suppressions that hold beyond a rung's own."
+        },
+        "shared": {
+          "type": "object",
+          "properties": {
+            "add-on-instructions": {
+              "type": "string",
+              "pattern": "^.+$",
+              "description": "The registered project the workspace's add-on instructions, or user-defined function blocks and functions, come from: another project's copy of one it holds is held to its copy."
+            },
+            "data-types": {
+              "type": "string",
+              "pattern": "^.+$",
+              "description": "The registered project the workspace's data types come from: another project's copy of one it holds is held to its copy."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Which project each kind of definition the workspace's projects share comes from, so rules.differs-between-projects says which copy trails. Without it, each copy is compared with every other."
         }
       },
       "additionalProperties": false,

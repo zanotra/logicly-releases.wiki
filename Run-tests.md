@@ -62,7 +62,7 @@ logicly test validate tests/specs/motor-seal-in.yaml --project MotorBench
 ```
 
 This checks YAML, supported fields, names, fragment references and controller tag base symbols.
-It needs no target. Read the coverage statement: a member typo or an invalid runtime value can still fail during execution.
+It needs no target. A clean report does not mean the spec passes: a member typo or an invalid runtime value can still fail during execution. `logicly test validate --help` lists what it checks.
 
 ## 4. Run
 

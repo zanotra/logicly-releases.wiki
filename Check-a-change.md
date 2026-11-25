@@ -10,12 +10,6 @@ logicly check
 
 ```text
 validate (version 1): pass
-  checked:
-    - Rung syntax
-    - …
-  not checked (an Echo run or Studio verification checks these):
-    - Runtime behaviour and timing
-    - …
 
 changes (version 1): pass
   info MainProgram/Main:1 changes.rung: XIC(LineRunning)OTE(Motor.Start); → XIC(LineRunning)XIO(Motor.Stop)OTE(Motor.Start);
@@ -46,7 +40,7 @@ test (version 1): not_run
 warn under the default profile: report c9ef287b12d7, clean at dc294c1
 ```
 
-Each layer writes its own section. Read a section's `checked` and `not checked` lists to see what it covered: each point on its own line, and each reason said once above the points it covers. A layer not run says why, and is never a pass.
+Each layer writes its own section. Read a section's `checked` and `not checked` lists to see what it covered: each point on its own line, and each reason said once above the points it covers. The validate section lists only what this project left unchecked; `logicly validate --help` lists what every validation covers, and `--json` and `--report` carry it. A layer not run says why, and is never a pass.
 
 | Layer      | What it checks                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
@@ -95,6 +89,7 @@ The viewer and every other command still stop nothing on a validation warning, w
 | `unused-tag`               | A tag no rung or line names, itself or through an alias                                                          | info                 |
 | `tag-name`                 | A tag whose name the standard's `pattern` does not match                                                         | warning, where named |
 | `rung-comment`             | A rung with no comment: every rung, or with `rungs: writing-shared` each that writes a tag another program reads | warning, where named |
+| `differs-between-projects` | An add-on instruction or data type that another project of the workspace holds differently                       | warning              |
 
 The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing. Outside git, every finding counts.
 
@@ -110,6 +105,28 @@ A rule reports only what it could check. Where a function block or SFC routine, 
 `unused-tag` likewise calls no tag unused that such logic may name.
 
 A standard that names a rule logicly does not have, an option a rule does not take, or a query it does not know stops the check with exit `2`, naming the line.
+
+### Definitions that differ between projects
+
+When a workspace holds several projects, such as an add-on instruction library and the projects that test it, `differs-between-projects` compares each add-on instruction and data type the checked project holds with the one of the same name in every other project of the workspace. Each pair that differs is one warning, naming both projects and what differs:
+
+```text
+  warning AOI:Debounce rules.differs-between-projects: Add-on instruction Debounce differs between LineB and Library: revision 0.9 against 1.0; routine Logic
+```
+
+It compares content, not files:
+
+- Compared: revision, parameters, local tags and their defaults, members and their order, and the logic of each routine.
+- Not compared: spacing, the case of a name, descriptions and comments.
+- Not checked, and named in the coverage: logic Logicly does not read, such as a function block or SFC routine of an add-on instruction, and two function block diagrams that use the same variables in the same boxes, whose wiring Logicly does not compare.
+
+To say which project the definitions come from, name it under `check.shared` in [logicly.yaml](Files-and-configuration#check). Each other project is then compared with that project alone, and its finding says which project is the source:
+
+```text
+  warning AOI:Debounce rules.differs-between-projects: Add-on instruction Debounce differs between LineB and Library, its source: revision 0.9 against 1.0; routine Logic
+```
+
+The source's own check lists every project whose copy differs from it. Projects that already differed at the baseline only inform, so updating the library warns in each project it leaves behind. The section's coverage names the projects compared with, and any that would not load. Simulation projects, and projects of another vendor, are not compared.
 
 ## Suppress a result
 

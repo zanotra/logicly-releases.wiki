@@ -129,15 +129,15 @@ own-rules:
       programs: [Maintenance]
 ```
 
-| Key           | Meaning                                                                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format`      | Always `1`                                                                                                                                     |
-| `name`        | Lower case letters, digits and `-`. The library keeps each standard in a folder of this name                                                   |
-| `version`     | A whole number from 1. Raise it for each change                                                                                                |
-| `description` | What the standard is for, in a line                                                                                                            |
-| `shared`      | Where the add-on instructions (`add-on-instructions`) and data types (`data-types`) your projects share come from: a repository or a path      |
-| `rules`       | Logicly's built-in rules, each by its id: a severity, or a mapping of `severity` and the rule's options. A finding is of the kind `rules.<id>` |
-| `own-rules`   | Rules the standard defines, each by an id of its own, with `says`, `severity` and `query`. A finding is of the kind `rules.own.<id>`           |
+| Key           | Meaning                                                                                                                                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`      | Always `1`                                                                                                                                                                                                                                                                                    |
+| `name`        | Lower case letters, digits and `-`. The library keeps each standard in a folder of this name                                                                                                                                                                                                  |
+| `version`     | A whole number from 1. Raise it for each change                                                                                                                                                                                                                                               |
+| `description` | What the standard is for, in a line                                                                                                                                                                                                                                                           |
+| `shared`      | Where the add-on instructions (`add-on-instructions`) and data types (`data-types`) your projects share come from: a repository or a path. Text only: to compare a workspace's projects with the one holding them, name it under [`check.shared`](Files-and-configuration#shared-definitions) |
+| `rules`       | Logicly's built-in rules, each by its id: a severity, or a mapping of `severity` and the rule's options. A finding is of the kind `rules.<id>`                                                                                                                                                |
+| `own-rules`   | Rules the standard defines, each by an id of its own, with `says`, `severity` and `query`. A finding is of the kind `rules.own.<id>`                                                                                                                                                          |
 
 A severity is `error`, `warning` or `info`; a built-in rule also takes `off`, so the standard does not run it.
 Logicly refuses a mistake with the line it is on. Editors can check the file against [standard.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json).
@@ -154,6 +154,7 @@ Logicly refuses a mistake with the line it is on. Editors can check the file aga
 | `unused-tag`               | info                 | none                                                                                                |
 | `tag-name`                 | warning, where named | `pattern`: a regular expression the whole name matches, such as `'[A-Z][A-Za-z0-9]*'`. Required     |
 | `rung-comment`             | warning, where named | `rungs`: `all`, the default, or `writing-shared`, each rung that writes a tag another program reads |
+| `differs-between-projects` | warning              | none                                                                                                |
 
 ### Own rules
 

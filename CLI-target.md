@@ -18,7 +18,7 @@ Replace documentation addresses with reachable addresses. `--via` selects an enr
 
 `probe` reads identity, mode, class and pairing. The first probe binds the name to that controller. A changed identity blocks writes until a person resolves it.
 
-`arm` is interactive: a person types the target name in a terminal or viewer. It has no time limit. `disarm`, an engine-session loss or daemon restart ends it. Reading mode needs no arm. Changing mode needs Studio support and passes the write gate.
+`arm` is interactive: a person types the target name in a terminal or viewer. It has no time limit. `disarm`, an engine-session loss or daemon restart ends it. Reading mode needs no arm. Changing mode needs Studio support and passes the write gate. It takes its turn among the engine's Studio jobs, and says on stderr where it waits and each stage it reaches; see [When Studio is busy](Studio-operations#when-studio-is-busy).
 
 `remove` only unregisters the target. Use `echo remove` to delete an Echo controller too. See [Connect a target](Targets) and [Hardware writes](Hardware-writes).
 

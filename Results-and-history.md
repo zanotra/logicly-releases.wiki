@@ -34,6 +34,7 @@ Check the report in this order:
 A validation refusal before reaching the target creates no run record.
 A journal write failure is reported separately from a test that already happened.
 In an attended run, each ask's step says who answered, what they answered and how long it waited.
+A step the spec names shows its name beside its place, in the report and on the run's tab.
 
 ## Read and follow from a terminal
 

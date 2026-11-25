@@ -96,7 +96,7 @@ Set these environment variables before running the install command when needed:
 3. Install the update.
 4. Refresh your agent's instructions in **Settings > Agents**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
 
-**Desktop:** choose **Update** in the update card or **Settings > Updates**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
+**Desktop:** choose **Update** in the **Update available** card or **Settings > Updates**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
 
 **Browser:** in **Settings > Updates**, choose **Check now**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
 
@@ -115,8 +115,9 @@ logicly upgrade
 
 An upgrade refuses to interrupt active work. It restarts a daemon that it stopped.
 Keep the server, its CLI and Windows engines on the same release.
-A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**.
-Reinstall the Windows engine service after updating its CLI and engine files.
+A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**; from the CLI, `logicly agent upgrade <name>` does the same, and `logicly upgrade --carry <name>` updates the server and then that engine.
+`logicly agent list` and `logicly status` say which side is older and what brings them level.
+`logicly upgrade` on a Windows engine's computer leaves its service on the release it is on: the engine takes its server's release from that server.
 
 Automatic checks are optional and do not install updates:
 

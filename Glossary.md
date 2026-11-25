@@ -46,7 +46,7 @@
 | System          | Controllers a harness tests together, each address of their specs and models qualified with one's name: `skid/FromLine.Word`                   |
 | Suppression     | A reasoned decision that a kind of check result does not count somewhere                                                                       |
 | Target          | Saved connection name for a controller or emulator                                                                                             |
-| Text ladder     | A routine as rung text, one comment and rung per block, as `git diff` shows it in an ACD repository and `logicly mcp` shows a rung             |
+| Text ladder     | A routine as rung text, one comment and rung per block, as `git diff` shows it in an ACD repository                                            |
 | Tree            | Editable files produced by explode                                                                                                             |
 | UDT             | User-defined data type                                                                                                                         |
 | Validate        | Check the project's supported static rules                                                                                                     |

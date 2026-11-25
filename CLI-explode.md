@@ -12,6 +12,8 @@ logicly explode /path/to/Conveyor.L5X
 
 ## What to know
 
+Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
+
 Create the workspace first. The default destination is the controller name from the file. The destination must be empty.
 
 Outside an existing Git repository, explode creates a repository and initial commit when Git and your author identity are available. A Git failure leaves the imported project usable and reports how to finish setup. `--no-git` skips repository creation.

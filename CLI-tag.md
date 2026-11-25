@@ -20,6 +20,8 @@ The other commands use the live target. `list --program` lists that program's ta
 
 Write arguments use `Tag=value`. Quote the whole argument when text contains spaces. BOOL accepts `0`, `1`, `true` or `false`. A batch can partially succeed. Failed members are reported and the command exits `2`. Hardware writes require an arm.
 
+A REAL that holds NaN or an infinity reads and watches as `.nan`, `.inf` or `-.inf`, and as `{ "nonFinite": "nan" }`, `"inf"` or `"-inf"` under `--json`. `write` refuses `NaN` and `Infinity` as text; a [test spec](Test-spec-reference#nan-and-infinity) writes one.
+
 `watch` prints changes after its first poll. Add `--snapshot` to print initial values. The default interval is 500 ms, with a 100 ms minimum. This does not edit the viewer's watch list. See [Live tags](Live-tags).
 
 ## tag

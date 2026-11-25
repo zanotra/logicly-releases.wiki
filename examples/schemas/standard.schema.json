@@ -55,7 +55,8 @@
           "written-by-several-tasks",
           "unused-tag",
           "tag-name",
-          "rung-comment"
+          "rung-comment",
+          "differs-between-projects"
         ]
       },
       "additionalProperties": {

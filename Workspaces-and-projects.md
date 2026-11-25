@@ -27,13 +27,13 @@ Do not nest one workspace inside another.
 
 The daemon remembers workspaces across restarts.
 After a restart the list shows every workspace at once, and one the daemon is still reading says **Loading** until its projects appear.
-A disconnected drive appears as **Unavailable** on the list of workspaces until its path returns, and cannot take a new project until then.
+A disconnected drive appears as **Unavailable** on the list of workspaces, with the reason under its name, until its path returns, and cannot take a new project until then.
 
 ## Add another project
 
-![The list of workspaces, one workspace holding Conveyor and Mixer with Add a project on its header](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
+![The list of workspaces, one workspace's panel holding Conveyor and Mixer, with the plus that adds a project on its header](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
 
-Choose **Add a project** beside the workspace on the list of workspaces, or from the project's breadcrumb menu. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
+On the list of workspaces, each workspace is a panel listing its projects. Choose the plus on the workspace's header, or **Add a project** from the project's breadcrumb menu. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
 
 The tree goes into a folder named after the controller, in the workspace. To put it somewhere else, choose **Change** beside **Into** and name the folder: relative to the workspace, or an absolute path. **Default** goes back to the controller's name.
 
@@ -80,13 +80,20 @@ A download of the project blocks the replacement until it finishes.
 
 ## Select the right project
 
-Commands choose a project in this order:
+A command works in the workspace whose folder holds your current directory, and chooses a project in this order:
 
 1. The name supplied with `--project`.
 2. The project containing your current directory: a Logix project's tree, or a [Micro800 project](Micro800-projects)'s folder, the one holding its solution, or any folder in it.
 3. The only registered project in the workspace.
 
-When more than one project matches, the command asks you to name one:
+So in a workspace of several projects, run commands from inside the project's folder and leave `--project` off:
+
+```sh
+cd plant/Conveyor
+logicly validate
+```
+
+From anywhere else in such a workspace, the command asks you to name one:
 
 ```sh
 logicly validate --project Conveyor
@@ -119,5 +126,15 @@ logicly workspace remove plant
 This removes the workspace from the daemon without deleting its files.
 Runs, simulations, verifications and arms end first.
 Downloads and controller holds owned by scripts can block removal until they finish.
+
+A workspace whose folder has gone stays listed as **Unavailable** until you remove it: the server never removes one itself, since a folder on a disconnected drive or share comes back.
+To remove every workspace whose folder is gone, such as checkouts deleted after their work was done:
+
+```sh
+logicly workspace remove --gone
+```
+
+It lists each workspace it removed and why its folder counts as gone.
+A workspace whose folder the server cannot inspect is kept, with the reason, and the command exits `2`.
 
 [Workspace commands](CLI-workspace) · [Project commands](CLI-project) · [Files and configuration](Files-and-configuration)

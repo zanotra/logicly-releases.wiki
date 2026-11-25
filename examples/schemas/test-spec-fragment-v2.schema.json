@@ -59,15 +59,39 @@
             "$ref": "#/definitions/tagAddress"
           },
           "additionalProperties": {
-            "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-            "type": [
-              "boolean",
-              "number",
-              "string"
+            "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+            "anyOf": [
+              {
+                "type": [
+                  "boolean",
+                  "number",
+                  "string"
+                ]
+              },
+              {
+                "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                "not": {
+                  "type": [
+                    "array",
+                    "boolean",
+                    "null",
+                    "number",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
             ]
           },
           "description": "Tags and the values to write, sequentially in listed order. No read-back: asserting state is what expect is for.",
           "minProperties": 1
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
         }
       },
       "required": [
@@ -80,6 +104,11 @@
       "pattern": "^(?!__proto__$)([A-Za-z0-9_-]+/)?(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?(\\.((\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_])(\\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_])*(\\[([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*)(,([0-9]+|\\$[A-Za-z_][A-Za-z0-9_]*))*\\])?|[0-9]+))*$",
       "description": "An atomic tag, a dotted member path or an array element: Motor, Motor.Sts.Running, Data[3]. No whole-UDT or whole-array form, and no module addressing: specs drive the buffer tags a testable program reads its physical I/O from. In a flow mapping, quote a subscripted address: { 'Data[3]': 1 }. From version 2, an each name stands in it as $n: Tank[$n].Out.Valve. In a harness of several controllers, each address starts with its controller's name: plant/Motor.Sts.Running."
     },
+    "stepName": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$",
+      "description": "What the step is for, in one line: the report shows it beside the step's place, steps[3]. Plain text, as written: an each name or a param in it is not put in place. Version 2."
+    },
     "expectStep": {
       "description": "An expect runs under one window: within or holds, never both.",
       "oneOf": [
@@ -88,6 +117,13 @@
           "properties": {
             "expect": {
               "$ref": "#/definitions/conditions"
+            },
+            "name": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/stepName"
+                }
+              ]
             }
           },
           "required": [
@@ -103,6 +139,13 @@
             },
             "within": {
               "$ref": "#/definitions/duration"
+            },
+            "name": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/stepName"
+                }
+              ]
             }
           },
           "required": [
@@ -119,6 +162,13 @@
             },
             "holds": {
               "$ref": "#/definitions/duration"
+            },
+            "name": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/stepName"
+                }
+              ]
             }
           },
           "required": [
@@ -144,11 +194,28 @@
       "description": "A bare value is equality. A comparison is one operator (eq, ne, gt, gte, lt, lte) and, beside a numeric eq, an optional tolerance. Ordering operators take numbers only: STRING compares with eq and ne.",
       "oneOf": [
         {
-          "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-          "type": [
-            "boolean",
-            "number",
-            "string"
+          "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+          "anyOf": [
+            {
+              "type": [
+                "boolean",
+                "number",
+                "string"
+              ]
+            },
+            {
+              "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+              "not": {
+                "type": [
+                  "array",
+                  "boolean",
+                  "null",
+                  "number",
+                  "object",
+                  "string"
+                ]
+              }
+            }
           ]
         },
         {
@@ -157,11 +224,28 @@
             "eq": {
               "anyOf": [
                 {
-                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-                  "type": [
-                    "boolean",
-                    "number",
-                    "string"
+                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+                  "anyOf": [
+                    {
+                      "type": [
+                        "boolean",
+                        "number",
+                        "string"
+                      ]
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
                   ]
                 },
                 {
@@ -227,11 +311,28 @@
             "ne": {
               "anyOf": [
                 {
-                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, and $$ is a $ of the text.",
-                  "type": [
-                    "boolean",
-                    "number",
-                    "string"
+                  "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+                  "anyOf": [
+                    {
+                      "type": [
+                        "boolean",
+                        "number",
+                        "string"
+                      ]
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
                   ]
                 },
                 {
@@ -263,7 +364,24 @@
             "gt": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "type": "string",
@@ -298,7 +416,24 @@
             "gte": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "type": "string",
@@ -333,7 +468,24 @@
             "lt": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "type": "string",
@@ -368,7 +520,24 @@
             "lte": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                      "not": {
+                        "type": [
+                          "array",
+                          "boolean",
+                          "null",
+                          "number",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "type": "string",
@@ -409,6 +578,13 @@
       "properties": {
         "wait": {
           "$ref": "#/definitions/duration"
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
         }
       },
       "required": [

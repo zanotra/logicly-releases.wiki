@@ -76,7 +76,7 @@ The **Engine** column says **Version mismatch** when a Windows engine runs anoth
 Where it can take an update from the server, the cell offers **Update to** the server's release.
 Confirm, and the engine fetches that release from the server, installs it and restarts; the cell shows it offered, downloading, installing and reconnecting, then the release it is on, or why it failed.
 An engine busy with a run, an arm or a Studio operation is offered the update once it is free.
-An engine on a release from before this offer existed says to upgrade it on its box with `logicly upgrade`.
+An engine on a release from before this offer existed says to upgrade it on its box with `logicly upgrade --version <the server's release>`, then `logicly agent install`.
 **Settings > Engines** offers and follows the same update.
 
 ## Change or remove a registration

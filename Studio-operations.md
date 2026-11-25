@@ -3,6 +3,25 @@
 These operations need a Windows engine with the required Studio version, SDK and activation.
 The viewer and `logicly status` report availability and the reason when an operation is unavailable.
 
+## When Studio is busy
+
+Each engine runs one Studio job at a time, in the order they were asked for, from any workspace or client.
+A job asked for while another runs waits its turn.
+
+The command says where it waits and each stage it reaches on stderr. Its result goes to stdout:
+
+```text
+logicly: waiting its turn behind 1 job:
+  busy: verify Conveyor since 2026-11-24T06:04:12.696Z
+logicly: its turn has come
+logicly: fetching
+logicly: opening
+```
+
+`logicly status` lists each waiting job under its engine as `queued:`, after the one it is `busy:` with.
+In the viewer, the status bar shows **Waiting behind 2 jobs** in place of a stage, and **Settings > Engines** lists the waiting jobs under **Waiting its turn**.
+Ctrl-C, or **Cancel**, removes a waiting job from the queue.
+
 ## Import or export ACD
 
 ```sh
