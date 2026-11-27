@@ -19,7 +19,9 @@ A path is one YAML spec, a directory searched recursively, or `-` for standard i
 
 `run` checks the whole project and every spec before reaching the target. Findings here exit `2` because nothing ran. `--fail-fast` stops execution after the first non-passing case, including within an `each` spec. Unreached cases are recorded as `not-run`.
 
-`--failed-from` reruns only non-passing cases. It rereads the current files and reports removed or unrecoverable cases. `--from` uses a saved Echo snapshot as the starting state.
+`--failed-from` reruns only non-passing cases. It rereads the current files and reports removed or unrecoverable cases.
+
+A harness that declares a `start` starts every run from its start state, the snapshot `logicly harness start record` saved, and refuses the run before holding anything when that snapshot is not on the Echo box as it was saved, the target was loaded since it was recorded, or the reset fragment has changed since. `--from` starts from another saved Echo snapshot instead, and `--as-found` from whatever the controllers hold. The report's `Start` line says which. See [Start every run from a start state](Run-tests#start-every-run-from-a-start-state).
 
 A harness's system of controllers binds each controller with `--target <controller>=<target>`, and each one left unbound runs on the registered target of its own name. See [Test a system of controllers](Run-tests#test-a-system-of-controllers).
 
@@ -90,7 +92,9 @@ Run specs against a live target: pass 0, fail 1, setup-failed or error 2
 | `--project <PROJECT>`            | Which registered project the spec belongs to (default: with --failed-from the one that run named, else the harness's, else the one implied)                                                                                                                                                                           |
 | `--fail-fast`                    | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                                                                                                                                                                                                           |
 | `--from <[CONTROLLER=]SNAPSHOT>` | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes. For a system, CONTROLLER=SNAPSHOT once for each controller started from one                                                                                                             |
+| `--as-found`                     | Start from whatever the controllers hold, not from the start state the harness declares                                                                                                                                                                                                                               |
 | `--attended`                     | Run the attended specs too, each ask waiting for a person to answer it here or from the viewer. Without it they are left out, recorded not run                                                                                                                                                                        |
+| `--plant`                        | Say each frame a model's line publishes: one line on stderr per frame given, at most one per model per tick                                                                                                                                                                                                           |
 
 ## test follow
 
@@ -105,6 +109,12 @@ Follow a run another client started, or read a finished one back, as test run pr
 | Name    | Description                                             |
 | ------- | ------------------------------------------------------- |
 | `<RUN>` | Run id or a prefix that names one run in this workspace |
+
+### Options
+
+| Name      | Description                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| `--plant` | Say each frame a model's line publishes: one line on stderr per frame given, at most one per model per tick |
 
 ## test runs
 

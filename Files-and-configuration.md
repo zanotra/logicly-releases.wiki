@@ -107,17 +107,39 @@ Editors can check it against [logicly.schema.json](https://raw.githubusercontent
 
 The `harness` section says what the workspace tests with:
 
-| Key           | Meaning                                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `project`     | The registered project the specs resolve against. `test run` and `test validate` use it by default.                         |
-| `controllers` | Instead of `project`, the controllers of a system tested together. See [A system of controllers](#a-system-of-controllers). |
-| `models`      | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.                                     |
-| `specs`       | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them.                         |
+| Key           | Meaning                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `project`     | The registered project the specs resolve against. `test run` and `test validate` use it by default.                                                    |
+| `controllers` | Instead of `project`, the controllers of a system tested together. See [A system of controllers](#a-system-of-controllers).                            |
+| `models`      | Workspace-relative Python model files. Every run and sim hosts them, on emulators only.                                                                |
+| `specs`       | The spec root. Every `.yaml` and `.yml` under it is a spec, and the viewer's Tests view lists them.                                                    |
+| `layouts`     | Workspace-relative [plant layouts](Plant-layouts) a model's line is built from, outside every spec root.                                               |
+| `start`       | The start state every run starts from: `snapshot`, the Echo snapshot's name, and `reset`, the fragment that makes it. See [Start state](#start-state). |
 
 Every key is optional. Without `specs`, or without the section, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
 Without `models`, runs host no models.
+`test validate` and every run check each layout, and a model's wiring against it, before anything is held.
 Keep fragments outside every spec root.
 A command can run a spec outside the spec roots, but the viewer will not offer it there.
+
+#### Start state
+
+`start` names the state every run of the harness starts from, so a case never inherits what the last run or a person left on the controller:
+
+```yaml
+version: 1
+harness:
+  project: StackingChainSim
+  models: [stacking/plant.py]
+  start:
+    snapshot: stacking-ready # the Echo snapshot every run starts from
+    reset: stacking/fragments/start-state.yaml # the fragment that makes it
+```
+
+- `snapshot` is a name Echo takes: at most 40 characters, no control characters, and no space at either end.
+- A system names one snapshot for each controller: `snapshot: { line: line-ready, skid: skid-ready }`. Every controller has one, and no other is named.
+- `reset` is a workspace-relative fragment. `logicly harness start record` runs it with the models hosted, then saves the snapshot. See [Start every run from a start state](Run-tests#start-every-run-from-a-start-state).
+- A harness without `start` starts each run from whatever the controllers hold.
 
 #### A system of controllers
 
@@ -195,20 +217,21 @@ The `standard` section names the standard the workspace carries a copy of. `logi
 
 ## Generated and local files
 
-| Workspace path                       | Contents                                |
-| ------------------------------------ | --------------------------------------- |
-| `.logicly/index/<project>.json`      | Regenerated project index               |
-| `.logicly/derived/<name>/`           | Generated simulation project and export |
-| `.logicly/context.md`                | Regenerated pinned context for an agent |
-| `.logicly/state/pins.json`           | Pins and notes                          |
-| `.logicly/state/watch.json`          | Viewer watch list                       |
-| `.logicly/state/baseline.json`       | Chosen Git comparison baseline          |
-| `.logicly/state/pairing.json`        | Local engine's controller pairings      |
-| `.logicly/state/audit.jsonl`         | Local engine's hardware-write audit     |
-| `.logicly/state/runs.jsonl`          | Test case records                       |
-| `.logicly/state/verifications.jsonl` | Studio verification records             |
-| `.logicly/state/loads.jsonl`         | Successful downloads                    |
-| `.logicly/state/reports.jsonl`       | Check report sections                   |
+| Workspace path                       | Contents                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| `.logicly/index/<project>.json`      | Regenerated project index                                                    |
+| `.logicly/derived/<name>/`           | Generated simulation project, its export and the redirects it was built with |
+| `.logicly/context.md`                | Regenerated pinned context for an agent                                      |
+| `.logicly/state/pins.json`           | Pins and notes                                                               |
+| `.logicly/state/watch.json`          | Viewer watch list                                                            |
+| `.logicly/state/baseline.json`       | Chosen Git comparison baseline                                               |
+| `.logicly/state/pairing.json`        | Local engine's controller pairings                                           |
+| `.logicly/state/audit.jsonl`         | Local engine's hardware-write audit                                          |
+| `.logicly/state/runs.jsonl`          | Test case records                                                            |
+| `.logicly/state/verifications.jsonl` | Studio verification records                                                  |
+| `.logicly/state/loads.jsonl`         | Successful downloads                                                         |
+| `.logicly/state/reports.jsonl`       | Check report sections                                                        |
+| `.logicly/state/starts.json`         | The recorded start state                                                     |
 
 These are local or generated files and should be ignored by Git.
 Remote engines keep their own pairing and audit state; use the paths reported by that engine.

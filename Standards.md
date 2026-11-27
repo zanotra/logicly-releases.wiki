@@ -44,7 +44,7 @@ A workspace carries a committed copy of one, in its `standard/` folder, so a tea
 logicly standard show
 ```
 
-In a workspace, with no name, `show` prints the standard the workspace carries, its rule settings and how its copy stands against your library:
+In a workspace, with no name, `show` prints the standard the workspace carries and how its copy stands against your library, then every rule a check holds the project to and its conventions (see [What a check holds a project to](#what-a-check-holds-a-project-to)). How the copy stands is one of:
 
 | Status                 | Meaning                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -72,22 +72,40 @@ A version names one text, so a change is a new version.
 
 4. Commit both. Other workspaces that carry the standard now show **Behind the library** until you apply it there.
 
-You can also set rule severities in the viewer, below.
-
 `apply` refuses to replace a copy edited in the workspace, naming it, so an edit is not lost by accident.
 `--force` replaces it.
 To go back to following the existing code, run `logicly standard apply existing-code`, which takes the copy and its `logicly.yaml` section out.
 
+## What a check holds a project to
+
+`logicly standard show` in a workspace, and the **Standard** page in the viewer, list every rule `logicly check` runs on the project, in the order it runs them, each with:
+
+- what it holds the project to, in the words of the project's vendor;
+- the severity a finding of it takes, or **Not run** and why;
+- where that severity comes from: the standard, Logicly's default where the standard does not name the rule, `check.severities` in `logicly.yaml`, or the strict profile, which raises a warning to an error;
+- its options, or an own rule's query;
+- each suppression of it in `logicly.yaml` that still holds.
+
+They resolve each rule the way a check does, so what they say is what a check will do.
+
+Your coding agent reads `logicly standard show` before it writes logic: it learns the naming pattern and the confined writes before it names a tag, rather than from a failed check.
+
 ## See standards in the viewer
 
-Open **Settings**, then **Standards**.
-It lists each workspace the server holds with the standard it carries and how its copy stands, then each standard in the server's library with its rule settings and its conventions.
+Press **Standard** in the activity rail, below **Review**, to open the project's Standard page.
+Its head is the standard the workspace carries and how its copy stands against the server's library; then the rules, as [above](#what-a-check-holds-a-project-to); then the conventions.
+A workspace with no standard says **Existing code** and lists the rules at their defaults.
+The Review page's **Rules** step links to it.
 
-![The Standards settings: each workspace's standing, and a standard's rule settings](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standards.png)
+![The Standard page: the standard the workspace carries, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
 
-To change how strictly a rule is held, pick its severity, then **Save as version N**.
-The library keeps the change as the standard's next version, so the workspaces that carry it show **Behind** until you run `logicly standard apply <name>` in each and commit the copy.
-Conventions, options and own rules' queries are edited in the files, as [Change a standard](#change-a-standard) describes.
+**Settings**, then **Standards**, lists each workspace the server holds with the standard it carries and how its copy stands, and each standard in the server's library with its version.
+A workspace's name opens its Standard page.
+
+![The Standards settings: each workspace's standing, and the library](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standards.png)
+
+The viewer shows standards and changes none.
+To change one, edit its files or ask your agent, as [Change a standard](#change-a-standard) describes; a workspace takes a new version up with `logicly standard apply <name>`, and you commit the copy.
 
 ## Write a standard
 

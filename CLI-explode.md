@@ -14,7 +14,11 @@ logicly explode /path/to/Conveyor.L5X
 
 Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
 
+A source-protected add-on instruction or routine is imported as Studio exported it, its logic encoded. See [Source-protected logic](Browse-a-project#source-protected-logic).
+
 Create the workspace first. The default destination is the controller name from the file. The destination must be empty.
+
+A file Studio exported for one add-on instruction explodes as a project of its own, named after the instruction, holding the instruction and the add-on instructions and data types it carries. It implodes to the same kind of file. See [Export one add-on instruction](Validate-and-export#export-one-add-on-instruction).
 
 Outside an existing Git repository, explode creates a repository and initial commit when Git and your author identity are available. A Git failure leaves the imported project usable and reports how to finish setup. `--no-git` skips repository creation.
 

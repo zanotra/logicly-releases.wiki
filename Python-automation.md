@@ -38,8 +38,7 @@ A test run or simulation started meanwhile waits for it.
 logicly scripting status
 ```
 
-**Settings > Updates** shows the same beside the server's version: the Python version and interpreter when it is ready.
-When it is not, it shows **Not prepared**, **Outdated**, **Needs repair** or **Preparing**, why, and the last failure.
+When scripting is not ready, **Settings > General** shows it under **Scripting**: **Not prepared**, **Outdated**, **Needs repair** or **Preparing**, why, and the last failure.
 Choose **Repair** there, or run `logicly scripting prepare`.
 A test run or simulation that needs scripting offers **Repair** where it says so.
 

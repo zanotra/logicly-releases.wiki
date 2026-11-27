@@ -81,10 +81,58 @@
           "type": "string",
           "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$",
           "description": "The spec root, from the workspace root and /-separated; without it, tests/specs and specs, each that is there."
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+\\.ya?ml$",
+            "description": "A layout's .yaml file, from the workspace root and /-separated, outside the spec root."
+          },
+          "description": "The layout files of the lines the models build: each part, where it sits and what it feeds, and each device on it. test validate checks them."
+        },
+        "start": {
+          "type": "object",
+          "properties": {
+            "snapshot": {
+              "description": "The Echo snapshot every run starts from: its name, or for a system of several controllers a name for each controller. logicly harness start record saves it.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[^\\x00-\\x1f\\x7f ](?:[^\\x00-\\x1f\\x7f]{0,38}[^\\x00-\\x1f\\x7f ])?$",
+                  "description": "The Echo snapshot of the controller, on the box of the target bound to it."
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "description": "A controller of the harness's system."
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^[^\\x00-\\x1f\\x7f ](?:[^\\x00-\\x1f\\x7f]{0,38}[^\\x00-\\x1f\\x7f ])?$",
+                    "description": "The Echo snapshot the controller starts from, on the box of the target bound to it."
+                  }
+                }
+              ]
+            },
+            "reset": {
+              "type": "string",
+              "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$",
+              "description": "The fragment that brings the controllers and the plant to the start, from the workspace root and /-separated: logicly harness start record runs it, with the models hosted, before it saves each snapshot."
+            }
+          },
+          "required": [
+            "snapshot",
+            "reset"
+          ],
+          "additionalProperties": false,
+          "description": "The state every run starts from: an Echo snapshot of each controller, recorded after the reset fragment by logicly harness start record. Without it, a run starts from whatever the controllers hold."
         }
       },
       "additionalProperties": false,
-      "description": "The harness: the project, or the controllers, the workspace's specs resolve against, the models that stand in for the plant, and the spec root."
+      "description": "The harness: the project, or the controllers, the workspace's specs resolve against, the models that stand in for the plant, the spec root, the layouts of its lines, and the start state every run starts from."
     },
     "check": {
       "type": "object",

@@ -1,23 +1,24 @@
 # Settings and shortcuts
 
-Open **Settings** from the header.
-Each section's badge says who it is saved for: **Server**, everyone using the daemon; **This browser** or **This app**, only here. Hover the badge for what that means.
+Open **Settings** from the header, or from the activity rail's foot on a project's pages. **Help** beside it links here, to the [keyboard shortcuts](#keyboard-shortcuts).
 
-![Ladder appearance settings with a live preview](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/settings.png)
+![Appearance settings with a live ladder preview](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/settings.png)
 
 ## Settings sections
 
-| Section     | Use it for                                                                                                    | Saved for        |
-| ----------- | ------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Ladder      | Theme, color overrides, fonts, text sizes and display defaults                                                | Server           |
-| Engines     | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release      | Server           |
-| HTTPS       | Current certificate, daemon CA download and custom certificate                                                | Server           |
-| Standards   | The standard each workspace carries, and your library's standards: their rule settings and conventions        | Server           |
-| Agents      | Whether Logicly's instructions are installed for your user's coding agents, and installing them               | Server           |
-| Updates     | Availability, automatic check preference, updating the server with its Windows engines, and scripting's state | Server           |
-| Workstation | Completion alerts for long jobs started here; in the desktop app also login, the window and network reach     | This browser/app |
+| Section    | Use it for                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| General    | Alerts for long jobs started here, the release and its updates; in the desktop app also login, the window and network reach |
+| Appearance | Ladder theme, color overrides, fonts, text sizes, display defaults and the trees' icon set                                  |
+| Engines    | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release                    |
+| HTTPS      | Current certificate, daemon CA download and custom certificate                                                              |
+| Standards  | The standard each workspace carries and how its copy stands, and the standards in the server's library                      |
+| Agents     | Whether Logicly's instructions are installed for your user's coding agents, and installing them                             |
 
-## Ladder appearance
+**General** also shows **Scripting** with **Repair** when scripting is not ready.
+Completion alerts and the desktop app's settings apply to this browser or app; the rest apply to everyone using the server.
+
+## Appearance
 
 Select a dark or light preset and inspect the preview before continuing.
 The presets include Logicly, High Contrast, Gruvbox, Nord, Catppuccin Mocha and Solarized variants.
@@ -26,9 +27,16 @@ Expand **Colour overrides** to customize individual colors or reset overrides.
 Choose an installed ladder font and text sizes for tags, comments, descriptions, instructions, values and rung numbers.
 Sizes are pixels at 100% ladder zoom. The preview includes a change, a finding and live values so you can check each state.
 
-Display settings choose heavier energized strokes and the default visibility of descriptions and contact values.
+Display settings choose heavier energized strokes and the default visibility of descriptions.
 The routine's tab bar can change those views per tab.
 Ladder zoom belongs to this browser, not the shared server theme.
+
+**Icons** chooses the icon set of the project and file trees:
+
+- **Built-in** draws line icons in the text's color.
+- **Material** colors each kind of row: a yellow ladder for a ladder routine, other icons for structured text, function block and SFC routines, tasks by what starts them, programs, the controller and its handlers, motion groups, axes and coordinate systems, add-on instructions, data types, buses, modules and tags. Files take the [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)'s icons, and the folders of an exploded export, such as `Programs` and `Routines`, take folders that match the project tree.
+
+![The project tree in the Material icon set](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tree-icons.png)
 
 ## Keyboard shortcuts
 
@@ -59,7 +67,7 @@ Middle-click a view tab to close it. Its context menu offers splitting, moving a
 
 ## Notifications
 
-In **Workstation**, enable **Tell me when a long job finishes**, then grant browser permission if requested.
+In **General**, enable **Tell me when a long job finishes**, then grant browser permission if requested.
 Alerts cover verifications, runs, imports and downloads started in that window.
 Click an alert to open its result.
 Desktop alerts use the operating system's notification settings; browser alerts need a secure origin.

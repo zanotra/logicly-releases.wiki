@@ -39,14 +39,17 @@ Time is controller time, stepped on supported Echo runs and wall time elsewhere.
 
 Every entry has exactly one action:
 
-| Action        | Example                                   | Meaning                                                                   |
-| ------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
-| `set`         | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                    |
-| `expect`      | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                               |
-| `wait`        | `wait: 500ms`                             | Delay                                                                     |
-| `capture`, v2 | `capture: { before: Count }`              | Read values once for later use as `$before`                               |
-| `use`, v2     | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters        |
-| `ask`, v2     | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person) |
+| Action         | Example                                   | Meaning                                                                                                  |
+| -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `set`          | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                                                   |
+| `expect`       | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                                                              |
+| `wait`         | `wait: 500ms`                             | Delay                                                                                                    |
+| `capture`, v2  | `capture: { before: Count }`              | Read values once for later use as `$before`                                                              |
+| `use`, v2      | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters                                       |
+| `ask`, v2      | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person)                                |
+| `mode`, v2     | `mode: program`                           | Turn the key to Run or Program. Echo only, see [Restart an Echo controller](#restart-an-echo-controller) |
+| `power`, v2    | `power: cycle`                            | Turn the controller off and on. Echo only                                                                |
+| `download`, v2 | `download: Line`                          | Load a registered project. Echo only                                                                     |
 
 `preconditions` accepts the same step grammar as `steps`.
 A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
@@ -84,6 +87,24 @@ With neither, `defaults.within` applies.
 `within` succeeds on the first sample where all conditions match.
 `holds` requires them to match at every sample for the full duration.
 A shorter-than-poll event can be missed.
+
+### Sample every millisecond
+
+On an Echo controller the run steps, `every: millisecond` beside an expect samples it after every
+millisecond of controller time instead of every poll:
+
+```yaml
+- set: { Start: 1 }
+- expect: { StartPulse: 1 }
+  within: 20ms
+  every: millisecond
+```
+
+That sees each scan of a periodic task of 1 ms or slower, so a one-scan pulse of such a task needs
+no latch. A continuous task scans many times a millisecond: its one-scan pulse can still fall
+between samples, so latch it. Leave `every` off the expects that don't need it: a spec that uses it
+runs only on Echo. Each millisecond sampled is an Echo step and a read, about a tenth of a second of
+wall time, so keep the window short: 50 ms took about 6 s.
 
 ## Conditions
 
@@ -297,6 +318,52 @@ Other targets restore only the tags the spec set. Model writes and physical effe
 `restore: false` skips case restoration; clock and run shutdown cleanup still apply.
 Read the restore and cleanup outcomes in the result.
 
+## Restart an Echo controller
+
+In a version 2 spec, three steps restart an Echo controller the run steps, to test what logic does
+on a mode change, a power loss or a fresh download:
+
+```yaml
+steps:
+  - power: cycle
+    name: Power returns
+  - expect: { Recipe.Loaded: 1 }
+  - mode: program
+  - download: Line
+  - mode: run
+  - expect: { Recipe.Loaded: 0 }
+```
+
+| Step             | What it does                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mode: run`      | Turns the key switch to Run and back to Remote, then waits until the controller answers in Run. Its first scan runs.               |
+| `mode: program`  | The same, to Program.                                                                                                              |
+| `power: cycle`   | Turns the controller off and on. It keeps its program and tag values, starts in the mode it was in, and runs its first scan again. |
+| `download: Line` | Loads the workspace's registered project `Line`, as `logicly download` would. The controller must be in Program.                   |
+
+Each step has a pass or fail, is in the report and the run record with the mode the controller
+answered in, and, for a download, the revision it loaded. The case's snapshot restore puts the mode,
+the program and every value back afterwards, so such a spec cannot say `restore: false`.
+
+The run checks a download's project before it starts: one that is not registered or that the iron
+rule refuses stops the run with nothing changed. The download goes through an engine that can
+download to the target, under the run's hold. `logicly test validate` finds a `download` the
+controller would meet in Run and names the `mode: program` step to put before it.
+
+## Echo only
+
+An expect with `every: millisecond`, and a `mode`, `power` or `download` step, need one Echo
+controller the run steps. Against hardware, an emulator no engine steps, or a
+[system of controllers](#address-a-system-of-controllers), the run is refused before it holds
+anything, naming the case, the step and the reason:
+
+```
+case tests/specs/recipe.yaml steps[0] says power: cycle, which only an Echo controller the run steps can do, and Line answers as hardware (1756-L83E/B). Nothing was started
+```
+
+A system's specs get a validation finding for each instead, and so does a spec that says
+`restore: false` beside one, since the case's restore is what puts the controller back.
+
 ## Shared fragments
 
 Save shared setup sequences outside the spec roots, usually under `tests/fragments/`:
@@ -341,6 +408,8 @@ A fragment inside a spec root is refused because the Tests view would otherwise 
 ## What validation proves
 
 `logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol, in its controller's project.
+Where the harness names [layouts](Plant-layouts), it checks each layout and the models' wiring against it, and refuses a `set`, in a step, a precondition, a fragment or the harness's [start state](Files-and-configuration#start-state) reset, that writes a word a model's wiring writes, or a bit of one: the model writes that word whole every turn it changes, so drive the device through its control instead.
+The wiring check loads the models, so it needs scripting; without it, the coverage statement says the wiring went unchecked. A run, whose models need scripting, checks it before it holds anything.
 It checks known comparator types for captures and live tag operands.
 It does not fully resolve member paths, array bounds or all literal values against tag types.
 Only execution checks whether the controller can answer those addresses and meet the conditions in time.

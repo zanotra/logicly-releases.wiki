@@ -34,6 +34,43 @@ Each file defines one `logicly.model.Model` subclass.
 `turn.deltaSeconds` is elapsed controller time in seconds; it is zero on the first tick.
 `logicly.model.write` queues a batch of writes until the turn ends.
 
+## Model a line
+
+A line of conveyors, stops and sensors needs no kinematics of its own.
+Describe it in a [layout](Plant-layouts), name the layout in the model's `layout`, and map each signal to a tag in its `wiring`.
+The model's `self.line` then moves the items, writes what its sensors see and publishes a frame of the line each tick.
+`fixtures/stacking/plant.py` in the repository is one: its own code only loads items and counts doubles.
+See [Python model reference](Python-model-reference#lines) for the line's API.
+
+## Scaffold a model from the mapping routine
+
+Where the program copies its I/O to its own tags in one routine, such as `IOMap`, start the model from it.
+Build the simulation project first, then:
+
+```sh
+logicly model init --out models/plant.py
+```
+
+It writes a model whose `io` table has each program tag the routine copies, and the `SIM_` member the model writes (an input) or reads (an output) for it:
+
+```python
+IO = {
+    # in
+    "Stn04.Prox": "SIM_Local_1_I.Data.3",  # Local:1:I.Data.3, MainProgram/IOMap:3
+    # out
+    "Line.Siren": "SIM_Local_3_O.Data.12",  # Local:3:O.Data.12, MainProgram/IOMap:38
+}
+```
+
+- Run it once, when you start a model; it refuses to overwrite a file.
+- Rungs that are not plain copies (an inverted contact, a branch, a latch, structured text) are listed in its output and as comments, never put in the table. Map each by hand where the model needs it.
+- A system of controllers gets one table per controller, its entries qualified, `sort/DivertCtl.TallEye`.
+- Where the harness names one layout, the model plays it, and each signal of its parts and devices is listed for you to wire through `IO`.
+
+Then hold the table against the I/O list, wire the model's signals through it, `"PROX4.made": IO["Stn04.Prox"]`, and name the model in the harness.
+From then on `logicly test validate` and every run hold the table to the routine, before anything is held, and name the tag and the bit of each disagreement.
+A disagreement means the plant or the program's mapping is wrong: decide which, and correct that one.
+
 ## Declare
 
 ```sh

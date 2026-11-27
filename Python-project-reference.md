@@ -174,13 +174,29 @@ with logicly.project.transform("Conveyor", dryRun=True) as tree:
     logicly.project.declareTag(tree, "LineDemand", "Demand")
 ```
 
+## Export one add-on instruction
+
+`exportInstruction(tree, name, path)` writes add-on instruction `name` from the exploded project at `tree` to the L5X at `path`, as Studio exports one instruction: the instruction and the add-on instructions and data types it uses, for Studio to import into another project. It works offline, with no transform and no daemon, and returns an `InstructionExport`.
+
+- A finding in the instruction, or in an instruction or data type it uses, raises `logicly.errors.ValidationFailed` and writes nothing.
+- A finding elsewhere in the project does not stop it. `notChecked` lists the rest of the project.
+- A name the project defines no add-on instruction by raises `Refused` with code `no_such_instruction`.
+
+```python
+import logicly
+
+exported = logicly.project.exportInstruction("Conveyor", "Debounce", "Debounce.L5X")
+print(exported.byteCount, exported.notChecked)
+```
+
 ## Reports and data records
 
-| Type              | Fields                                                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Finding`         | `where`, `file`, `rule`, `message`                                                                                                            |
-| `DiscardedValue`  | `tag`, `reason`                                                                                                                               |
-| `TransformReport` | `dryRun`, `findings`, `warnings`, `affectedFiles`, `writtenFiles`, `removedFiles`, `unwrittenFiles`, `discardedValues`, `unreachedReferences` |
+| Type                | Fields                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Finding`           | `where`, `file`, `rule`, `message`                                                                                                            |
+| `DiscardedValue`    | `tag`, `reason`                                                                                                                               |
+| `TransformReport`   | `dryRun`, `findings`, `warnings`, `affectedFiles`, `writtenFiles`, `removedFiles`, `unwrittenFiles`, `discardedValues`, `unreachedReferences` |
+| `InstructionExport` | `path`, `byteCount`, `warnings`, `notChecked` (each a `(what, why)` pair)                                                                     |
 
 `affectedFiles` is the proposed set of touched files, even for a dry run or validation refusal.
 `writtenFiles`, `removedFiles` and `unwrittenFiles` describe the actual save.

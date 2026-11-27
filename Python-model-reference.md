@@ -9,22 +9,105 @@ See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate s
 
 A hosted file defines one subclass of `logicly.model.Model` with a `tick(self, turn)` method.
 
-| Attribute or method   | Default          | Meaning                                                                             |
-| --------------------- | ---------------- | ----------------------------------------------------------------------------------- |
-| `watchTags`           | Must be supplied | Nonempty tuple/list of tag addresses to read                                        |
-| `ownedTags`           | `()`             | Tuple/list of model-owned `TagDeclaration` records for a derived simulation project |
-| `intervalSeconds`     | `None`           | Requested interval in seconds; defaults to the 0.1 s floor                          |
-| `tickDeadlineSeconds` | `5.0`            | Maximum wall seconds for one hosted turn, including setup                           |
-| `name`                | `None`           | Recorded model name; hosted files default to their filename without `.py`           |
-| `setup(self, turn)`   | Does nothing     | Called once before the first tick                                                   |
-| `tick(self, turn)`    | Required         | Called on each delivered poll                                                       |
+| Attribute or method   | Default          | Meaning                                                                                                                                                           |
+| --------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `watchTags`           | Must be supplied | Nonempty tuple/list of tag addresses to read; may be empty for a model of a line                                                                                  |
+| `ownedTags`           | `()`             | Tuple/list of model-owned `TagDeclaration` records for a derived simulation project                                                                               |
+| `intervalSeconds`     | `None`           | Requested interval in seconds; defaults to the 0.1 s floor                                                                                                        |
+| `assumes`             | `{}`             | Mapping of tag address to the value its fresh state needs the controller to hold                                                                                  |
+| `tickDeadlineSeconds` | `5.0`            | Maximum wall seconds for one hosted turn, including setup                                                                                                         |
+| `name`                | `None`           | Recorded model name; hosted files default to their filename without `.py`                                                                                         |
+| `setup(self, turn)`   | Does nothing     | Called once before the first tick                                                                                                                                 |
+| `tick(self, turn)`    | Required         | Called on each delivered poll                                                                                                                                     |
+| `layout`              | `None`           | One of the harness's [layouts](Plant-layouts), a `.yaml` path from the workspace root                                                                             |
+| `wiring`              | `None`           | Mapping of `PART.signal` or `DEVICE.signal` to a tag address; needs a `layout`                                                                                    |
+| `line`                | Built for you    | The `logicly.plant.Line` the host builds from `layout` and `wiring` before setup                                                                                  |
+| `io`                  | `None`           | Mapping of each program tag to the `SIM_` member the model writes or reads for it; see [Scaffold a model](Plant-models#scaffold-a-model-from-the-mapping-routine) |
 
 Intervals below 0.1 s are clamped. Positive, finite interval and deadline values are required; booleans are refused.
 Models sharing a target all tick on each shared poll at the fastest requested interval.
 Use ordinary instance attributes for state; they reset with each fresh case instance.
 
+`io` states which `SIM_` member stands for which program tag: `{"Stn04.Prox": "SIM_Local_1_I.Data.3"}`. Take the wiring's and watched tags' addresses from it, `IO["Stn04.Prox"]`, so each bit is named once.
+`logicly test validate` and every run hold it to the program's mapping routine, and a model with `io` takes every member the routine copies that it wires or watches from it.
+A model without `io` is not checked, and validate's coverage says so.
+
+`assumes` says what the controller must hold for the model's fresh state to fit it, such as `{"Elev.Phase": 0}` for a plant whose elevator starts at home.
+Each value is a bool, an int, a finite float or a str, compared for equality against the tag's own type.
+A run reads every assumed tag once, after it starts and before the first case writes; one that does not hold makes every case `setup-failed` with one reason naming it.
+See [Start every run from a start state](Run-tests#start-every-run-from-a-start-state).
+
 In a harness of several [controllers](Files-and-configuration#a-system-of-controllers), every tag a model watches, writes or owns starts with its controller's name and `/`, such as `skid/FromLine.Word`.
 A model whose tag is spelled otherwise is refused when its run's case starts, naming the model and the tag.
+
+## Lines
+
+A model of a line names its layout and wires its signals, and ticks its line:
+
+```python
+import logicly
+
+
+class Belt(logicly.model.Model):
+    layout = "line/line.layout.yaml"
+    wiring = {"M101.run": "Belt.Run", "PE101A.blocked": "Belt.Eye.0", "CV101.count": "SIM_TrueOnInfeed"}
+
+    def setup(self, turn):
+        self.line.add("CARTON", "CV101")
+
+    def tick(self, turn):
+        self.line.tick(turn)
+```
+
+The daemon reads and checks the layout and hands it to the host before the first poll, and the host builds `self.line` from it.
+A wiring the layout cannot carry refuses the model as it loads, naming each problem; `logicly test validate` reports it too.
+The tags a model watches are its `watchTags` and every tag its wiring reads.
+
+Each tick, the line reads the wires to be read, moves its items on by the turn's time, writes the wires to be written where they changed, and publishes its frame.
+A wire written to one bit makes the whole word the model's: the line writes every bit it does not wire as 0.
+A spec that writes such a word, or a bit of it, is refused at validate and before a run holds anything.
+A person's or a sim's write to it while the model runs is not refused: the model writes the word again when the signal next changes.
+
+| `logicly.plant.Line` member  | Meaning                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `parts`, `devices`           | The layout's parts and devices, by name                                                      |
+| `items`                      | Every `logicly.plant.Item` on the line                                                       |
+| `add(kind, part, atMm=None)` | Put an item on a part, its leading edge at `atMm` (its length by default); `None` if no room |
+| `load(elevator, kind)`       | Load an item on an elevator's carrier; `None` if it is loaded                                |
+| `remove(item)`               | Take an item off by hand                                                                     |
+| `on(part)`                   | The items on a part, downstream first                                                        |
+| `moving(part)`               | Whether a part carries its items this tick                                                   |
+| `carrier(elevator)`          | Where an elevator's carrier is along its loop, in mm                                         |
+| `position(actuator)`         | How far out a stop, pusher or lift is, from 0 to 1                                           |
+| `signal(name, signal)`       | What a signal the line writes says now, wired or not                                         |
+| `tick(turn)`                 | `advance(turn)` then `report(turn)`                                                          |
+| `advance(turn)`              | Read the wires and move the line on                                                          |
+| `report(turn)`               | Write the wires that changed and publish the frame                                           |
+| `frame()`                    | The frame the line would publish now                                                         |
+
+A name the layout lacks raises `KeyError` naming what it has; an `add` past its part raises `ValueError`.
+An `Item` has `id`, `kind`, `lengthMm`, `part`, `atMm` (its leading edge from the part's start) and `acrossMm` (towards the part's left).
+Kinematics are one-dimensional, so the same readings and times give the same writes and frames.
+
+### The frame
+
+A frame is what a model's line publishes after each tick: the state of its parts, devices and items.
+It never decides a verdict: a spec judges tags.
+`logicly.plant.FRAME_VERSION` is `1`, and the frame says its version.
+
+| Key       | Meaning                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `version` | The frame's shape, `1`                                                                                             |
+| `parts`   | By name: `moving`, an elevator's `carrier_mm`, and `jammed` where a jam is on                                      |
+| `devices` | By name: a stop, pusher or lift's `out` from 0 to 1; a sensor's `made` or `blocked`; a motor's `run` and `running` |
+| `items`   | Each item's `id`, `item` kind, `part`, `at_mm` and `across_mm`, and `dropped` from 0 to 1 while it falls           |
+
+- An item between two parts is on the part its leading edge is on.
+- An item on a raised lift stays on its transfer, and `across_mm` moves.
+- An item falling from an elevator is on the elevator at its `release_mm`, with `dropped`.
+
+A frame is at most `logicly.model.FRAME_BOUND` bytes, 64 KiB, as JSON; one past it is the model's fault.
+`logicly test run --plant` and `logicly sim --plant` say each frame as a line.
 
 ## TagDeclaration
 
@@ -76,9 +159,11 @@ A hosted exception, refused write or missed deadline causes a `ModelFault` and a
 
 ## create and Bench
 
-`logicly.bench.create(model, initialValues=None, controller=None)` returns a `logicly.bench.Bench`.
+`logicly.bench.create(model, initialValues=None, controller=None, workspace=None, controllers=None)` returns a `logicly.bench.Bench`.
 Pass a model instance, initial tag mapping and an optional `controller` callback.
 It needs no daemon, engine or controller and does not execute project ladder.
+A model of a line reads its layout in `workspace`, the current directory by default, with the daemon's own reader and checks, and records each tick's frame in `frames`.
+For a harness of several controllers, `controllers` names them, and the wiring's tags are qualified.
 Run this example beside the [downloadable `motor_feedback.py` model](Examples).
 
 ```python
@@ -99,6 +184,7 @@ assert logicly.bench.requireValue(bench, "SIM_MotorFeedback") is True
 | `timeSeconds`    | Current simulated seconds                          |
 | `logs`           | List of `(time, text)` log tuples                  |
 | `writeTurnCount` | Count of model turns that wrote at least one value |
+| `frames`         | List of `(time, frame)` tuples a line published    |
 
 | `logicly.bench` function                     | Meaning                                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------ |

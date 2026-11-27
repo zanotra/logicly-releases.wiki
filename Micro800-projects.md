@@ -88,7 +88,7 @@ References:WatchdogBit/WatchdogBit:1  XIO  read
           WatchdogBit/WatchdogBit:2  XIC  read
           WatchdogBit/WatchdogBit:2  OTR  write
           WatchdogBit/WatchdogBit:3  XIC  read
-Unread rungs:none
+Unread logic:none
 ```
 
 `rung --render` draws a ladder rung as its tool draws it, and a branch is an element as Logix's is, such as `BranchDemo/BranchDemo:1.e1`. `inspect aoi` labels a definition `UDFB:` or `UDF:`, lists its parameters with their **Direction** (`VarInput`, `VarOutput`), then its **Local variables** and its **Logic**. A variable's own text is its **Comment**, as its tool's variable table names it. What only a Logix project declares (a tag's kind, radix, external access and aliases, an add-on instruction's revision and a parameter's default, required and visible) is left out, and `inspect module` is refused, since a Micro800 project has no modules. A Design Workbench rung's comment is the one its editor shows, read from the program's `.AcfMlge`.

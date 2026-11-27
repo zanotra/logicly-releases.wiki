@@ -48,7 +48,7 @@ A snapshot includes logic, tag data, time and execution state.
 Saving and restoring restart the controller. Saving while paused is refused.
 Restore returns its clock to PC time. Multi-controller snapshots are not supported by this interface.
 
-Use **Start from** at the top of the project's **Tests** view, or `logicly test run ... --from Ready`, to run from a saved snapshot.
+Use **Start from** at the top of the project's **Tests** view, or `logicly test run ... --from Ready`, to run from a saved snapshot. A harness that declares a [start state](Run-tests#start-every-run-from-a-start-state) offers it there too, with **As found**.
 The named snapshot is kept for later use.
 
 ## Pause and step time
@@ -66,6 +66,17 @@ Resume synchronizes with PC time.
 
 A test run owns the controller clock while running. The status bar identifies the run, and manual clock changes are disabled.
 Interactive simulations run on wall-clock polls; see [Plant models](Plant-models).
+
+## After the Echo engine restarts
+
+An engine that stops with a controller paused, or in the middle of a run, puts that controller back when it starts again. It puts a paused one back on PC time. For a run, it restores the run's snapshot and deletes it. Until a controller is back, the engine holds it back. It serves the rest of Echo, and it tries the held one again every 30 seconds.
+
+A held controller is named, with why, under the engine's Echo SDK line in `logicly status`, under the agent in `logicly agent list`, and as a `held back` line in the agent's row in Settings > Engines. Every command on it is refused `echo_held`, with the same reason. The one exception is `logicly echo remove`. A held controller usually comes back by itself within a minute. If Echo cannot start it (Echo says it `unexpectedly stopped during startup`), the line is red and the controller will not come back by itself:
+
+- Power-cycle the controller in Echo's dashboard. The engine sees it at its next try.
+- Or remove it with `logicly echo remove` and make it again. The engine then forgets it, and deletes the snapshot a run of it took.
+
+A run over several controllers is put back one controller at a time. Only a controller Echo will not take back stays held.
 
 ## Remove a snapshot or controller
 

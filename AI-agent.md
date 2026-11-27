@@ -31,8 +31,8 @@ Install again after a Logicly upgrade: **Settings > Agents** marks a copy of the
 With no standard in the workspace, the agent follows the program that is already there: it matches the naming, structure and comment style of the neighbouring routines.
 It writes no standard unless you ask for one.
 
-To hold it to a written standard, apply one to the workspace with `logicly standard apply`: the agent reads the conventions of the copy `logicly.yaml` names before it writes logic.
-See [Standards](Standards).
+To hold it to a written standard, apply one to the workspace with `logicly standard apply`. Before it writes logic, the agent runs `logicly standard show`, which gives it the workspace's conventions and every rule `logicly check` will hold the project to, with each one's severity and options, so it knows the naming pattern before it names a tag.
+See [Standards](Standards#what-a-check-holds-a-project-to).
 
 To write down what the program already does, ask for it:
 

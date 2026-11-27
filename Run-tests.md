@@ -112,6 +112,57 @@ A run started from the viewer is always attended.
 Any other run leaves attended specs out, records them `not-run` and runs the rest, so a directory can hold attended specs and still run unattended, in CI for example.
 A run of nothing but attended specs exits `2`.
 
+## Start every run from a start state
+
+A case's models start fresh, but the controller holds whatever the last run, sim or person left. A controller left mid-sequence, such as an elevator waiting for an item the fresh plant never had, fails every case at its first wait, and nothing in those failures names the cause.
+
+Declare a [start state](Files-and-configuration#start-state) in the harness, then record it once on the Echo controller:
+
+```sh
+logicly harness start record --target echo
+```
+
+The reset fragment runs as one case with the models hosted, and the controller is saved as the snapshot the harness names. From then on every run starts from that snapshot, and each case restores it at its end. Record it again after each download.
+
+A run is refused before anything is held, naming the controller and both sides, when:
+
+- no start state is recorded, or it was recorded under another snapshot name or on another target;
+- the snapshot is not on the Echo box, or was saved over since it was recorded;
+- the target was loaded after the start state was recorded, so the snapshot would put back the program from before;
+- the reset fragment has changed since the start state was recorded from it, or cannot be read.
+
+`logicly test run` ends the refusal with what to do: `Run logicly harness start record, or --as-found to start from what it holds`.
+
+`--as-found` starts from whatever the controllers hold, as a harness without `start` does, and `--from <snapshot>` from another saved snapshot. The report says which under **Start**:
+
+```text
+Start:    start state: snapshot stacking-ready, recorded at 2026-11-26T10:00:01Z after load 20261126-090000-aa01 (StackingChainSim, loaded at 2026-11-26T09:00:00.000Z)
+```
+
+### From the viewer
+
+In the project's **Tests** view, **Start from** offers the start state, which runs start from, and **As found**. Below it, **Record start state** runs the reset and records the start state on the tab's target, as `logicly harness start record` does. A harness without `start` has neither; a target that is not an Echo controller runs as found, and cannot record.
+
+![The Tests view with Start from and Record start state](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tests-start-state.png)
+
+A run the start state refuses says why, with **Record start state** and **Run as found** below:
+
+![A refused run offering Record start state and Run as found](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tests-start-refused.png)
+
+Recording opens its run's page, which says **Recording** while the reset runs. Once it ends, the page says **Start state recorded** with each controller's snapshot and the load it was recorded after, or why nothing was recorded. Then run the specs again from the Tests view.
+
+![A recording's page saying Start state recorded](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/run-start-recorded.png)
+
+A run's header ends with what it started from: `Start state ready`, `Snapshot saved` or `As found`.
+
+A model can say what its fresh state needs the controller to hold, with [`assumes`](Python-model-reference). Once the run has started, and before the first case writes anything, each assumed tag is read. One that does not hold makes every case `setup-failed`, and the report says why once, under **Cause**, naming the tag, what it held and the model:
+
+```text
+Elev.Phase is 2, and plant assumes 0: the run started from what the controllers held (as found), which is not the state the models start in, so no case ran
+```
+
+When at least three cases, and at least half of those that did not pass, first failed at the same fragment step, or at the first check of their steps, the report says a shared or setup cause is likely under **Cause**. A modelled case that did not pass shows the last 20 lines of its models' log under its steps.
+
 ## Test a system of controllers
 
 When the harness names [`controllers`](Files-and-configuration#a-system-of-controllers), each case runs on all of them at once, on one clock.
@@ -128,6 +179,21 @@ logicly test run tests/specs --target line=LineEcho --target skid=SkidEcho
 - Each pause steps every controller together, one link step at a time: the shortest RPI of the system's links, or the harness's [`link: { step }`](Files-and-configuration#a-system-of-controllers). After each step the run waits the longest RPI plus 5 ms of wall time, so data one controller produces reaches the other before either steps again. A system without links steps each pause whole.
 - If a controller's clock ends a step more than 1 ms behind the others, the case is an error naming it.
 - Each case restores every controller from its own starting snapshot.
+- A [start state](#start-every-run-from-a-start-state) names a snapshot for each controller, and `logicly harness start record` saves each one. A refusal names the controller it is about.
+- Echo will not save a paused controller, so the controllers are saved in the harness's order, as a run saves its own snapshots: the first as the reset left it, and each later one while those before it are paused. A later controller's start state therefore holds its links to the earlier ones as lost, until its logic sees them back.
+- After a restore, whether from the start state or a run's own snapshot, a link usually runs again in under 1 s of controller time, and sometimes takes 4 to 15 s. A spec that needs a link waits for it in its steps, with a window longer than that, for example until a heartbeat has crossed each way:
+
+  ```yaml
+  steps:
+    - capture: { lineBeat: skid/FromLine.Heartbeat, skidBeat: line/FromSkid.Heartbeat }
+    - expect:
+        { skid/FromLine.Heartbeat: { gt: $lineBeat }, line/FromSkid.Heartbeat: { gt: $skidBeat } }
+      within: 20s
+  ```
+
+  A link-healthy bit is no wait: it can read healthy for as long as its own timeout while the link is still down.
+
+- Where a controller latches an alarm when a link is lost, its start state holds it latched. Use the harness's reset as a precondition to clear it; from the start state it changes little else. A model that `assumes` such a tag names it as the run's cause, and no case runs.
 - The report names each controller's project and target under **System**.
 
 ## Time and cleanup
@@ -135,6 +201,7 @@ logicly test run tests/specs --target line=LineEcho --target skid=SkidEcho
 Durations use controller time. Echo tests step the clock; other targets use wall time.
 The report states which clock and sampling interval were used.
 A 100 ms poll can miss a shorter pulse or violation. A pass describes the samples, not every controller scan.
+On an Echo controller the run steps, an expect with [`every: millisecond`](Test-spec-reference#sample-every-millisecond) is sampled after every millisecond instead, and the report says so.
 
 By default, each case restores what it set when it ends, including after a failure.
 On supported Echo runs, this is a full starting-snapshot restore.

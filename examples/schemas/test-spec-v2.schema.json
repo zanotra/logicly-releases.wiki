@@ -183,7 +183,7 @@
       "items": {
         "$ref": "#/definitions/step"
       },
-      "description": "The test itself: an ordered list of set, expect, wait, capture and ask steps, and uses of fragments."
+      "description": "The test itself: an ordered list of set, expect, wait, capture, ask, mode, power and download steps, and uses of fragments."
     }
   },
   "required": [
@@ -236,6 +236,30 @@
                 "required": [
                   "name"
                 ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "every"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "power"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "download"
+                ]
               }
             ]
           }
@@ -268,6 +292,30 @@
                 "type": "object",
                 "required": [
                   "name"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "every"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "power"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "download"
                 ]
               }
             ]
@@ -700,6 +748,15 @@
         },
         {
           "$ref": "#/definitions/askStep"
+        },
+        {
+          "$ref": "#/definitions/modeStep"
+        },
+        {
+          "$ref": "#/definitions/powerStep"
+        },
+        {
+          "$ref": "#/definitions/downloadStep"
         }
       ]
     },
@@ -766,6 +823,13 @@
             "expect": {
               "$ref": "#/definitions/conditions"
             },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
+            },
             "name": {
               "allOf": [
                 {
@@ -787,6 +851,13 @@
             },
             "within": {
               "$ref": "#/definitions/duration"
+            },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
             },
             "name": {
               "allOf": [
@@ -811,6 +882,13 @@
             "holds": {
               "$ref": "#/definitions/duration"
             },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
+            },
             "name": {
               "allOf": [
                 {
@@ -826,6 +904,11 @@
           "additionalProperties": false
         }
       ]
+    },
+    "every": {
+      "type": "string",
+      "pattern": "^millisecond$",
+      "description": "millisecond: the expect is sampled after every millisecond of an Echo controller's time the run steps, rather than every poll, so a value a periodic task of 1 ms or slower holds for one scan is seen. A continuous task scans many times a millisecond, so a value it holds for one scan still needs a latch. An Echo controller's only: a run on hardware refuses the spec. Version 2."
     },
     "waitStep": {
       "type": "object",
@@ -1012,6 +1095,72 @@
           "additionalProperties": false
         }
       ]
+    },
+    "modeStep": {
+      "description": "Puts the Echo controller in Run or Program by turning its key switch there and back to Remote, then steps it until it answers in that mode. Going to Run runs a first scan. An Echo controller's only: a run on hardware refuses the spec. Version 2.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "pattern": "^(run|program)$",
+          "description": "run or program: the mode the controller is put in, by its key switch."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "powerStep": {
+      "description": "Turns the Echo controller off and on again, as a power failure would: its program and every tag's value are kept, and it starts in the mode it was in, running a first scan where that is Run. Echo restarts it on its own clock, so the controller time it took is not stepped. An Echo controller's only: a run on hardware refuses the spec. Version 2.",
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "string",
+          "pattern": "^cycle$",
+          "description": "cycle: the controller is turned off and on again."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "power"
+      ],
+      "additionalProperties": false
+    },
+    "downloadStep": {
+      "description": "Loads a registered project's tree onto the Echo controller through Studio 5000, over the program it runs, as logicly download does: the controller is in Program for it (a mode: program step before it), and stays there. Its tags take the values the project gives them. An Echo controller's only: a run on hardware refuses the spec. Version 2.",
+      "type": "object",
+      "properties": {
+        "download": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "A project the workspace registers, by its name: its tree as it stands when the run starts."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "download"
+      ],
+      "additionalProperties": false
     }
   }
 }

@@ -37,6 +37,7 @@ logicly sim <COMMAND>
 | Name                             | Description                                                                                                                                                        |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--target <[CONTROLLER=]TARGET>` | Which registered target (default: the one registered); for a system, each controller's as <controller>=<target> (default: the target of the controller's own name) |
+| `--plant`                        | Say each frame a model's line publishes: one line per frame given, at most one per model per tick                                                                  |
 
 ## sim list
 
@@ -59,5 +60,11 @@ Follow a sim another client started, printing its lines as logicly sim does, unt
 | Name   | Description                        |
 | ------ | ---------------------------------- |
 | `<ID>` | The sim's id, as sim list names it |
+
+### Options
+
+| Name      | Description                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| `--plant` | Say each frame a model's line publishes: one line per frame given, at most one per model per tick |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -7,18 +7,20 @@ An editor, AI agent or Python script changes the project files. The viewer refre
 
 ## Find your way around
 
-| Area           | Use it to                                                                   |
-| -------------- | --------------------------------------------------------------------------- |
-| Breadcrumbs    | Switch workspace or project, add a project, or replace or remove this one   |
-| Activity rail  | Open a side panel view or the Review page, or Settings at its foot          |
-| Side panel     | Browse the project's structure, files and tests, and work with targets      |
-| Main area      | Read routines, tag references, definitions and files                        |
-| Inspector      | Read a selection, manage pins and watch tags                                |
-| Header actions | Search, verify, implode, convert, select a target and go online             |
-| Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications |
-| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms |
+| Area           | Use it to                                                                             |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Breadcrumbs    | Switch workspace or project, add a project, or replace or remove this one             |
+| Activity rail  | Open a side panel view, the Review or Standard page, or Help and Settings at its foot |
+| Side panel     | Browse the project's structure, files and tests, and work with targets                |
+| Main area      | Read routines, tag references, definitions and files                                  |
+| Inspector      | Read a selection, manage pins and watch tags                                          |
+| Header actions | Search, verify, implode, convert, select a target and go online                       |
+| Help           | Open the guide, shortcuts, changelog or an issue; restart; **About**                  |
+| Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications           |
+| Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms           |
 
 Hover over an icon to see its action name.
+**Help** (the `?` button) sits beside **Settings**: at the activity rail's foot on a project's pages, and in the header elsewhere. Its menu opens the user guide, the keyboard shortcuts, the changelog and a new issue in your browser, checks for updates in **Settings > General**, restarts Logicly, and opens **About Logicly**. **Restart** asks first; in a browser the server stops and starts again and the tab reloads once it is back, and in the desktop app Logicly closes and opens again. Runs, holds, armed targets and jobs refuse a restart in a browser; the desktop app asks before ending them.
 In a narrow window, **Verify**, **Implode** and **Convert revision** are under **More actions** (the `...` button).
 The settings pages list their sections down the left. In a narrow window, **Settings** opens on that list, and each section's **Settings** link returns to it.
 
@@ -26,7 +28,7 @@ The settings pages list their sections down the left. In a narrow window, **Sett
 
 The icons down the window's left edge each open one view of the side panel:
 **Project**, **Files**, **Tests** and **Targets**.
-**Review**, between **Files** and **Tests**, opens the [Review page](Review-changes) as a tab instead.
+**Review** and **Standard**, between **Files** and **Tests**, open a page as a tab instead: the [Review page](Review-changes), and the [Standard page](Standards#see-standards-in-the-viewer), what a check holds the project to.
 Press the open view's icon, or `Alt+[`, to hide the side panel; the rail stays.
 An icon carries a count when its page or view has something to look at:
 
@@ -67,6 +69,11 @@ Routines, a scope's tags, tag references, data types, modules, add-on instructio
 and files open in tabs, and in the desktop app so do terminals dragged from the shelf (see
 [Desktop app](Desktop-app#terminal)).
 Switch tabs without losing your place.
+
+Tabs narrow to fit their strip. When even narrowed tabs do not fit, the rest wait in the menu at
+the strip's end, which shows how many it holds. Pick one there to bring it onto the strip in place
+of the strip's last tab. The tab you are on always stays on the strip, and the arrow keys move
+among the tabs the strip shows.
 
 Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.
 Choose **Split Below** or **Split Right** to open the view again in a new pane beside it.

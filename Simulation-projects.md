@@ -118,6 +118,7 @@ Build each controller's simulation under the project name its controller names; 
 ## Rebuild after parent edits
 
 Run the same `project sim` command again after changing the parent or model declarations.
+A build also records which tag stands for each removed module, which [`logicly model init`](Plant-models#scaffold-a-model-from-the-mapping-routine) and the check of a model's `io` read. A simulation built by an earlier release has no such record: build it again before using either.
 Treat the derived copy as generated output: make persistent changes in the parent or model instead.
 Derivation or validation refusals leave the previous generated copy intact.
 An error after installation, such as failure to restart file watching, can leave the new build in place.

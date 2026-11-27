@@ -21,6 +21,8 @@ Under each engine, `busy:` lines name what it is working on and `queued:` lines 
 
 An engine can support tag access while Studio or Echo operations are unavailable. Read the reason beside each capability. See [Troubleshooting](Troubleshooting).
 
+An Echo controller the engine holds back after a restart is a `<controller> held back: <reason>` line under its Echo SDK. The JSON lists it in the capability's `held`, there only while one is held, with `controller`, `reason` and `stuck` (Echo cannot start it, so a person must act). See [Echo controllers](Echo-controllers#after-the-echo-engine-restarts).
+
 ## status
 
 ```text

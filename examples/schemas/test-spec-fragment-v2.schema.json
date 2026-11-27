@@ -118,6 +118,13 @@
             "expect": {
               "$ref": "#/definitions/conditions"
             },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
+            },
             "name": {
               "allOf": [
                 {
@@ -139,6 +146,13 @@
             },
             "within": {
               "$ref": "#/definitions/duration"
+            },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
             },
             "name": {
               "allOf": [
@@ -162,6 +176,13 @@
             },
             "holds": {
               "$ref": "#/definitions/duration"
+            },
+            "every": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/every"
+                }
+              ]
             },
             "name": {
               "allOf": [
@@ -567,6 +588,11 @@
           "additionalProperties": false
         }
       ]
+    },
+    "every": {
+      "type": "string",
+      "pattern": "^millisecond$",
+      "description": "millisecond: the expect is sampled after every millisecond of an Echo controller's time the run steps, rather than every poll, so a value a periodic task of 1 ms or slower holds for one scan is seen. A continuous task scans many times a millisecond, so a value it holds for one scan still needs a latch. An Echo controller's only: a run on hardware refuses the spec. Version 2."
     },
     "duration": {
       "description": "A whole count of ms or s: 500ms, 2s, in controller time: the wall clock on hardware, the stepped clock of an Echo controller. There is no scan-cycle unit.",

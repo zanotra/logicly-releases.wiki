@@ -110,6 +110,6 @@ A failed export fails `git add`: Git stages nothing, the tree stays as it was, a
 | `nothing records what it exports`                        | `git add --renormalize` the ACD                                                                                                         |
 | `... is in no logicly workspace ...`                     | Run `logicly workspace add` on the repository                                                                                           |
 
-A commit made with `--unsafe-skip-dependency-check` records `unsafe_skip_dependency_check: true` in the tree's `export-options.yaml`.
+A tree that `--unsafe-skip-dependency-check` let through records `unsafe_skip_dependency_check: true` in its `export-options.yaml`.
 
 [git command](CLI-git) · [Studio operations](Studio-operations) · [Review changes](Review-changes)

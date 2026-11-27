@@ -39,7 +39,7 @@ The exception is re-raised so the script retains a failing exit status.
 
 | Area                  | Codes you may encounter                                                                                                                |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| References            | `no_such_routine`, `not_ladder`, `aoi_edit`, `removed_rung`, `not_a_rung`                                                              |
+| References            | `no_such_routine`, `not_ladder`, `aoi_edit`, `removed_rung`, `not_a_rung`, `protected`, `no_such_instruction`                          |
 | Declarations          | `no_such_scope`, `no_such_tag`, `ambiguous_name`, `duplicate_tag`, `invalid_name`, `shadowed_name`, `alias`, `in_use`, `invalid_value` |
 | Files and lifecycle   | `file_in_the_way`, `finished`, `broken`, `tree`                                                                                        |
 | Workspace and target  | `bad_ref`, `no_such_workspace`, `no_workspace`                                                                                         |

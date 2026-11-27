@@ -99,6 +99,25 @@ ACD export requires a Windows engine with Studio and its SDK.
 Studio imports the tree to save the ACD, and lists anything it ignored or flagged as import warnings: the viewer counts them under **Implode**, with the details beside the count, and the command lists them after its report. They do not stop the export.
 Both formats run validation before export. There is no option to skip it.
 
+## Export one add-on instruction
+
+To reuse an add-on instruction in another project, export it alone:
+
+```sh
+logicly implode --project Conveyor --instruction Debounce -o Debounce.L5X
+```
+
+The file is Studio's own export of one instruction: the instruction, the add-on instructions and data types it uses at any depth, and no tags, programs or modules. Import it in Studio with **Import Add-On Instruction**.
+
+- A finding in the instruction, or in an instruction or data type it uses, stops the export.
+- A finding anywhere else in the project does not. The report lists the rest of the project as not checked.
+- An instruction that takes a module's types, such as a drive's, builds only in a project that has that module. Studio's own export behaves the same way.
+- A source-protected instruction exports as it came, with what Studio says it depends on. From a project exported without Dependencies, nothing says what it uses, so the export is refused: export the project again with Dependencies (Logix Designer SDK 2.2 or later).
+
+The Python SDK does the same offline with [`project.exportInstruction`](Python-project-reference).
+
+Explode such a file and it becomes a project of its own, named after the instruction. You can edit, validate and implode it, which writes an instruction export again. It has no controller, so Studio jobs, downloads, live tags, tests and simulation are not available for it.
+
 ## Understand the three checks
 
 | Check    | What it tells you                                        |

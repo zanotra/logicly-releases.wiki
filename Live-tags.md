@@ -3,21 +3,30 @@
 Live values come from the selected target. Project tag definitions come from your files.
 They can differ if the target has another revision loaded.
 
+## Values in the ladder
+
+A ladder routine shows the value of each operand in an instruction box.
+A timer's or counter's **Preset** stays as written, and its **Accum** shows the tag's value in its place; a file instruction's **Length** and **Position** do the same.
+A `≠` before the Preset marks one the controller holds differently from the tree.
+Contacts and coils show no value: the highlight is their state.
+
+Offline, the values are the ones the project stores, drawn in italics, and each instruction they would energise is highlighted, as it would be online.
+Hover a value for its tag, or for why it has none.
+Online, the controller's values replace them.
+
+An instruction's highlight comes from its own operands. It does not show power flow through the complete rung.
+An unreadable operand makes its state **unknown**, not false.
+
+Historical rungs, and add-on instruction logic opened from the tree, show no values. Open the logic from a call to see that instance's values.
+
 ## Go online in the viewer
 
 1. Open a ladder routine.
 2. Select a registered **Target** in the header.
 3. Click **Online**.
-4. Use **Values** to show or hide values under contacts and coils.
-
-Instruction boxes show their values, including timer presets and accumulators.
-An instruction's highlight comes from its own operands. It does not show power flow through the complete rung.
-An unreadable operand makes its state **unknown**, not false.
 
 Online state and target selection belong to each viewer tab.
-Historical rungs, and add-on instruction logic opened from the tree, have no online overlay. Open the logic from a call to see that instance's values.
 When the connection drops, old values are marked stale and the ladder dims.
-Going offline returns to the compact drawing.
 
 If the viewer says the tree differs from the last load, use **Correlate** to compare the controller with the current project.
 The last load record is evidence of an earlier download, not a continuous check of the controller.

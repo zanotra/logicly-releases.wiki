@@ -96,9 +96,9 @@ Set these environment variables before running the install command when needed:
 3. Install the update.
 4. Refresh your agent's instructions in **Settings > Agents**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
 
-**Desktop:** choose **Update** in the **Update available** card or **Settings > Updates**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
+**Desktop:** choose **Update** in the **Update available** card or **Settings > General**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
 
-**Browser:** in **Settings > Updates**, choose **Check now**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
+**Browser:** in **Settings > General**, choose **Check for updates**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
 
 **Windows engines with the server:** where a Windows engine is enrolled, the viewer's **Update** first lists what the update covers: the server, then each engine.
 A connected engine is checked, and is updated to the same release once the server is back; uncheck it to leave that box as it is.
@@ -119,11 +119,12 @@ A Windows engine on another release than the server offers **Update to** the ser
 `logicly agent list` and `logicly status` say which side is older and what brings them level.
 `logicly upgrade` on a Windows engine's computer leaves its service on the release it is on: the engine takes its server's release from that server.
 
-Automatic checks are optional and do not install updates:
+Automatic checks are optional. Automatic installs, which wait on them, are off until you turn them on in **Settings > General** or with `logicly updates install on`. A server that restarts itself then installs a newer release once nothing has run for five minutes; the desktop app installs it as you quit, when nothing is running.
 
 ```sh
 logicly updates check
 logicly updates automatic on
+logicly updates install on
 ```
 
 Logicly prepares scripting again for the new release when it starts.

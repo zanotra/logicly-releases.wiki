@@ -30,6 +30,7 @@
 - [Echo controllers](Echo-controllers)
 - [Simulation projects](Simulation-projects)
 - [Plant models](Plant-models)
+- [Plant layouts](Plant-layouts)
 - [Run tests](Run-tests)
 - [Run specs in CI](Run-specs-in-CI)
 - [Results and history](Results-and-history)
