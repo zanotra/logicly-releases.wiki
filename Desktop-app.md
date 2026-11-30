@@ -92,7 +92,8 @@ The `logicly` on your PATH is the app's own, so it updates with the app.
 
 - **Windows:** in **Settings > Apps > Installed apps**, choose **Logicly**, then **Uninstall**. Quit Logicly from its tray icon first. If the daemon has work running, you are asked before it stops.
 - **macOS:** quit Logicly, move it from Applications to the Trash, and delete `~/.local/bin/logicly`.
+- **Linux:** quit Logicly, then run `sudo apt-get remove logicly`.
 
-Uninstalling keeps your projects and the daemon's configuration.
+Uninstalling keeps your projects and the daemon's configuration. To uninstall a CLI installed alone, see [Install and update](Install-and-update#install-the-command-line-tool-alone).
 
 [Install and update](Install-and-update) · [Settings and shortcuts](Settings-and-shortcuts)

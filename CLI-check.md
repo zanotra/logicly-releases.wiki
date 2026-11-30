@@ -19,7 +19,7 @@ Validation always runs. A validation finding leaves `rules` and `test` not run, 
 | Exit | Meaning                                                                                                                                                                                                                                                      |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `0`  | The report passes, warnings and layers not run included                                                                                                                                                                                                      |
-| `1`  | The report fails: a validation finding, a failed case, or what the `strict` profile fails                                                                                                                                                                    |
+| `1`  | The report fails: a validation finding, a rule finding at `error`, a failed case, or what the `strict` profile fails                                                                                                                                         |
 | `2`  | No check could be made: a tree that does not load, a refused `logicly.yaml` or standard copy, a target with no daemon or one another run holds, a tree edited while the specs ran, a `--report` path that cannot be written. Nothing is added to the journal |
 
 ## check

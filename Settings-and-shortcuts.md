@@ -59,6 +59,10 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `[`, then `f`          | Previous finding                                  | Ladder focused                          |
 | `Ctrl` + mouse wheel   | Zoom the ladder                                   | Over the drawing                        |
 | `Escape`               | Close an open menu or dialog                      | Menu/dialog                             |
+| `Escape`               | Leave Settings, or a section on a narrow window   | Settings                                |
+| `Left`, `Right`        | Previous or next tab                              | Tab focused                             |
+| `Home`, `End`          | First or last tab                                 | Tab focused                             |
+| `Delete`               | Close the tab                                     | Tab focused                             |
 
 On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.
 Ctrl+` is Ctrl on macOS too, and works from inside a terminal. A terminal's own copy and paste keys are in [Desktop app](Desktop-app#terminal).

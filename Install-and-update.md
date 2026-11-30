@@ -53,6 +53,8 @@ Follow its PATH instructions and open a new terminal.
 
 Installing the desktop app later replaces a CLI installed alone: the app's own CLI takes its place on your PATH. Stop its daemon first with `logicly stop`; the install refuses while one runs.
 
+To uninstall a CLI installed alone, run `logicly stop`, then delete its `bin` folder (`$LOGICLY_INSTALL/bin` where you set that). Delete the `~/.local/bin/logicly` link too where the install made one, or take the folder off your PATH. Your projects and the daemon's configuration stay.
+
 ## Manual or offline installation
 
 Download the files for one release from the [release page](https://github.com/zanotra/logicly-releases/releases/latest).
@@ -80,14 +82,14 @@ Both the archive and the desktop app carry the scripting kit. Logicly prepares s
 
 Set these environment variables before running the install command when needed:
 
-| Variable                | Purpose                                                              |
-| ----------------------- | -------------------------------------------------------------------- |
-| `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`                          |
-| `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                      |
-| `LOGICLY_INSTALL`       | Root of a CLI installed alone. Executables go in its `bin` directory |
-| `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`              |
-| `LOGICLY_DOWNLOAD_BASE` | Mirror containing release assets                                     |
-| `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself      |
+| Variable                | Purpose                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`. Ignored where `LOGICLY_DOWNLOAD_BASE` is set |
+| `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                                           |
+| `LOGICLY_INSTALL`       | Root of a CLI installed alone. Executables go in its `bin` directory                      |
+| `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`                                   |
+| `LOGICLY_DOWNLOAD_BASE` | Mirror holding one release's assets, used in place of the release                         |
+| `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself                           |
 
 ## Update Logicly
 

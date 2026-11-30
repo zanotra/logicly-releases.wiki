@@ -155,13 +155,13 @@ Recording opens its run's page, which says **Recording** while the reset runs. O
 
 A run's header ends with what it started from: `Start state ready`, `Snapshot saved` or `As found`.
 
-A model can say what its fresh state needs the controller to hold, with [`assumes`](Python-model-reference). Once the run has started, and before the first case writes anything, each assumed tag is read. One that does not hold makes every case `setup-failed`, and the report says why once, under **Cause**, naming the tag, what it held and the model:
+A model can say what its fresh state needs the controller to hold, with [`assumes`](Python-model-reference). Once the run has started, and before the first case writes anything, each assumed tag is read. One that does not hold makes every case `setup-failed`, and the run says why once, naming the tag, what it held and the model: under **Cause** in the report `test run` prints, and above the cases on the run's page:
 
 ```text
 Elev.Phase is 2, and plant assumes 0: the run started from what the controllers held (as found), which is not the state the models start in, so no case ran
 ```
 
-When at least three cases, and at least half of those that did not pass, first failed at the same fragment step, or at the first check of their steps, the report says a shared or setup cause is likely under **Cause**. A modelled case that did not pass shows the last 20 lines of its models' log under its steps.
+When at least three cases, and at least half of those that did not pass, first failed at the same fragment step, or at the first check of their steps, the report `test run` prints says a shared or setup cause is likely under **Cause** (`sharedCause` in `--json`). The run's page does not say it. A modelled case that did not pass shows the last 20 lines of its models' log under its steps.
 
 ## Test a system of controllers
 
