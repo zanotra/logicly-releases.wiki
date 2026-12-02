@@ -10,6 +10,7 @@ Both connect to Logicly's background service, called the **daemon**.
 - The menu-bar or tray icon shows status and has **Open Logicly**, **Settings** and **Check for updates**. **Open Logicly** starts the daemon again if it was stopped.
 - **Quit Logicly** stops the daemon and quits. If the daemon holds controllers, has armed targets or has engine work running, it asks first: **Stop and Quit** or **Cancel**, where Return and Esc answer **Cancel**. On macOS, Cmd+Q and the Dock's **Quit** do the same; logging out, restarting or shutting down quits without asking.
 - **Help > Restart** in the viewer stops the daemon and opens Logicly again, which starts it. Where work is in hand it asks first, as **Quit** does: **Stop and Restart** or **Cancel**.
+- While Logicly is starting the daemon, checking for updates or asking one of these questions, the icon's actions, closing the window when that quits, and **Update** and **Restart** do nothing and say another Logicly action is under way. Try again once it ends.
 - A daemon started from a terminal with the app's `logicly start` brings up the menu-bar or tray icon too, without opening the window. Over ssh there is no desktop to show it on, so `logicly start` says so and the daemon runs without it.
 
 Terminal equivalents:
@@ -91,7 +92,7 @@ The `logicly` on your PATH is the app's own, so it updates with the app.
 ## Uninstall
 
 - **Windows:** in **Settings > Apps > Installed apps**, choose **Logicly**, then **Uninstall**. Quit Logicly from its tray icon first. If the daemon has work running, you are asked before it stops.
-- **macOS:** quit Logicly, move it from Applications to the Trash, and delete `~/.local/bin/logicly`.
+- **macOS:** quit Logicly, move it from its folder (Applications, or the one `LOGICLY_APPLICATIONS` named) to the Trash, and delete `~/.local/bin/logicly`.
 - **Linux:** quit Logicly, then run `sudo apt-get remove logicly`.
 
 Uninstalling keeps your projects and the daemon's configuration. To uninstall a CLI installed alone, see [Install and update](Install-and-update#install-the-command-line-tool-alone).

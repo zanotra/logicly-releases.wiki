@@ -7,6 +7,9 @@ These views read project files and work without a controller connection.
 
 Click **Search** or press **Ctrl+K**.
 Search looks through routine names, tag names, rung text and comments in the selected project.
+A name matches when it holds the letters you type in order, so `mtrspd` finds `Motor_Speed`; rung text and comments match only what you type as typed.
+Names holding what you typed come first, best match first, then rungs, then names holding its letters apart.
+The letters that matched are highlighted.
 
 Try `Motor` in the Conveyor example.
 
@@ -27,6 +30,7 @@ The **Project** view lays a Logix project out under the headings Studio 5000's C
 | **I/O Configuration** | Each bus of the controller with the modules on it, and under a module the bus it carries                                            |
 
 A heading is there even with nothing under it, as Studio shows it.
+A program lists its tags, then its main routine, its icon marked with a 1, then its other routines by name.
 Predefined and module-defined data types, trends and the logical model are not listed.
 A [Micro800 project](Micro800-projects#read-it-in-the-viewer) is laid out as its own tool lays it out.
 
@@ -111,10 +115,18 @@ logicly rung AOI:Debounce/Logic:0
 ```
 
 A call draws as Studio draws it: each visible parameter by name, inputs in the box's left half and outputs in its right, with a thin line between the halves. A visible parameter the call leaves unpassed shows its instance's value, and each visible BOOL output is a `-(Name)-` pin outside the box's right edge, lit by the instance's bit online.
-Right-click a call for **Open instruction logic**, the definition's logic as that call runs it, or **Open instance tag**, the tag that backs the call.
+Right-click a call for **Open instruction logic**, the definition's logic as that call runs it, **Open instance tag**, the tag that backs the call, or **Properties**.
+
+Double-click a call, or choose **Properties**, to list every parameter of its definition, including those its box does not show.
+Each row gives the parameter's usage and type, the **Argument** the call passes for it, and the **Value** its instance holds: stored offline, the controller's online.
+An InOut parameter's value is the argument's own. The list is read-only.
 
 AOI logic can be read, searched and pinned.
-Logic opened from a call shows that instance's values, stored offline and the controller's online. Opened from the tree it shows none, because values belong to a particular instance.
+**Instance**, above the logic, picks which call it is read as. It lists each call a program makes, by its backing tag and its rung, and you can search it.
+Read as a call, the logic shows that instance's values, stored offline and the controller's online; opening the logic from a call picks that call.
+A pick changes the tab you are in, and a selected rung stays selected.
+Read as **None**, as it opens from the tree, it shows no values, because they belong to a particular instance.
+A call inside another add-on instruction's logic has no one instance, so it is not listed and its properties show no values.
 
 ## Source-protected logic
 
@@ -144,6 +156,7 @@ logicly inspect tag Local:1:I
 ## Files and project index
 
 The **Files** panel shows workspace files, including specs and models.
+Files and folders Git ignores are named in grey.
 A file or folder opens in a tab; a folder's subfolders open in its own tab, and its files beside it.
 Opening a file is read-only. Change it in your editor or through your agent.
 

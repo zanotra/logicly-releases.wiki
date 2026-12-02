@@ -32,7 +32,7 @@ logicly implode [OPTIONS]
 
 | Name                     | Description                                                                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <PROJECT>`    | Which registered project to read (default: the one implied)                                                                                             |
+| `--project <PROJECT>`    | Which registered project to implode (default: the one implied)                                                                                          |
 | `-o, --output <out.l5x>` | Where the L5X goes (default: ./&lt;ProjectName&gt;.L5X, or ./&lt;ProjectName&gt;.ACD with --acd; a simulation project's beside the L5X its build wrote) |
 | `--acd`                  | Bring back an ACD a Studio can open, saved by Studio from the L5X                                                                                       |
 | `--instruction <name>`   | Export this add-on instruction alone, with the instructions and data types it depends on (default output: ./&lt;Instruction&gt;.L5X)                    |

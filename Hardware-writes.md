@@ -63,8 +63,10 @@ Keep this file outside the workspace and out of shared project configuration.
 ## Pairing and audit records
 
 Pairing records bind a name to the controller first seen there.
-A refusal after a controller swap names the entry a person must remove to pair again.
-Follow the path in the message, especially for a remote engine.
+After a controller swap, writes are refused until a person re-pairs the name with
+`logicly target repair <name>`, typing the target name in a terminal.
+The re-pair is made in every engine the target lists, and takes back an arm made for the old
+controller.
 
 Hardware writes are recorded before execution in the engine's audit journal.
 The command reports its path. Records include time, target, identity, permission and requested values.

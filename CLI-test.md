@@ -17,6 +17,8 @@ logicly test run --failed-from <run-id>
 
 A path is one YAML spec, a directory searched recursively, or `-` for standard input. Directories run in alphabetical path order.
 
+Reports, history and case names give a spec by its path from the workspace root with `/` on every platform, such as `tests/specs/tank-fill.yaml[n=2]`, so a run reads the same on Windows and Linux. A path typed with `\` is the same spec. A spec outside the workspace is named by its full path.
+
 `run` checks the whole project and every spec before reaching the target. Findings here exit `2` because nothing ran. `--fail-fast` stops execution after the first non-passing case, including within an `each` spec. Unreached cases are recorded as `not-run`.
 
 `--failed-from` reruns only non-passing cases. It rereads the current files and reports removed or unrecoverable cases.
@@ -39,15 +41,15 @@ logicly test [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name       | Description                                                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `validate` | Check specs offline: versions 1 and 2, base symbols against the project                                                                                                  |
-| `run`      | Run specs against a live target: pass 0, fail 1, setup-failed or error 2                                                                                                 |
-| `follow`   | Follow a run another client started, or read a finished one back, as test run prints it                                                                                  |
-| `runs`     | Every run recorded in this workspace, newest first (read from the journal)                                                                                               |
-| `show`     | One run's report, rebuilt from what it recorded                                                                                                                          |
-| `diff`     | Two runs compared case by case, from the journal: regressions, fixes, new and gone cases, and the first step where each changed case parted. 0 none regressed, 1 one did |
-| `cancel`   | Request cancellation of a daemon-owned run, including one another client started                                                                                         |
+| Name       | Description                                                                                                                                                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate` | Check specs offline: versions 1 and 2, base symbols against the project                                                                                                                                                                                                                      |
+| `run`      | Run specs against a live target: pass 0, fail 1, setup-failed or error 2                                                                                                                                                                                                                     |
+| `follow`   | Follow a run another client started, or read a finished one back, as test run prints it                                                                                                                                                                                                      |
+| `runs`     | Every run recorded in this workspace, newest first (read from the journal)                                                                                                                                                                                                                   |
+| `show`     | One run's report, rebuilt from what it recorded                                                                                                                                                                                                                                              |
+| `diff`     | Two runs compared case by case, from the journal: regressions, fixes, new and gone cases, the first step where each changed case parted, where each case's world parted, before its steps or in them, and how long each run waited for them where that differed. 0 none regressed, 1 one did |
+| `cancel`   | Request cancellation of a daemon-owned run, including one another client started                                                                                                                                                                                                             |
 
 ## test validate
 
@@ -92,9 +94,9 @@ Run specs against a live target: pass 0, fail 1, setup-failed or error 2
 | `--project <PROJECT>`            | Which registered project the spec belongs to (default: with --failed-from the one that run named, else the harness's, else the one implied)                                                                                                                                                                           |
 | `--fail-fast`                    | Stop after the first non-passing case, including an `each` combination; record unreached cases as `not-run`                                                                                                                                                                                                           |
 | `--from <[CONTROLLER=]SNAPSHOT>` | Start from this snapshot of the target's Echo controller, which every case restores at its end, instead of one the run takes. For a system, CONTROLLER=SNAPSHOT once for each controller started from one                                                                                                             |
-| `--as-found`                     | Start from whatever the controllers hold, not from the start state the harness declares                                                                                                                                                                                                                               |
 | `--attended`                     | Run the attended specs too, each ask waiting for a person to answer it here or from the viewer. Without it they are left out, recorded not run                                                                                                                                                                        |
-| `--plant`                        | Say each frame a model's line publishes: one line on stderr per frame given, at most one per model per tick                                                                                                                                                                                                           |
+| `--plant`                        | Say each frame a model's line publishes, as the Plant view would draw it: one line on stderr per frame given, at most one per model per tick, then one of the tags the tick carries for its lamps, pairs and wires                                                                                                    |
+| `--as-found`                     | Start from whatever the controllers hold, not from the start state the harness declares                                                                                                                                                                                                                               |
 
 ## test follow
 
@@ -112,9 +114,9 @@ Follow a run another client started, or read a finished one back, as test run pr
 
 ### Options
 
-| Name      | Description                                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
-| `--plant` | Say each frame a model's line publishes: one line on stderr per frame given, at most one per model per tick |
+| Name      | Description                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--plant` | Say each frame a model's line publishes, as the Plant view would draw it: one line on stderr per frame given, at most one per model per tick, then one of the tags the tick carries for its lamps, pairs and wires |
 
 ## test runs
 
@@ -144,7 +146,7 @@ One run's report, rebuilt from what it recorded
 logicly test diff [OPTIONS] <BEFORE> <AFTER>
 ```
 
-Two runs compared case by case, from the journal: regressions, fixes, new and gone cases, and the first step where each changed case parted. 0 none regressed, 1 one did
+Two runs compared case by case, from the journal: regressions, fixes, new and gone cases, the first step where each changed case parted, where each case's world parted, before its steps or in them, and how long each run waited for them where that differed. 0 none regressed, 1 one did
 
 ### Arguments
 

@@ -49,8 +49,11 @@ The viewer names what answered by the emulator Echo runs it as (for example
 `CompactLogix 5380 Emulator`), or else by the controller's product name, beside its serial and
 firmware revision.
 The first probe pairs the name with the controller. A later identity mismatch blocks writes.
-Read the refusal and confirm the replacement controller before changing the named pairing entry.
-Changing firmware alone does not change the pairing.
+Confirm the controller that answers is the one you mean, then run `logicly target repair <name>` in
+a terminal and type the target name. Changing firmware alone does not change the pairing.
+`logicly echo create` pairs the name with the Echo controller it makes, and `logicly echo remove`
+drops the pairing with the one it deletes, so an Echo controller removed and made again under its
+name needs no re-pair.
 
 ## Choose a target
 
@@ -75,7 +78,7 @@ logicly target mode --target echo --set run
 The **Engine** column says **Version mismatch** when a Windows engine runs another release than the server; nothing is routed to it until it matches.
 Where it can take an update from the server, the cell offers **Update to** the server's release.
 Confirm, and the engine fetches that release from the server, installs it and restarts; the cell shows it offered, downloading, installing and reconnecting, then the release it is on, or why it failed.
-An engine busy with a run, an arm or a Studio operation is offered the update once it is free.
+An engine busy with a run, an arm or a Studio operation is offered the update once it is free; until then the button's tip names each thing to end first and since when.
 An engine on a release from before this offer existed says to upgrade it on its box with `logicly upgrade --version <the server's release>`, then `logicly agent install`.
 **Settings > Engines** offers and follows the same update.
 

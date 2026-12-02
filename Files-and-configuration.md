@@ -21,6 +21,8 @@ plant/
   .logicly/
     projects.json
     targets.json
+    derived/
+      projects.json
 ```
 
 Read the imported project's `TREE.md` before editing its file structure.
@@ -32,7 +34,10 @@ Keep a Git baseline before making changes you want to compare.
 
 ## Project register
 
-`.logicly/projects.json` lists imported and derived projects:
+The register is two files, read together:
+
+- `.logicly/projects.json` lists the source projects, the ones the repository holds. Commit it.
+- `.logicly/derived/projects.json` lists the derived projects: simulations, copies made from another project, and trees inside `.logicly/` or in a folder Git ignores. It stays on the machine that built them, and Git leaves the whole `.logicly/derived/` folder alone.
 
 ```json
 {
@@ -40,8 +45,14 @@ Keep a Git baseline before making changes you want to compare.
 }
 ```
 
-`explode` and project operations maintain it. `treeDir` locates the editable tree; `source` records its origin.
+`explode` and project operations maintain both. `treeDir` locates the editable tree; `source` records its origin.
+A derived entry also records where it came from: `parent` for a copy, or `simulation` with the parent and everything the build was asked for.
+A build or a test run never changes `projects.json`, so it stays as committed.
+
 Prefer those commands to hand-editing registrations.
+If a script adds a derived project to `projects.json`, the daemon moves it to the derived register and `logicly status` says so.
+It does the same, once, for the simulations an older logicly registered in `projects.json`; commit the change.
+A fresh clone has no derived projects until a build registers them.
 
 ## Target register
 
@@ -118,7 +129,7 @@ The `harness` section says what the workspace tests with:
 
 Every key is optional. Without `specs`, or without the section, existing `tests/specs/` and top-level `specs/` directories are the spec roots.
 Without `models`, runs host no models.
-`test validate` and every run check each layout, and a model's wiring against it, before anything is held.
+`harness check`, `test validate` and every run check each layout, and a model's wiring against it, before anything is held.
 Keep fragments outside every spec root.
 A command can run a spec outside the spec roots, but the viewer will not offer it there.
 
@@ -175,14 +186,14 @@ The harness once lived in `harness.yaml`, its models on targets and its spec roo
 
 The `check` section says what [`logicly check`](Check-a-change) runs under. A flag given to `check` overrides it for that run.
 
-| Key          | Meaning                                                                                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseline`   | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer.                          |
-| `target`     | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).                                 |
-| `profile`    | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                                   |
-| `severities` | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`, in place of the profile's or the standard's. A validation error cannot be changed. |
-| `suppress`   | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date.                   |
-| `shared`     | The registered project the workspace's add-on instructions (`add-on-instructions`) and data types (`data-types`) come from. See [below](#shared-definitions).                     |
+| Key          | Meaning                                                                                                                                                                                                                                                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline`   | What `changes` compares against: `base-branch`, the merge-base with the base branch, or `head`. Default: the workspace's baseline, as set in the viewer. A baseline that will not read is measured against the base branch, and the check says why beside the commit. |
+| `target`     | The registered target `test` runs the specs on, through a running daemon. Without one, `test` is not run. See [Run specs in CI](Run-specs-in-CI).                                                                                                                     |
+| `profile`    | `default` or `strict`. See [Profiles](Check-a-change#profiles).                                                                                                                                                                                                       |
+| `severities` | A [kind](Check-a-change#result-kinds) and the severity it takes: `error`, `warning` or `info`, in place of the profile's or the standard's. A validation error cannot be changed.                                                                                     |
+| `suppress`   | Kinds that do not count: each entry has a `kind`, a `reason`, and a `routine` or a `tag`, or neither for the whole workspace; `until` is an optional last date.                                                                                                       |
+| `shared`     | The registered project the workspace's add-on instructions (`add-on-instructions`) and data types (`data-types`) come from. See [below](#shared-definitions).                                                                                                         |
 
 A suppression always has a reason. To suppress on one rung, write it in that rung's comment instead, so it moves with the rung:
 
@@ -217,21 +228,23 @@ The `standard` section names the standard the workspace carries a copy of. `logi
 
 ## Generated and local files
 
-| Workspace path                       | Contents                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------- |
-| `.logicly/index/<project>.json`      | Regenerated project index                                                    |
-| `.logicly/derived/<name>/`           | Generated simulation project, its export and the redirects it was built with |
-| `.logicly/context.md`                | Regenerated pinned context for an agent                                      |
-| `.logicly/state/pins.json`           | Pins and notes                                                               |
-| `.logicly/state/watch.json`          | Viewer watch list                                                            |
-| `.logicly/state/baseline.json`       | Chosen Git comparison baseline                                               |
-| `.logicly/state/pairing.json`        | Local engine's controller pairings                                           |
-| `.logicly/state/audit.jsonl`         | Local engine's hardware-write audit                                          |
-| `.logicly/state/runs.jsonl`          | Test case records                                                            |
-| `.logicly/state/verifications.jsonl` | Studio verification records                                                  |
-| `.logicly/state/loads.jsonl`         | Successful downloads                                                         |
-| `.logicly/state/reports.jsonl`       | Check report sections                                                        |
-| `.logicly/state/starts.json`         | The recorded start state                                                     |
+| Workspace path                       | Contents                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `.logicly/index/<project>.json`      | Regenerated project index                                                                               |
+| `.logicly/derived/<name>/`           | Generated simulation project, its export and the redirects it was built with                            |
+| `.logicly/derived/projects.json`     | Derived project register                                                                                |
+| `.logicly/context.md`                | Regenerated pinned context for an agent                                                                 |
+| `.logicly/state/pins.json`           | Pins and notes                                                                                          |
+| `.logicly/state/watch.json`          | Viewer watch list                                                                                       |
+| `.logicly/state/baseline.json`       | Chosen Git comparison baseline                                                                          |
+| `.logicly/state/pairing.json`        | Local engine's controller pairings                                                                      |
+| `.logicly/state/audit.jsonl`         | Local engine's hardware-write audit                                                                     |
+| `.logicly/state/runs.jsonl`          | Test case records                                                                                       |
+| `.logicly/state/runs/<id>/models/`   | Each case's model log, and its world's pose hashes, one line an advance: `<time in µs> <hash> <layout>` |
+| `.logicly/state/verifications.jsonl` | Studio verification records                                                                             |
+| `.logicly/state/loads.jsonl`         | Successful downloads                                                                                    |
+| `.logicly/state/reports.jsonl`       | Check report sections                                                                                   |
+| `.logicly/state/starts.json`         | The recorded start state                                                                                |
 
 These are local or generated files and should be ignored by Git.
 Remote engines keep their own pairing and audit state; use the paths reported by that engine.
@@ -265,6 +278,7 @@ Windows service paths belong to its service account.
 | `LOGICLY_DOWNLOAD_BASE` | Release mirror containing assets and metadata           |
 | `LOGICLY_VERSION`       | Version selected by installation scripts                |
 | `LOGICLY_INSTALL`       | The install command's CLI destination root              |
+| `LOGICLY_APPLICATIONS`  | The install command's folder for the macOS app          |
 | `LOGICLY_ARCHIVE`       | The install command's local CLI archive                 |
 
 Most users need none of these. See [Network access](Network-access) and [Install and update](Install-and-update) for complete procedures.

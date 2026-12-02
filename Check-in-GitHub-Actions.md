@@ -35,6 +35,18 @@ If the workspace is not at the top of the repository, name its folder:
     working-directory: plant
 ```
 
+## Check a push
+
+On an event other than a pull request there is no base to compare against, so the action measures against the workspace's baseline. A runner's checkout of a push holds the pushed branch alone, so on a push to `main` there is nothing to measure against, since `main` is the base branch, and on a push to any other branch no base branch is found. Either way `changes` is not run and every finding counts, so the check reads warn at best, and fails on whatever finding the profile fails.
+
+To check a push to another branch against `main`, as a pull request would, name it:
+
+```yaml
+- uses: zanotra/logicly-action@vX.Y.Z
+  with:
+    base: origin/main
+```
+
 ## Read the result
 
 The job's summary page shows check's own output under a heading:

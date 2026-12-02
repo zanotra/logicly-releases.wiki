@@ -17,7 +17,7 @@ Online, the controller's values replace them.
 An instruction's highlight comes from its own operands. It does not show power flow through the complete rung.
 An unreadable operand makes its state **unknown**, not false.
 
-Historical rungs, and add-on instruction logic opened from the tree, show no values. Open the logic from a call to see that instance's values.
+Historical rungs, and add-on instruction logic read as no instance, show no values. Pick an **Instance** above the logic, or open the logic from a call, to see that instance's values.
 
 ## Go online in the viewer
 

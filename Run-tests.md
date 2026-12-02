@@ -64,6 +64,10 @@ logicly test validate tests/specs/motor-seal-in.yaml --project MotorBench
 This checks YAML, supported fields, names, fragment references and controller tag base symbols.
 It needs no target. A clean report does not mean the spec passes: a member typo or an invalid runtime value can still fail during execution. `logicly test validate --help` lists what it checks.
 
+The viewer checks a spec the same way whenever you open it from the **Files** panel or the **Tests** view, and again each time it changes on disk.
+Beside its path it says **No findings**, or how many it has; a fragment says **Fragment**, since it is checked through the specs that use it.
+Each finding is listed above the text with its line, which is marked in the text; click the line to scroll to it.
+
 ## 4. Run
 
 ```sh
@@ -133,11 +137,14 @@ A run is refused before anything is held, naming the controller and both sides, 
 
 `logicly test run` ends the refusal with what to do: `Run logicly harness start record, or --as-found to start from what it holds`.
 
-`--as-found` starts from whatever the controllers hold, as a harness without `start` does, and `--from <snapshot>` from another saved snapshot. The report says which under **Start**:
+`--as-found` starts from whatever the controllers hold, as a harness without `start` does, and `--from <snapshot>` from another saved snapshot. The report says which under **Start**, with the target's last load, whatever the run started from:
 
 ```text
 Start:    start state: snapshot stacking-ready, recorded at 2026-11-26T10:00:01Z after load 20261126-090000-aa01 (StackingChainSim, loaded at 2026-11-26T09:00:00.000Z)
+Start:    as found, last load 20261126-090000-aa01 (StackingChainSim, loaded at 2026-11-26T09:00:00.000Z)
 ```
+
+A start state proves the program was not loaded again since it was recorded, not that it is the tree you are checking. `logicly check` reads the run's last load for that: a check fails when the target's last load is of another tree, or none is recorded. See [check](CLI-check).
 
 ### From the viewer
 

@@ -17,7 +17,7 @@ print(tree.report)
 
 `transform(path, *, dryRun=False)` returns a context manager yielding a `Tree`.
 It loads, edits, validates and saves, in that order.
-An exception in the block abandons all edits. Blocking validation findings raise `logicly.errors.ValidationFailed` and save nothing.
+An exception in the block abandons all edits. Blocking validation findings raise `logicly.errors.ValidationFailed` and save nothing. A finding [Studio accepted](Validate-and-export#findings-studio-accepted) does not block: the report lists it in `accepted`.
 Warnings do not block saving. `dryRun=True` performs the checks and reports proposed changes without writing.
 Use the handles inside the block; the transform is finished afterward.
 
@@ -178,7 +178,7 @@ with logicly.project.transform("Conveyor", dryRun=True) as tree:
 
 `exportInstruction(tree, name, path)` writes add-on instruction `name` from the exploded project at `tree` to the L5X at `path`, as Studio exports one instruction: the instruction and the add-on instructions and data types it uses, for Studio to import into another project. It works offline, with no transform and no daemon, and returns an `InstructionExport`.
 
-- A finding in the instruction, or in an instruction or data type it uses, raises `logicly.errors.ValidationFailed` and writes nothing.
+- A finding Studio has not accepted in the instruction, or in an instruction or data type it uses, raises `logicly.errors.ValidationFailed` and writes nothing.
 - A finding elsewhere in the project does not stop it. `notChecked` lists the rest of the project.
 - A name the project defines no add-on instruction by raises `Refused` with code `no_such_instruction`.
 
@@ -191,12 +191,12 @@ print(exported.byteCount, exported.notChecked)
 
 ## Reports and data records
 
-| Type                | Fields                                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Finding`           | `where`, `file`, `rule`, `message`                                                                                                            |
-| `DiscardedValue`    | `tag`, `reason`                                                                                                                               |
-| `TransformReport`   | `dryRun`, `findings`, `warnings`, `affectedFiles`, `writtenFiles`, `removedFiles`, `unwrittenFiles`, `discardedValues`, `unreachedReferences` |
-| `InstructionExport` | `path`, `byteCount`, `warnings`, `notChecked` (each a `(what, why)` pair)                                                                     |
+| Type                | Fields                                                                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Finding`           | `where`, `file`, `rule`, `message`                                                                                                                        |
+| `DiscardedValue`    | `tag`, `reason`                                                                                                                                           |
+| `TransformReport`   | `dryRun`, `findings`, `accepted`, `warnings`, `affectedFiles`, `writtenFiles`, `removedFiles`, `unwrittenFiles`, `discardedValues`, `unreachedReferences` |
+| `InstructionExport` | `path`, `byteCount`, `accepted`, `warnings`, `notChecked` (each a `(what, why)` pair)                                                                     |
 
 `affectedFiles` is the proposed set of touched files, even for a dry run or validation refusal.
 `writtenFiles`, `removedFiles` and `unwrittenFiles` describe the actual save.

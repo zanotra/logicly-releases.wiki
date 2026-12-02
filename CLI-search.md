@@ -10,7 +10,15 @@ logicly search Motor --project Conveyor --limit 20
 
 ## What to know
 
-Search uses a case-insensitive substring. An empty query has no results. The default limit is 50. The report says when results were truncated. See [Browse a project](Browse-a-project).
+Search ignores case. A name matches when it holds the query's letters in order, so `mtrspd` finds `Motor_Speed`; rung text, comments and structured-text lines match only the query as typed.
+
+Results come in this order:
+
+- Names holding the query as typed, best first: a whole name, then one starting with it, then one with it at a word's start, then the rest.
+- Rungs and structured-text lines, in project order.
+- Names holding the query's letters with others between them.
+
+An empty query has no results. The default limit is 50, applied after ranking. The report says when results were truncated. See [Browse a project](Browse-a-project).
 
 ## search
 
@@ -20,9 +28,9 @@ logicly search [OPTIONS] <QUERY>
 
 ### Arguments
 
-| Name      | Description                                              |
-| --------- | -------------------------------------------------------- |
-| `<QUERY>` | Case-insensitive substring; blank queries return no hits |
+| Name      | Description                                                                            |
+| --------- | -------------------------------------------------------------------------------------- |
+| `<QUERY>` | Any case: names by their letters in order, text as typed; blank queries return no hits |
 
 ### Options
 

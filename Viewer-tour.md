@@ -27,7 +27,8 @@ The settings pages list their sections down the left. In a narrow window, **Sett
 ## The activity rail
 
 The icons down the window's left edge each open one view of the side panel:
-**Project**, **Files**, **Tests** and **Targets**.
+**Project**, **Files**, **Tests**, [**Plant**](Plant-view) and **Targets**.
+**Tests** is on a project that runs tests, and **Plant** on one that simulates, which is a Logix project.
 **Review** and **Standard**, between **Files** and **Tests**, open a page as a tab instead: the [Review page](Review-changes), and the [Standard page](Standards#see-standards-in-the-viewer), what a check holds the project to.
 Press the open view's icon, or `Alt+[`, to hide the side panel; the rail stays.
 An icon carries a count when its page or view has something to look at:
@@ -60,8 +61,14 @@ The end of the routine's tab bar provides:
 
 Zoom the ladder with `Ctrl` and the mouse wheel, or pinch on a trackpad, over the drawing.
 
-Select a rung or instruction to fill the Inspector.
+Select a rung, branch or instruction to fill the Inspector.
+To select a whole branch, click its wire or the space between its paths. A click on an instruction inside it selects the instruction.
 Right-click it for pinning, cross-references, watch actions, copying and annotation.
+
+To select several rungs of a routine, `Ctrl`+click (`Cmd`+click on a Mac) each one, or `Shift`+click to select every rung from the last one you clicked. `Shift+Up` and `Shift+Down` do the same from the keyboard.
+The address then names the set, such as `MainProgram/Main:3,5,9-11`, and the Inspector lists its rungs.
+Right-click any rung of the set to pin, copy or link all of it. Pinning a set adds one pin per rung, with your note on the first.
+Double-click a call of an add-on instruction for its properties: every parameter, what the call passes and the value held.
 
 ## Keep several views open
 

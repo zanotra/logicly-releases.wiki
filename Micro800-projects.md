@@ -148,7 +148,7 @@ What Logicly cannot read is left unread and named, and the rest of the project i
 
 A program group is refused by name.
 
-A Micro800 project has none of what Logicly does with a Logix project: Studio jobs, download and upload, live tags, test runs, simulation, editing, explode and implode, and modules. Each command refuses it by name:
+A Micro800 project has none of what Logicly does with a Logix project: Studio jobs, download and upload, live tags, test runs, simulation, editing, explode and implode (and so `explode --replace`), and modules. Each command refuses it by name:
 
 ```text
 logicly: Controller is not a Logix project, so it has no download: only a Logix project does

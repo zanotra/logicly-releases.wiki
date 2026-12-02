@@ -1,6 +1,6 @@
 # Validate and export
 
-Validate after each complete edit. Export only when the project has no blocking findings.
+Validate after each complete edit. Export only when the project has no blocking findings: any finding except one Studio accepted.
 
 ## Read findings
 
@@ -21,6 +21,20 @@ logicly validate --project Conveyor
 Each finding names its location, rule and message.
 Fix the issue in the project files, then validate again.
 The screenshot shows a deliberate misspelling of `LineRunning` in the demo.
+
+## Findings Studio accepted
+
+Validation checks ahead of Studio what Studio refuses, and now and then it refuses something Studio builds. Where Studio wrote or built the project with a finding, that finding stops nothing:
+
+- Exploding a file records each finding in it, since Studio wrote the file.
+- A verification Studio passes records each finding of the project it built.
+- Every other finding blocks export, download, test runs, a simulation build and a script's save, as before.
+
+The record is `accepted-findings.json`, beside the project's `RSLogix5000Content` folder. Commit it with the project. Reports list its findings as accepted: `logicly validate` prints them on an `Accepted:` line and marks each `accepted`, the status bar counts them, and the Review page marks each one **Accepted**. A check warns on them, and fails on them under the `strict` profile.
+
+A finding is accepted only on the rung or structured-text line Studio saw. Edit that rung, or bring a new finding, and it blocks again until Studio verifies the project.
+
+Don't edit the record by hand. Logicly honours it, but the edit is a diff anyone reviewing the commit sees, every report still lists the finding as accepted, and the next explode or passed verification writes the record again from what Studio did. A record that does not read refuses the project, naming the file: fix or delete it, then explode or verify again.
 
 ## What validation checks
 
@@ -97,7 +111,7 @@ logicly implode --project Conveyor --acd -o Conveyor-reviewed.ACD
 
 ACD export requires a Windows engine with Studio and its SDK.
 Studio imports the tree to save the ACD, and lists anything it ignored or flagged as import warnings: the viewer counts them under **Implode**, with the details beside the count, and the command lists them after its report. They do not stop the export.
-Both formats run validation before export. There is no option to skip it.
+Both formats run validation before export, and a finding Studio has not accepted stops it. There is no option to skip it.
 
 ## Export one add-on instruction
 
@@ -116,15 +130,15 @@ The file is Studio's own export of one instruction: the instruction, the add-on 
 
 The Python SDK does the same offline with [`project.exportInstruction`](Python-project-reference).
 
-Explode such a file and it becomes a project of its own, named after the instruction. You can edit, validate and implode it, which writes an instruction export again. It has no controller, so Studio jobs, downloads, live tags, tests and simulation are not available for it.
+Explode such a file and it becomes a project of its own, named after the instruction. You can edit, validate and implode it, which writes an instruction export again. It has no controller, so Studio jobs, downloads, live tags, tests and simulation are not available for it. In the viewer it opens on the instruction's Logic routine, its organiser lists the instruction and the data types it uses under Assets, and it offers Implode and Replace but no Verify, Convert revision, live target, Watch, Tests view or Targets view.
 
 ## Understand the three checks
 
-| Check    | What it tells you                                        |
-| -------- | -------------------------------------------------------- |
-| Validate | The project passes Logicly's documented static checks    |
-| Verify   | Studio accepts and compiles the project                  |
-| Test     | The running program met the sampled conditions in a test |
+| Check    | What it tells you                                                  |
+| -------- | ------------------------------------------------------------------ |
+| Validate | The project passes Logicly's documented static checks              |
+| Verify   | Studio accepts and compiles the project, whatever validation found |
+| Test     | The running program met the sampled conditions in a test           |
 
 Logicly is not a safety system. These checks support, rather than replace, your commissioning process.
 

@@ -13,11 +13,11 @@ logicly verify --project Conveyor --last
 
 Progress goes to stderr: where the job waits its turn and each stage Studio reaches. See [When Studio is busy](Studio-operations#when-studio-is-busy).
 
-Validation runs before Studio opens the project. `--last` reads the saved result without starting a verification.
+Studio is asked whatever validation finds: only a project that will not load is refused. When Studio passes it, the findings validation reported are recorded as ones Studio accepted, and stop no export or download. If that record cannot be written, a line on stderr says why. See [Findings Studio accepted](Validate-and-export#findings-studio-accepted). `--last` reads the saved result without starting a verification.
 
 Studio may report only one error per build. Fix it and verify again. A result belongs to the recorded tree hash. The viewer marks it stale after edits.
 
-Exit codes: `0` verified, `1` validation or Studio failure, `2` operation unavailable, `130` cancelled. Cancelling records no verdict. See [Studio operations](Studio-operations).
+Exit codes: `0` verified, `1` Studio failure, `2` operation unavailable, `130` cancelled. Cancelling records no verdict. See [Studio operations](Studio-operations).
 
 ## verify
 

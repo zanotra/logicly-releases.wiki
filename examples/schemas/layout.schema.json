@@ -7,8 +7,11 @@
   "properties": {
     "version": {
       "type": "number",
-      "const": 1,
-      "description": "The layout file's version: 1."
+      "enum": [
+        1,
+        2
+      ],
+      "description": "The layout file's version: 2, where a part may be placed through its feeds, or 1, where every part states its at and heading."
     },
     "items": {
       "type": "object",
@@ -34,6 +37,16 @@
             "type": "number",
             "minimum": 2.2250738585072014e-308,
             "description": "Its height, in mm."
+          },
+          "mass_kg": {
+            "type": "number",
+            "minimum": 2.2250738585072014e-308,
+            "description": "Version 2: its mass, in kg. 5 without it."
+          },
+          "friction": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Version 2: its friction, combined with what it touches as their mean. 0.5 without it."
           }
         },
         "required": [
@@ -74,6 +87,11 @@
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
               },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+              },
               "rise_mm": {
                 "type": "number",
                 "description": "How far its discharge end is above its upstream end, in mm: negative for a decline."
@@ -104,6 +122,11 @@
                 "type": "number",
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
               }
             },
             "required": [
@@ -132,10 +155,15 @@
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
               },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+              },
               "gap_mm": {
                 "type": "number",
                 "minimum": 0,
-                "description": "The clear gap an item keeps behind the one ahead of it, in mm."
+                "description": "Refused in either version: the world keeps a chain's items apart by contact alone, queued touching as on a real chain."
               }
             },
             "required": [
@@ -145,6 +173,48 @@
             ],
             "additionalProperties": false,
             "description": "A chain conveyor."
+          },
+          "curve": {
+            "type": "object",
+            "properties": {
+              "radius_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "The radius of its centreline, in mm."
+              },
+              "angle_deg": {
+                "type": "number",
+                "description": "How far it turns, in degrees: positive to the left, as a heading turns, negative to the right.",
+                "exclusiveMinimum": -360,
+                "exclusiveMaximum": 360,
+                "not": {
+                  "const": 0
+                }
+              },
+              "width_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Its width, in mm."
+              },
+              "speed_mms": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "The speed it carries an item at along its centreline while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+              }
+            },
+            "required": [
+              "radius_mm",
+              "angle_deg",
+              "width_mm",
+              "speed_mms"
+            ],
+            "additionalProperties": false,
+            "description": "Version 2: a turn, its items carried round an arc. Its length is its centreline's."
           },
           "merge": {
             "type": "object",
@@ -163,6 +233,11 @@
                 "type": "number",
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
               }
             },
             "required": [
@@ -190,6 +265,11 @@
                 "type": "number",
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
               }
             },
             "required": [
@@ -217,6 +297,11 @@
                 "type": "number",
                 "minimum": 2.2250738585072014e-308,
                 "description": "The speed it carries an item at while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
               }
             },
             "required": [
@@ -248,14 +333,38 @@
               "drop_ms": {
                 "type": "number",
                 "minimum": 0,
-                "description": "How long a dropped item takes to land at the start of what it feeds, in ms."
+                "description": "Refused in either version: a world's dropped item falls under gravity, and lands when it lands."
+              },
+              "reach_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2, where it is needed: how far ahead of where it is loaded it releases, in plan, in mm. The start of what it feeds is there."
+              },
+              "rise_mm": {
+                "type": "number",
+                "description": "Version 2, where it is needed: how far above where it is loaded it releases, in mm."
+              },
+              "width_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2, where it is needed: its carrier's width, in mm."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its carrier's friction, combined with an item's as their mean. 0.6 without it."
+              },
+              "tip_deg": {
+                "type": "number",
+                "description": "Version 2: how far its carrier pitches front down to release its item, in degrees. 40 without it.",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 90
               }
             },
             "required": [
               "loop_mm",
               "speed_mms",
-              "release_mm",
-              "drop_ms"
+              "release_mm"
             ],
             "additionalProperties": false,
             "description": "A carrier on a loop: loaded where the loop starts, it drops its item into the start of what it feeds."
@@ -287,17 +396,17 @@
               "type": "number",
               "description": "In mm."
             },
-            "description": "Where its upstream end is, on its centreline at its conveying surface: [x, y, z] in mm."
+            "description": "Where its upstream end is, on its centreline at its conveying surface: [x, y, z] in mm. In version 2, left out with heading for a part placed through its feeds."
           },
           "heading": {
             "type": "number",
-            "description": "The direction it carries in plan, in degrees counterclockwise from +x."
+            "description": "The direction it carries in plan at its start, in degrees counterclockwise from +x. In version 2, left out with at for a part placed through its feeds."
           },
           "feeds": {
             "description": "What this part feeds, one or a list. Without it, items stop at its end.",
             "anyOf": [
               {
-                "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line.",
+                "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line. In version 2 the mapping also takes gap_mm, offset_mm and step_mm, how the join leads from this part to that one.",
                 "anyOf": [
                   {
                     "type": "string",
@@ -331,16 +440,35 @@
                         "type": "string",
                         "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
                         "description": "Items leave the line at this part's end, while this interface on it is ready."
+                      },
+                      "gap_mm": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Version 2: how far the part it feeds starts past where this one hands on, along the way items go, in mm. 0 without it."
+                      },
+                      "offset_mm": {
+                        "type": "number",
+                        "description": "Version 2: how far the part it feeds sits to the left of where this one hands on, in mm, negative to the right: two parts of different widths aligned on an edge. 0 without it."
+                      },
+                      "step_mm": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
                       }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "dependencies": {
+                      "exit": {
+                        "maxProperties": 1
+                      }
+                    }
                   }
                 ]
               },
               {
                 "type": "array",
                 "items": {
-                  "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line.",
+                  "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line. In version 2 the mapping also takes gap_mm, offset_mm and step_mm, how the join leads from this part to that one.",
                   "anyOf": [
                     {
                       "type": "string",
@@ -374,22 +502,144 @@
                           "type": "string",
                           "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
                           "description": "Items leave the line at this part's end, while this interface on it is ready."
+                        },
+                        "gap_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: how far the part it feeds starts past where this one hands on, along the way items go, in mm. 0 without it."
+                        },
+                        "offset_mm": {
+                          "type": "number",
+                          "description": "Version 2: how far the part it feeds sits to the left of where this one hands on, in mm, negative to the right: two parts of different widths aligned on an edge. 0 without it."
+                        },
+                        "step_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
                         }
                       },
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "dependencies": {
+                        "exit": {
+                          "maxProperties": 1
+                        }
+                      }
                     }
                   ]
                 }
               }
             ]
+          },
+          "guides": {
+            "type": "object",
+            "properties": {
+              "sides": {
+                "type": "string",
+                "pattern": "^(both|left|right|none)$",
+                "description": "Which sides have a guide: both, left, right or none. Both without it."
+              },
+              "height_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "How far above the conveying surface they stand, in mm. 120 without it."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Their friction, combined with an item's as their mean. 0.1 without it."
+              },
+              "opens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from_mm": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Where it starts, in mm along its part from the upstream end."
+                    },
+                    "to_mm": {
+                      "type": "number",
+                      "minimum": 2.2250738585072014e-308,
+                      "description": "Where it ends, in mm along its part from the upstream end: past from_mm."
+                    },
+                    "side": {
+                      "type": "string",
+                      "pattern": "^(left|right)$",
+                      "description": "The side it opens."
+                    }
+                  },
+                  "required": [
+                    "from_mm",
+                    "to_mm",
+                    "side"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A stretch of one side where its guide stands open."
+                },
+                "description": "Where they stand open besides where items cross a side, which opens them of itself."
+              },
+              "funnel": {
+                "type": "object",
+                "properties": {
+                  "from_mm": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Where it starts, in mm along its part from the upstream end."
+                  },
+                  "to_mm": {
+                    "type": "number",
+                    "minimum": 2.2250738585072014e-308,
+                    "description": "Where it ends, in mm along its part from the upstream end: past from_mm."
+                  },
+                  "width_mm": {
+                    "type": "number",
+                    "minimum": 2.2250738585072014e-308,
+                    "description": "How far apart its guides are from to_mm to the part's end, in mm."
+                  }
+                },
+                "required": [
+                  "from_mm",
+                  "to_mm",
+                  "width_mm"
+                ],
+                "additionalProperties": false,
+                "description": "Its guides close in from the part's width at from_mm to width_mm apart at to_mm, and hold it to the end. A straight part's."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Version 2: the guides along a conveyor's sides. Without it, a guide stands along each side, 120 mm high, open where items cross the side."
+          },
+          "end": {
+            "type": "object",
+            "properties": {
+              "wall_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Where it feeds nothing: how far above its surface the wall across its end stands, in mm. 120 without it."
+              },
+              "drop_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Where it feeds an exit: how far below its end an item falling from it has left by the exit, in mm. Without it, an item leaves once it falls 500 mm below the layout's lowest part."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Version 2: what is at its end."
+          },
+          "motor": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "description": "Version 2: the motor on another part that drives it too, where none is on it. It runs while that motor runs, at its own speed_mms, after the motor's start_ms."
+          },
+          "controller": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "description": "The harness's controller that runs it, which the Plant view says. Which controller reads or writes a signal is the model's wiring's alone. Only in a harness of several controllers."
           }
         },
-        "required": [
-          "at",
-          "heading"
-        ],
         "additionalProperties": false,
-        "description": "A part of the line: its kind with its dimensions, where it sits, and what it feeds."
+        "description": "A part of the line: its kind with its dimensions, where it sits, and what it feeds. In version 2 a part without at and heading is placed through a feed that joins it to a placed part."
       },
       "description": "The parts of the line, each with where it sits and what it feeds."
     },
@@ -517,6 +767,11 @@
                 },
                 "additionalProperties": false,
                 "description": "Its position switches: prox devices on its part."
+              },
+              "thickness_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2: its plate's thickness along its part, in mm. 20 without it."
               }
             },
             "required": [
@@ -597,6 +852,16 @@
                 "type": "string",
                 "pattern": "^exit$",
                 "description": "exit: it takes items off the line. A pusher on a divert has none: it sends items out of the divert's side."
+              },
+              "paddle_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2: its paddle's length along its part, centred on its place, in mm. 500 without it."
+              },
+              "force_n": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2: the most it pushes with, in N; against an item held harder, its paddle stalls and its out switch never makes. 500 without it."
               }
             },
             "required": [
@@ -677,6 +942,11 @@
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
                 "description": "The motor that drives the chains it raises."
+              },
+              "chains_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Version 2: its chains' length along its transfer, centred on its place, in mm. The transfer's length less 100 without it."
               }
             },
             "required": [
@@ -818,11 +1088,1866 @@
         "description": "A device on a part: a sensor, a motor, a valve, an actuator, a station, or a device on a panel."
       },
       "description": "The devices on the parts: sensors, motors, valves, actuators, stations, and what sits on a panel."
+    },
+    "repeats": {
+      "type": "array",
+      "items": {
+        "description": "A block written once for each entry of n, $n in its names standing for the entry.",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "n": {
+                "description": "The copies: a list of each one's entry, which it writes for $n, or a count, n: 8 being the list 1 to 8.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "description": "How many copies: n: 8 is the list 1 to 8.",
+                    "multipleOf": 1,
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "description": "One copy's entry, which it writes for $n, as digits alone.",
+                      "multipleOf": 1,
+                      "minimum": 1,
+                      "maximum": 999999
+                    },
+                    "description": "Each copy's entry, in the order the copies are written: n: [8, 7, 6] writes the copy for 8 first.",
+                    "uniqueItems": true,
+                    "maxItems": 1000
+                  }
+                ]
+              },
+              "on": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "The part every copy's devices are on."
+              },
+              "from_mm": {
+                "type": "number",
+                "description": "Where along that part the first copy is, in mm from its upstream end: copy k, from 0 in the order of n, is at from_mm + k * pitch_mm."
+              },
+              "pitch_mm": {
+                "type": "number",
+                "description": "How far along the part each copy is from the one before, in mm, negative upstream.",
+                "not": {
+                  "const": 0
+                }
+              },
+              "devices": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*\\$n([A-Za-z0-9_-]|\\$n)*$",
+                  "description": "Its name, with $n where each copy writes its entry."
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "photo_eye": {
+                      "type": "object",
+                      "properties": {
+                        "height_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far its beam is above the conveying surface, in mm."
+                        }
+                      },
+                      "required": [
+                        "height_mm"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A photo-eye across its part: blocked while an item breaks its beam."
+                    },
+                    "prox": {
+                      "type": "object",
+                      "properties": {
+                        "window_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far either side of its place it senses, in mm."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A proximity switch: it senses items on a conveyor, the carrier on an elevator, or the actuator that names it as a switch."
+                    },
+                    "motor": {
+                      "type": "object",
+                      "properties": {
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
+                        },
+                        "start_ms": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How long after it is told to run it runs and reports it, in ms."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A motor: it drives its part, or the chains of the lift that names it."
+                    },
+                    "valve": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A valve an actuator names."
+                    },
+                    "stop": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "thickness_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its plate's thickness along its part, in mm. 20 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A stop: fully out, it holds an item at its place."
+                    },
+                    "pusher": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "into": {
+                          "type": "string",
+                          "pattern": "^exit$",
+                          "description": "exit: it takes items off the line. A pusher on a divert has none: it sends items out of the divert's side."
+                        },
+                        "paddle_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its paddle's length along its part, centred on its place, in mm. 500 without it."
+                        },
+                        "force_n": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: the most it pushes with, in N; against an item held harder, its paddle stalls and its out switch never makes. 500 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A pusher: fully out, it sends the item at its place out of its part's other side, or off the line."
+                    },
+                    "lift": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "motor": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                          "description": "The motor that drives the chains it raises."
+                        },
+                        "chains_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its chains' length along its transfer, centred on its place, in mm. The transfer's length less 100 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve",
+                        "motor"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A transfer's lift: fully out, its chains carry the item on it out of the transfer's side."
+                    },
+                    "station": {
+                      "type": "object",
+                      "properties": {
+                        "window_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far either side of its place an item stands at it, in mm."
+                        }
+                      },
+                      "required": [
+                        "window_mm"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A place on its part where an item stands."
+                    },
+                    "button": {
+                      "type": "object",
+                      "properties": {
+                        "normally_closed": {
+                          "type": "boolean",
+                          "description": "Its contact opens while it is pressed."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A push button."
+                    },
+                    "relay": {
+                      "type": "object",
+                      "properties": {
+                        "stops": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                            "description": "A device's name."
+                          },
+                          "description": "The motors it cuts while it is tripped."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A safety relay: healthy until tripped."
+                    },
+                    "pressure_switch": {
+                      "type": "object",
+                      "properties": {
+                        "supplies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                            "description": "A device's name."
+                          },
+                          "description": "The actuators that move on its air."
+                        }
+                      },
+                      "required": [
+                        "supplies"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The air supply's pressure switch: without air the actuators it supplies go back."
+                    },
+                    "interface": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A signal from the next machine that it is ready."
+                    },
+                    "horn": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A horn."
+                    },
+                    "beacon": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A beacon."
+                    },
+                    "stack_light": {
+                      "type": "object",
+                      "properties": {
+                        "colors": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "A lamp's colour, its signal's name."
+                            }
+                          ],
+                          "additionalItems": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "A lamp's colour, its signal's name."
+                          },
+                          "minItems": 1,
+                          "description": "Its lamps' colours, top down; each is a signal."
+                        }
+                      },
+                      "required": [
+                        "colors"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A stack light."
+                    },
+                    "at_mm": {
+                      "type": "number",
+                      "description": "Where along the repeat's part it is from its copy's place, in mm, negative upstream. 0 without it."
+                    },
+                    "side": {
+                      "type": "string",
+                      "pattern": "^(left|right)$",
+                      "description": "The side of its part it is on."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "A device on a part: a sensor, a motor, a valve, an actuator, a station, or a device on a panel."
+                },
+                "description": "The devices each copy writes, each at_mm from the copy's place.",
+                "minProperties": 1
+              },
+              "feeds": {
+                "not": {},
+                "description": "feeds is a repeat of parts', what its last copy feeds: a repeat of devices along a part feeds nothing"
+              }
+            },
+            "required": [
+              "n",
+              "on",
+              "from_mm",
+              "pitch_mm",
+              "devices"
+            ],
+            "additionalProperties": false,
+            "description": "Devices along a part: copy k, from 0 in the order of n, at from_mm + k * pitch_mm on the part on names."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "n": {
+                "description": "The copies: a list of each one's entry, which it writes for $n, or a count, n: 8 being the list 1 to 8.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "description": "How many copies: n: 8 is the list 1 to 8.",
+                    "multipleOf": 1,
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "description": "One copy's entry, which it writes for $n, as digits alone.",
+                      "multipleOf": 1,
+                      "minimum": 1,
+                      "maximum": 999999
+                    },
+                    "description": "Each copy's entry, in the order the copies are written: n: [8, 7, 6] writes the copy for 8 first.",
+                    "uniqueItems": true,
+                    "maxItems": 1000
+                  }
+                ]
+              },
+              "parts": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*\\$n([A-Za-z0-9_-]|\\$n)*$",
+                  "description": "Its name, with $n where each copy writes its entry."
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "belt": {
+                      "type": "object",
+                      "properties": {
+                        "length_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its length in plan, upstream end to discharge end, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        },
+                        "rise_mm": {
+                          "type": "number",
+                          "description": "How far its discharge end is above its upstream end, in mm: negative for a decline."
+                        }
+                      },
+                      "required": [
+                        "length_mm",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A belt conveyor."
+                    },
+                    "roller": {
+                      "type": "object",
+                      "properties": {
+                        "length_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its length in plan, upstream end to discharge end, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        }
+                      },
+                      "required": [
+                        "length_mm",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A roller bed with one drive: an accumulation zone is one."
+                    },
+                    "chain": {
+                      "type": "object",
+                      "properties": {
+                        "length_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its length in plan, upstream end to discharge end, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        },
+                        "gap_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Refused in either version: the world keeps a chain's items apart by contact alone, queued touching as on a real chain."
+                        }
+                      },
+                      "required": [
+                        "length_mm",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A chain conveyor."
+                    },
+                    "curve": {
+                      "type": "object",
+                      "properties": {
+                        "radius_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The radius of its centreline, in mm."
+                        },
+                        "angle_deg": {
+                          "type": "number",
+                          "description": "How far it turns, in degrees: positive to the left, as a heading turns, negative to the right.",
+                          "exclusiveMinimum": -360,
+                          "exclusiveMaximum": 360,
+                          "not": {
+                            "const": 0
+                          }
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at along its centreline while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        }
+                      },
+                      "required": [
+                        "radius_mm",
+                        "angle_deg",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Version 2: a turn, its items carried round an arc. Its length is its centreline's."
+                    },
+                    "merge": {
+                      "type": "object",
+                      "properties": {
+                        "length_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its length in plan, upstream end to discharge end, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        }
+                      },
+                      "required": [
+                        "length_mm",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Rollers another part feeds from a side."
+                    },
+                    "divert": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no divert: a divert sends items out of a side, and a copy feeds only the next, so write it out"
+                    },
+                    "transfer": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no transfer: a transfer sends items out of a side, and a copy feeds only the next, so write it out"
+                    },
+                    "elevator": {
+                      "type": "object",
+                      "properties": {
+                        "loop_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The length of the loop its carrier travels, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed its carrier travels at while it runs, in mm/s."
+                        },
+                        "release_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Where along the loop its carrier drops its item, in mm from where it is loaded."
+                        },
+                        "drop_ms": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Refused in either version: a world's dropped item falls under gravity, and lands when it lands."
+                        },
+                        "reach_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2, where it is needed: how far ahead of where it is loaded it releases, in plan, in mm. The start of what it feeds is there."
+                        },
+                        "rise_mm": {
+                          "type": "number",
+                          "description": "Version 2, where it is needed: how far above where it is loaded it releases, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2, where it is needed: its carrier's width, in mm."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its carrier's friction, combined with an item's as their mean. 0.6 without it."
+                        },
+                        "tip_deg": {
+                          "type": "number",
+                          "description": "Version 2: how far its carrier pitches front down to release its item, in degrees. 40 without it.",
+                          "exclusiveMinimum": 0,
+                          "exclusiveMaximum": 90
+                        }
+                      },
+                      "required": [
+                        "loop_mm",
+                        "speed_mms",
+                        "release_mm"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A carrier on a loop: loaded where the loop starts, it drops its item into the start of what it feeds."
+                    },
+                    "panel": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no panel: a panel has no path to run in line, so write it out"
+                    },
+                    "guides": {
+                      "type": "object",
+                      "properties": {
+                        "sides": {
+                          "type": "string",
+                          "pattern": "^(both|left|right|none)$",
+                          "description": "Which sides have a guide: both, left, right or none. Both without it."
+                        },
+                        "height_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How far above the conveying surface they stand, in mm. 120 without it."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Their friction, combined with an item's as their mean. 0.1 without it."
+                        },
+                        "opens": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from_mm": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Where it starts, in mm along its part from the upstream end."
+                              },
+                              "to_mm": {
+                                "type": "number",
+                                "minimum": 2.2250738585072014e-308,
+                                "description": "Where it ends, in mm along its part from the upstream end: past from_mm."
+                              },
+                              "side": {
+                                "type": "string",
+                                "pattern": "^(left|right)$",
+                                "description": "The side it opens."
+                              }
+                            },
+                            "required": [
+                              "from_mm",
+                              "to_mm",
+                              "side"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A stretch of one side where its guide stands open."
+                          },
+                          "description": "Where they stand open besides where items cross a side, which opens them of itself."
+                        },
+                        "funnel": {
+                          "type": "object",
+                          "properties": {
+                            "from_mm": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Where it starts, in mm along its part from the upstream end."
+                            },
+                            "to_mm": {
+                              "type": "number",
+                              "minimum": 2.2250738585072014e-308,
+                              "description": "Where it ends, in mm along its part from the upstream end: past from_mm."
+                            },
+                            "width_mm": {
+                              "type": "number",
+                              "minimum": 2.2250738585072014e-308,
+                              "description": "How far apart its guides are from to_mm to the part's end, in mm."
+                            }
+                          },
+                          "required": [
+                            "from_mm",
+                            "to_mm",
+                            "width_mm"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Its guides close in from the part's width at from_mm to width_mm apart at to_mm, and hold it to the end. A straight part's."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Version 2: the guides along a conveyor's sides. Without it, a guide stands along each side, 120 mm high, open where items cross the side."
+                    },
+                    "end": {
+                      "type": "object",
+                      "properties": {
+                        "wall_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Where it feeds nothing: how far above its surface the wall across its end stands, in mm. 120 without it."
+                        },
+                        "drop_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Where it feeds an exit: how far below its end an item falling from it has left by the exit, in mm. Without it, an item leaves once it falls 500 mm below the layout's lowest part."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Version 2: what is at its end."
+                    },
+                    "motor": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                      "description": "Version 2: the motor on another part that drives it too, where none is on it. It runs while that motor runs, at its own speed_mms, after the motor's start_ms."
+                    },
+                    "controller": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                      "description": "The harness's controller that runs it, which the Plant view says. Which controller reads or writes a signal is the model's wiring's alone. Only in a harness of several controllers."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "A part of the line: its kind with its dimensions, where it sits, and what it feeds. In version 2 a part without at and heading is placed through a feed that joins it to a placed part."
+                },
+                "description": "A run of parts in line, each feeding the next as written; each copy's last feeds the next copy's first.",
+                "minProperties": 1
+              },
+              "devices": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*\\$n([A-Za-z0-9_-]|\\$n)*$",
+                  "description": "Its name, with $n where each copy writes its entry."
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "photo_eye": {
+                      "type": "object",
+                      "properties": {
+                        "height_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far its beam is above the conveying surface, in mm."
+                        }
+                      },
+                      "required": [
+                        "height_mm"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A photo-eye across its part: blocked while an item breaks its beam."
+                    },
+                    "prox": {
+                      "type": "object",
+                      "properties": {
+                        "window_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far either side of its place it senses, in mm."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A proximity switch: it senses items on a conveyor, the carrier on an elevator, or the actuator that names it as a switch."
+                    },
+                    "motor": {
+                      "type": "object",
+                      "properties": {
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
+                        },
+                        "start_ms": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How long after it is told to run it runs and reports it, in ms."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A motor: it drives its part, or the chains of the lift that names it."
+                    },
+                    "valve": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A valve an actuator names."
+                    },
+                    "stop": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "thickness_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its plate's thickness along its part, in mm. 20 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A stop: fully out, it holds an item at its place."
+                    },
+                    "pusher": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "into": {
+                          "type": "string",
+                          "pattern": "^exit$",
+                          "description": "exit: it takes items off the line. A pusher on a divert has none: it sends items out of the divert's side."
+                        },
+                        "paddle_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its paddle's length along its part, centred on its place, in mm. 500 without it."
+                        },
+                        "force_n": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: the most it pushes with, in N; against an item held harder, its paddle stalls and its out switch never makes. 500 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A pusher: fully out, it sends the item at its place out of its part's other side, or off the line."
+                    },
+                    "lift": {
+                      "type": "object",
+                      "properties": {
+                        "travel_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its stroke, in mm."
+                        },
+                        "out_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to go out, in ms."
+                        },
+                        "back_ms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "How long it takes to come back, in ms."
+                        },
+                        "valve": {
+                          "description": "Its valve: one name, which drives it out against a spring, or {out, back}, a valve each way.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The valve that drives it out; a spring brings it back."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "out": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it out."
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                                  "description": "The valve that drives it back."
+                                }
+                              },
+                              "required": [
+                                "out",
+                                "back"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "switches": {
+                          "type": "object",
+                          "properties": {
+                            "out": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully out."
+                            },
+                            "back": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                              "description": "The prox made while it is fully back."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Its position switches: prox devices on its part."
+                        },
+                        "motor": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                          "description": "The motor that drives the chains it raises."
+                        },
+                        "chains_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Version 2: its chains' length along its transfer, centred on its place, in mm. The transfer's length less 100 without it."
+                        }
+                      },
+                      "required": [
+                        "travel_mm",
+                        "out_ms",
+                        "back_ms",
+                        "valve",
+                        "motor"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A transfer's lift: fully out, its chains carry the item on it out of the transfer's side."
+                    },
+                    "station": {
+                      "type": "object",
+                      "properties": {
+                        "window_mm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "How far either side of its place an item stands at it, in mm."
+                        }
+                      },
+                      "required": [
+                        "window_mm"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A place on its part where an item stands."
+                    },
+                    "button": {
+                      "type": "object",
+                      "properties": {
+                        "normally_closed": {
+                          "type": "boolean",
+                          "description": "Its contact opens while it is pressed."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A push button."
+                    },
+                    "relay": {
+                      "type": "object",
+                      "properties": {
+                        "stops": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                            "description": "A device's name."
+                          },
+                          "description": "The motors it cuts while it is tripped."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "A safety relay: healthy until tripped."
+                    },
+                    "pressure_switch": {
+                      "type": "object",
+                      "properties": {
+                        "supplies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                            "description": "A device's name."
+                          },
+                          "description": "The actuators that move on its air."
+                        }
+                      },
+                      "required": [
+                        "supplies"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The air supply's pressure switch: without air the actuators it supplies go back."
+                    },
+                    "interface": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A signal from the next machine that it is ready."
+                    },
+                    "horn": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A horn."
+                    },
+                    "beacon": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A beacon."
+                    },
+                    "stack_light": {
+                      "type": "object",
+                      "properties": {
+                        "colors": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "A lamp's colour, its signal's name."
+                            }
+                          ],
+                          "additionalItems": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "A lamp's colour, its signal's name."
+                          },
+                          "minItems": 1,
+                          "description": "Its lamps' colours, top down; each is a signal."
+                        }
+                      },
+                      "required": [
+                        "colors"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A stack light."
+                    },
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
+                      "description": "The part it is on."
+                    },
+                    "at_mm": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Where along its part it is, in mm from the upstream end. A device on a panel has none."
+                    },
+                    "side": {
+                      "type": "string",
+                      "pattern": "^(left|right)$",
+                      "description": "The side of its part it is on."
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A device on a part: a sensor, a motor, a valve, an actuator, a station, or a device on a panel."
+                },
+                "description": "The devices each copy writes, each on a part by the name the copy writes.",
+                "minProperties": 1
+              },
+              "feeds": {
+                "description": "What this part feeds, one or a list. Without it, items stop at its end.",
+                "anyOf": [
+                  {
+                    "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line. In version 2 the mapping also takes gap_mm, offset_mm and step_mm, how the join leads from this part to that one.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                        "description": "The part this part's end feeds, into its start."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "The part it feeds."
+                          },
+                          "side": {
+                            "type": "string",
+                            "pattern": "^(left|right)$",
+                            "description": "The side of that part it feeds into: a merge's side."
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^(left|right)$",
+                            "description": "The side of this part it feeds out of, into that part's start: a divert's or a transfer's side."
+                          },
+                          "at_mm": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Where along the side it is, in mm from the upstream end: of that part with side, of this one with from."
+                          },
+                          "exit": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Items leave the line at this part's end, while this interface on it is ready."
+                          },
+                          "gap_mm": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Version 2: how far the part it feeds starts past where this one hands on, along the way items go, in mm. 0 without it."
+                          },
+                          "offset_mm": {
+                            "type": "number",
+                            "description": "Version 2: how far the part it feeds sits to the left of where this one hands on, in mm, negative to the right: two parts of different widths aligned on an edge. 0 without it."
+                          },
+                          "step_mm": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                          }
+                        },
+                        "additionalProperties": false,
+                        "dependencies": {
+                          "exit": {
+                            "maxProperties": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "description": "What this part feeds: a part's name, into its start; {part, side, at_mm}, into that part's side; {part, from, at_mm}, out of this part's side into that part's start; or {exit: <interface>}, off the line. In version 2 the mapping also takes gap_mm, offset_mm and step_mm, how the join leads from this part to that one.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                          "description": "The part this part's end feeds, into its start."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "part": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "The part it feeds."
+                            },
+                            "side": {
+                              "type": "string",
+                              "pattern": "^(left|right)$",
+                              "description": "The side of that part it feeds into: a merge's side."
+                            },
+                            "from": {
+                              "type": "string",
+                              "pattern": "^(left|right)$",
+                              "description": "The side of this part it feeds out of, into that part's start: a divert's or a transfer's side."
+                            },
+                            "at_mm": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Where along the side it is, in mm from the upstream end: of that part with side, of this one with from."
+                            },
+                            "exit": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "Items leave the line at this part's end, while this interface on it is ready."
+                            },
+                            "gap_mm": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Version 2: how far the part it feeds starts past where this one hands on, along the way items go, in mm. 0 without it."
+                            },
+                            "offset_mm": {
+                              "type": "number",
+                              "description": "Version 2: how far the part it feeds sits to the left of where this one hands on, in mm, negative to the right: two parts of different widths aligned on an edge. 0 without it."
+                            },
+                            "step_mm": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "dependencies": {
+                            "exit": {
+                              "maxProperties": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "on": {
+                "not": {},
+                "description": "on is a repeat of devices' part: a repeat of parts has each of its devices name the part it is on"
+              },
+              "from_mm": {
+                "not": {},
+                "description": "from_mm places a repeat of devices along a part: a repeat of parts places each copy through its join to the one before"
+              },
+              "pitch_mm": {
+                "not": {},
+                "description": "pitch_mm places a repeat of devices along a part: a repeat of parts places each copy through its join to the one before"
+              }
+            },
+            "required": [
+              "n",
+              "parts"
+            ],
+            "additionalProperties": false,
+            "description": "Parts in line: the copies chained in the order of n, the part before feeding the first copy by its name, and feeds what the last copy's last part feeds."
+          }
+        ]
+      },
+      "description": "Version 2: blocks of parts or devices written once for each entry of a list. Each repeat's copies follow the parts and devices written out, in the order of the repeats and of each one's n."
+    },
+    "lamps": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "description": "Its name, unique in the layout, case aside."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "description": "The part or device it draws on."
+          },
+          "at_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Where along its part it draws, in mm from the upstream end, where it is on a part: its middle without it. On a device it draws at the device."
+          },
+          "tag": {
+            "type": "string",
+            "pattern": "^(?!__proto__$)([A-Za-z0-9_-]+/)?[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?(\\.([A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?|[0-9]+))*$",
+            "description": "The tag whose value it shows: a bit, an integer or a REAL."
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "is": {
+                  "description": "The value of the tag: an integer, or true or false for a bit.",
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "multipleOf": 1
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "says": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "The word the lamp shows, as written."
+                },
+                "tone": {
+                  "type": "string",
+                  "pattern": "^(off|ok|busy|warn|fault)$",
+                  "description": "How the lamp reads in this state: off, ok, busy, warn or fault. Off where it is left out."
+                }
+              },
+              "required": [
+                "is",
+                "says"
+              ],
+              "additionalProperties": false,
+              "description": "A value of the tag and how the lamp looks while the tag holds it."
+            },
+            "description": "Each value of the tag and how the lamp looks while the tag holds it."
+          },
+          "else": {
+            "description": "How the lamp looks in a state: its word, or {says, tone}.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "The word the lamp shows, with tone off."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "says": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "The word the lamp shows, as written."
+                  },
+                  "tone": {
+                    "type": "string",
+                    "pattern": "^(off|ok|busy|warn|fault)$",
+                    "description": "How the lamp reads in this state: off, ok, busy, warn or fault. Off where it is left out."
+                  }
+                },
+                "required": [
+                  "says"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "on",
+          "tag",
+          "states"
+        ],
+        "additionalProperties": false,
+        "description": "A tag's values drawn on a part or device as a few states: a status word, a phase or an alarm."
+      },
+      "description": "What the Plant view draws of a tag's values on the line. The plant library does not read them."
+    },
+    "pairs": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "description": "Its name, unique in the layout, case aside."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "description": "The part or device it draws on: the station or part the two tags are about."
+          },
+          "at_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Where along its part it draws, in mm from the upstream end, where it is on a part: its middle without it. On a device it draws at the device."
+          },
+          "truth": {
+            "type": "string",
+            "pattern": "^(?!__proto__$)([A-Za-z0-9_-]+/)?[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?(\\.([A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?|[0-9]+))*$",
+            "description": "The tag the model writes the plant's truth to: a bit, an integer or a REAL."
+          },
+          "belief": {
+            "type": "string",
+            "pattern": "^(?!__proto__$)([A-Za-z0-9_-]+/)?[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?(\\.([A-Za-z_][A-Za-z0-9_]*(\\[[0-9]+(,[0-9]+)*\\])?|[0-9]+))*$",
+            "description": "The tag that holds what the PLC believes of the same thing."
+          },
+          "says": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "What the two say, in a word or a few: Item here, Items."
+          }
+        },
+        "required": [
+          "on",
+          "truth",
+          "belief"
+        ],
+        "additionalProperties": false,
+        "description": "The plant's truth beside the PLC's belief about it, drawn on a part or device and marked where they part."
+      },
+      "description": "The plant's truth beside the PLC's belief, drawn on the line. The plant library does not read them."
     }
   },
   "required": [
     "version",
     "parts"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": 1
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "additionalProperties": {
+              "properties": {
+                "mass_kg": false,
+                "friction": false
+              }
+            }
+          },
+          "parts": {
+            "additionalProperties": {
+              "required": [
+                "at",
+                "heading"
+              ],
+              "properties": {
+                "curve": false,
+                "feeds": {
+                  "properties": {
+                    "gap_mm": false,
+                    "offset_mm": false,
+                    "step_mm": false
+                  },
+                  "items": {
+                    "properties": {
+                      "gap_mm": false,
+                      "offset_mm": false,
+                      "step_mm": false
+                    }
+                  }
+                },
+                "guides": false,
+                "end": false,
+                "motor": false,
+                "elevator": {
+                  "properties": {
+                    "drop_ms": false,
+                    "reach_mm": false,
+                    "rise_mm": false,
+                    "width_mm": false,
+                    "friction": false,
+                    "tip_deg": false
+                  }
+                },
+                "belt": {
+                  "properties": {
+                    "friction": false
+                  }
+                },
+                "roller": {
+                  "properties": {
+                    "friction": false
+                  }
+                },
+                "merge": {
+                  "properties": {
+                    "friction": false
+                  }
+                },
+                "divert": {
+                  "properties": {
+                    "friction": false
+                  }
+                },
+                "transfer": {
+                  "properties": {
+                    "friction": false
+                  }
+                },
+                "chain": {
+                  "properties": {
+                    "friction": false,
+                    "gap_mm": false
+                  }
+                }
+              }
+            }
+          },
+          "devices": {
+            "additionalProperties": {
+              "properties": {
+                "stop": {
+                  "properties": {
+                    "thickness_mm": false
+                  }
+                },
+                "pusher": {
+                  "properties": {
+                    "paddle_mm": false,
+                    "force_n": false
+                  }
+                },
+                "lift": {
+                  "properties": {
+                    "chains_mm": false
+                  }
+                }
+              }
+            }
+          },
+          "repeats": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": 2
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "parts": {
+            "additionalProperties": {
+              "dependencies": {
+                "at": [
+                  "heading"
+                ],
+                "heading": [
+                  "at"
+                ],
+                "panel": [
+                  "at"
+                ]
+              },
+              "properties": {
+                "chain": {
+                  "properties": {
+                    "gap_mm": false
+                  }
+                },
+                "elevator": {
+                  "required": [
+                    "reach_mm",
+                    "rise_mm",
+                    "width_mm"
+                  ],
+                  "properties": {
+                    "drop_ms": false
+                  }
+                }
+              }
+            }
+          },
+          "repeats": {
+            "items": {
+              "properties": {
+                "parts": {
+                  "additionalProperties": {
+                    "dependencies": {
+                      "at": [
+                        "heading"
+                      ],
+                      "heading": [
+                        "at"
+                      ],
+                      "panel": [
+                        "at"
+                      ]
+                    },
+                    "properties": {
+                      "chain": {
+                        "properties": {
+                          "gap_mm": false
+                        }
+                      },
+                      "elevator": {
+                        "required": [
+                          "reach_mm",
+                          "rise_mm",
+                          "width_mm"
+                        ],
+                        "properties": {
+                          "drop_ms": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

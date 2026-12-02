@@ -13,7 +13,13 @@ logicly status --json
 
 This does not start a daemon. No running daemon is a successful answer. Scripts should read the JSON `running` field.
 
+A checkout the daemon has loaded is reported as a workspace of its own, named `<workspace>@<checkout>`, with `"checkoutOf"` naming its workspace in the JSON. See [Work in a git worktree](Workspaces-and-projects#work-in-a-git-worktree).
+
 A held workspace whose `.logicly/targets.json` will not read is still reported. Its targets are left out rather than listed as none: the JSON has `targetsUnread` with the file's error in place of `targets`, and a warning goes to stderr. Fix the file. If it names models, run `logicly harness init`.
+
+A held workspace whose git repository will not read is reported with git's reason: a `git cannot read its repository: <reason>` line under the workspace, and `gitUnread` beside a null `git` in the JSON. Nothing goes to stderr. A workspace no repository holds has a null `git` and no `gitUnread`. Run `git status` in the workspace's folder to see what git refuses.
+
+Each workspace's `projects` lists the source projects first, each followed by the projects derived from it; each has `derived`, and a derived one `parent` where it is known. When the daemon has moved derived projects out of `.logicly/projects.json` into `.logicly/derived/projects.json`, as it does for those a script or an older logicly registered there, a `moved derived projects out of .logicly/projects.json into .logicly/derived/projects.json: <names>` line goes under the workspace and the JSON has `movedDerived`, until the daemon restarts. Commit the change to `projects.json`.
 
 A registered project whose tree will not load is listed under the workspace's `loadFailures`, with the error and when it happened. One marked `"unwatched": true` has a tree the daemon could not watch yet: the error names the path and the OS error, and the daemon tries again every few seconds. See [Troubleshooting](Troubleshooting).
 

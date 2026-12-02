@@ -28,7 +28,7 @@
       "items": {
         "$ref": "#/definitions/fragmentStep"
       },
-      "description": "The sequence: an ordered list of set, expect and wait steps."
+      "description": "The sequence: an ordered list of set, expect, wait and do steps, and uses of other fragments."
     }
   },
   "required": [
@@ -47,6 +47,12 @@
         },
         {
           "$ref": "#/definitions/waitStep"
+        },
+        {
+          "$ref": "#/definitions/doStep"
+        },
+        {
+          "$ref": "#/definitions/useStep"
         }
       ]
     },
@@ -615,6 +621,116 @@
       },
       "required": [
         "wait"
+      ],
+      "additionalProperties": false
+    },
+    "doStep": {
+      "description": "Runs an action a model of the harness declares, as a turn of its own between ticks, with its parameters given: a jam, a part taken off, the air lost. Its writes land before the next step. Version 2.",
+      "type": "object",
+      "properties": {
+        "do": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "The action, by the name of the function a model of the harness declares it with: @logicly.model.action on jam makes jam."
+        },
+        "with": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+            "anyOf": [
+              {
+                "type": [
+                  "boolean",
+                  "number",
+                  "string"
+                ]
+              },
+              {
+                "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                "not": {
+                  "type": [
+                    "array",
+                    "boolean",
+                    "null",
+                    "number",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "description": "Every parameter the action declares, and no others, with the value each takes: an int or a real a number, a bool true or false, text text, within its range or among its choices. A value may be one of this spec\u2019s own $names, or a fragment\u2019s $params."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "do"
+      ],
+      "additionalProperties": false
+    },
+    "useStep": {
+      "description": "A fragment's steps, in place of this one, with its params given. They take the phase they are used in: a failure among them in preconditions is setup-failed. Version 2.",
+      "type": "object",
+      "properties": {
+        "use": {
+          "type": "string",
+          "pattern": "^((?!\\.\\.?\\/)[^/\\\\:]+\\/)*[^/\\\\:]+\\.ya?ml$",
+          "description": "The fragment file, by its path from the workspace root (tests/fragments/line-ready.yaml), as the harness's model files are named. A fragment lives outside every spec root."
+        },
+        "with": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "description": "A value to write or compare: BOOL as 0/1/true/false, integers, REAL decimals, STRING text. From version 2, $name is a value each lists or capture read, $$ is a $ of the text, and .nan, .inf and -.inf are a REAL's or LREAL's NaN and infinities.",
+            "anyOf": [
+              {
+                "type": [
+                  "boolean",
+                  "number",
+                  "string"
+                ]
+              },
+              {
+                "description": "YAML's .nan, .inf or -.inf, which no JSON type holds.",
+                "not": {
+                  "type": [
+                    "array",
+                    "boolean",
+                    "null",
+                    "number",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "description": "Every param the fragment lists, and no others, with the value each takes. A value may be one of this spec\u2019s own $names, so a fragment can be used inside an each."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "use"
       ],
       "additionalProperties": false
     }

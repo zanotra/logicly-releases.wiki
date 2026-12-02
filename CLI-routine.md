@@ -40,10 +40,10 @@ Readings of every readable operand of a routine as they change
 
 ### Options
 
-| Name                    | Description                                                 |
-| ----------------------- | ----------------------------------------------------------- |
-| `--project <PROJECT>`   | Which registered project to read (default: the one implied) |
-| `--target <TARGET>`     | Which registered target (default: the one registered)       |
-| `--interval <INTERVAL>` | Polling interval in milliseconds                            |
+| Name                    | Description                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| `--project <PROJECT>`   | Which registered project the routine is in (default: the one implied) |
+| `--target <TARGET>`     | Which registered target (default: the one registered)                 |
+| `--interval <INTERVAL>` | How long to pause between polls, in milliseconds                      |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

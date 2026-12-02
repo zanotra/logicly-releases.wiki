@@ -37,6 +37,29 @@ The runner runs on the daemon's computer, as the user the daemon runs as. `check
 
 Run specs in CI on an Echo controller. A hardware target needs a person's [arm](Hardware-writes), and a CI job cannot give one. Attended cases need a person too: `check` records them `not-run`, which warns.
 
+## Load the commit first
+
+The specs check a tree only on a target whose last load logicly recorded is of that tree. A job's checkout is a workspace of its own, with no load recorded, so a check there fails `test` under every profile, naming the download that fixes it:
+
+```text
+test (version 1): fail
+  error echo test.load: nothing records a load to echo, so no case ran: logicly download --project Conveyor --target echo
+  not checked (not run, since the target is not shown to hold this tree):
+    - the specs on echo
+```
+
+So the job downloads its tree before it checks, and where the harness declares a [start state](Run-tests#start-every-run-from-a-start-state), records it again after the download, since a download makes the old one stale:
+
+```sh
+logicly target mode --target echo --set program
+logicly download --target echo
+logicly target mode --target echo --set run
+logicly harness start record   # only where the harness declares a start state
+logicly check --report report.json
+```
+
+A target loaded from Studio, by a person or by another checkout, has no load this checkout recorded, so the check fails the same way until the job downloads.
+
 ## One run at a time per target
 
 A target runs one run at a time. A check whose target another run holds is refused, exits `2` and records nothing:
@@ -59,8 +82,15 @@ jobs:
         with:
           fetch-depth: 0
       - run: logicly workspace add . --name ci-plant
+      - run: logicly target mode --target echo --set program
+      - run: logicly download --target echo
+      - run: logicly target mode --target echo --set run
+      # Only where the harness declares a start state.
+      - run: logicly harness start record
       - run: logicly check --base origin/${{ github.base_ref }} --report report.json
 ```
+
+The concurrency group holds the target from the download to the check, so no other job loads it in between.
 
 `queue: max` lets every pull request's job wait its turn; without it, GitHub keeps one waiting job per group and cancels it when a newer one queues. A group holds within one repository; a job from another repository on the same target is refused while this one runs.
 
@@ -76,7 +106,7 @@ On the hosted runner:
 logicly check --base origin/main --skip test --report hosted.json
 ```
 
-On the runner beside the daemon:
+On the runner beside the daemon, after [loading the commit](#load-the-commit-first):
 
 ```sh
 logicly check --only test --report test.json
@@ -88,7 +118,7 @@ Pass both files to one job, as workflow artifacts, and merge them there:
 logicly report merge hosted.json test.json > report.json
 ```
 
-- Each job exits for the layers it ran: the first fails on a finding, the second on a failed case.
+- Each job exits for the layers it ran: the first fails on a finding, the second on a failed case or a target not loaded with this tree.
 - Validation runs in both, since it cannot be skipped.
 - The order of the files does not lose a result: a section that did not run never replaces one that ran.
 - Both jobs must check the same commit. A report of another tree is refused, and `report merge` exits `1` naming both hashes.
@@ -108,7 +138,7 @@ On the daemon's computer, the one Echo's engine agent dials:
      target: echo
    ```
 
-5. Load Echo with the project the specs test and put it into Run mode. See [Echo controllers](Echo-controllers).
+5. Give the target the Echo controller the specs run on. Each job loads its own commit onto it, as [Load the commit first](#load-the-commit-first) says. See [Echo controllers](Echo-controllers).
 
 The job holds its checkout under a name of its own (`workspace add . --name ci-plant`), since the daemon refuses a second workspace under a name it already holds, and a person's checkout of the same repository has the same directory name. Holding it again is harmless.
 

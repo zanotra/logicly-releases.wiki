@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.20.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.21.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 `logicly --help` lists the commands under the same headings as this page, after a line pointing a coding agent at the skill pack (`logicly skills install`).
 
@@ -61,13 +61,13 @@ Commands that need a daemon generally start it automatically; history readers, `
 
 ## Testing and simulation
 
-| Command                | Purpose                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests                                                 |
-| [harness](CLI-harness) | Write the harness section of the workspace's logicly.yaml, show its layouts and record its start state |
-| [model](CLI-model)     | Scaffold a plant model from the simulation's mapping routine                                           |
-| [sim](CLI-sim)         | Run models interactively and read simulation history                                                   |
-| [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls                                           |
+| Command                | Purpose                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests                                                                 |
+| [harness](CLI-harness) | Write the harness section of the workspace's logicly.yaml, check it alone, show its layouts and record its start state |
+| [model](CLI-model)     | Scaffold a plant model from the simulation's mapping routine                                                           |
+| [sim](CLI-sim)         | Run models interactively and read simulation history                                                                   |
+| [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls                                                           |
 
 ## Controllers
 

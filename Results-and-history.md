@@ -55,6 +55,8 @@ A cancel that lands before the first case, or between two, records the case it k
 
 Use **Re-run** on a run's tab for the same specs, target, fail-fast setting and attendance.
 The new run reads files from disk again, so edits are included.
+A recording of the start state has no **Re-run**: record again from the **Tests** view.
+Where the harness does not read, the tab cannot tell a recording from another run, so **Re-run** is disabled and the tab says why.
 Use the failed-case action, or:
 
 ```sh
@@ -66,6 +68,34 @@ Failed-case reruns select the previous non-passing cases and report cases that d
 Comparison aligns cases and identifies regressions, improvements and added or removed cases.
 `test diff` exits `1` if it finds a regression, otherwise `0`.
 The viewer also provides run selection and comparison controls.
+
+A case whose model builds a line steps a world, and each of its world's advances leaves a pose hash, a 16-digit hash of where every item and moving part is.
+The comparison names, for each case both runs ran and each world of it, the first time that world parted, with both hashes, even where the verdicts agree.
+It compares a world in two parts, split where the case's steps began, since two runs on a controller may wait for the steps for different lengths (a linked pair's connection takes seconds to reopen after a restore, and not the same each time):
+
+- Before the steps, advance by advance for as long as both waited. A different hash there is a parting at that time.
+- From the steps, the steps' advances in turn. The first that differs is the parting, given as the time since the steps' first advance and each run's own time.
+- Where the worlds agreed before the steps and one waited longer, the comparison says what each run's world did before them: waited until its last advance there, first advanced in the steps, or made no advance. That is not a parting.
+- A world only one run's record names is listed as that, under `Worlds only one run stepped`.
+
+```text
+Worlds parted:
+  tests/specs/starts.yaml: 0.100 s into its steps on belt.layout.yaml, at 0.200 s before and 0.200 s after, 9f2c41d07a3be815 before, 0000000000000000 after
+
+Worlds that waited differently:
+  tests/specs/zone-3.yaml: waited 6.000 s and 7.800 s before its steps on line.layout.yaml
+```
+
+A world's first advance is made as the case's clock starts, before its preconditions, so a case with no preconditions counts one advance before its steps, not a wait.
+A case that ended a poll sooner in one run, a safety trip on a controller say, reads `only before reached` or `only after reached`, and every advance both reached is compared.
+
+A case with no hashes on a side is listed under `No pose hashes to compare` with why, never taken for the same: its record names no world, its hashes were not written, or its file is damaged, holding fewer steps than its record counts.
+A run whose hashes could not be written says so when it runs and in `logicly test show`, on a `Worlds` line naming the case and the error, and the run page says it under the case.
+Where every verdict is the same, the viewer's comparison says how many cases' worlds parted, so equal verdicts never read as two runs alike.
+The run page's comparison lists the partings, the waits and the worlds only one run stepped as `test diff` does, `there` the earlier run and `here` this one.
+A case whose line in the journal is malformed is named on stderr and left out, so a comparison has it as new or gone.
+Two runs under different world versions say so on a `Worlds` line, since a result may have moved with the world and not the program.
+The viewer's comparison says the same.
 
 A spec's workspace-relative path is its identity in history.
 Renaming or moving the file creates a new identity; parameter values distinguish cases of an `each` spec.

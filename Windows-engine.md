@@ -65,6 +65,10 @@ Run the engine in a signed-in user's session instead when Studio needs that user
 
 Otherwise keep the service: it runs whether or not anyone is signed in.
 
+A Studio operation refused with `could not sign in to FactoryTalk` that says the engine runs as LocalSystem is the first case.
+Under LocalSystem, the service's default account, FactoryTalk's sign-in can wait on a login window nobody sees, and it fails at some times and not at others.
+Run the engine as the user who runs Studio, either here in their session or as the service under their account (`--account`, below).
+
 In an elevated Windows terminal, signed in as the user who runs Studio:
 
 ```powershell
@@ -75,7 +79,8 @@ logicly agent status
 This adds the `LogiclyEngineAgent` scheduled task, which starts the engine when that user signs in, in their session.
 The user must be an administrator of the computer.
 The engine runs only while the user is signed in; if it stops, the task starts it again within 5 minutes.
-A console window for the engine opens in that session. Leave it open.
+The engine runs with no window. It writes to `C:\ProgramData\logicly\agent\agent.log`, which `logicly agent status` names.
+On Windows 10, and on Windows 11 before 24H2, a console window for the engine opens in that session instead. Leave it open: closing it stops the engine until the task starts it again.
 
 Add `--account <DOMAIN\user>` to name another user, who must sign in on the computer.
 Over an installed service, `--session` moves the engine to the task and keeps the service, set to start only on demand.
@@ -87,7 +92,7 @@ To move to Logicly's task, end and disable your task, run `logicly agent install
 ## Service account and upgrades
 
 The Windows service is named `LogiclyEngineAgent` and defaults to LocalSystem.
-Use `--account` when Studio activation or network access requires another account.
+Use `--account` when Studio activation, FactoryTalk sign-in or network access requires another account.
 Installation asks for that account's password interactively.
 
 The engine takes its daemon's release from that daemon, whether the service or the task runs it. Beside the daemon, `logicly agent upgrade studio` upgrades it to the daemon's release, and `logicly upgrade --carry studio` upgrades the daemon and then the engine with it.
@@ -95,13 +100,35 @@ When the two are on different releases, `logicly agent list` and `logicly status
 
 `logicly upgrade` on the Windows computer replaces its CLI and leaves the engine on its release, saying which that is.
 To move the engine to the CLI's release from there, once the daemon is on that release, run `logicly agent install` in an elevated Windows terminal.
-It stops the engine, which ends any engine operation the daemon has routed through it, puts the new engine in place, and starts it again, under the service or the task, if it was running.
+It stops the engine, puts the new engine and its PLC library (`plctag.dll`) in place, and starts it again, under the service or the task, if it was running.
 The new engine has 90 seconds to report itself connected; otherwise the previous engine is put back and started, and the command says so.
 On reinstall, omitted daemon, token and CA settings are retained.
 Run from the `logicly.exe` in the service's own directory (`C:\Program Files\logicly`), a reinstall keeps the engine there and changes only the settings, so a new token or CA needs no other copy of logicly on the computer.
 
 Use `logicly agent status` for the service or task state and log location.
 Use `logicly agent uninstall` in an elevated Windows terminal to remove the service and the task.
+
+## Work the daemon has through the engine
+
+`logicly agent install`, with or without `--session` or `--service`, and `logicly agent uninstall` stop the engine.
+Before they change anything, they ask the running engine what its daemon has in hand through it, and are refused while it has any:
+
+- A run or sim holding a controller reached through this engine.
+- A target armed through it.
+- A Studio operation running through it, such as a verification or a download.
+
+The refusal names each one, whose it is and since when, as `logicly agent upgrade` does beside the daemon:
+
+```text
+logicly: the engine is not stopped while its daemon https://192.0.2.20:4680 has work in hand through it: an engine operation is running: verify of Conveyor in bench, since 2026-11-30T06:14:28Z; retry once that has ended
+```
+
+Retry once that work has ended. `logicly status` beside the daemon shows it.
+
+An engine that does not answer within 5 seconds is not stopped either; the refusal says why.
+An engine of a release before this check cannot answer, so the first install over one is refused.
+Once `logicly status` beside the daemon shows nothing through the agent, add `--interrupt`.
+`--interrupt` stops the engine whatever it holds, ending that work, and the command says what it ended.
 Use `logicly agent remove studio` beside the daemon to revoke its enrollment.
 
 [Agent commands](CLI-agent) · [Network access](Network-access) · [Studio operations](Studio-operations)

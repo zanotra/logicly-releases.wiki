@@ -31,7 +31,7 @@ class MotorFeedback(logicly.model.Model):
 
 Each file defines one `logicly.model.Model` subclass.
 `setup` runs once before the first tick. `tick` runs on each delivered poll.
-`turn.deltaSeconds` is elapsed controller time in seconds; it is zero on the first tick.
+`turn.deltaSeconds` is elapsed case time in seconds; it is zero on the first tick, and a `power: cycle` or a download in a spec adds none.
 `logicly.model.write` queues a batch of writes until the turn ends.
 
 ## Model a line
@@ -39,8 +39,52 @@ Each file defines one `logicly.model.Model` subclass.
 A line of conveyors, stops and sensors needs no kinematics of its own.
 Describe it in a [layout](Plant-layouts), name the layout in the model's `layout`, and map each signal to a tag in its `wiring`.
 The model's `self.line` then moves the items, writes what its sensors see and publishes a frame of the line each tick.
-`fixtures/stacking/plant.py` in the repository is one: its own code only loads items and counts doubles.
+`fixtures/stacking/plant.py` in the repository is one: its own code only loads items, counts doubles and declares its actions.
+[Build a plant from a layout](Build-a-plant-from-a-layout) walks a line from its drawing to a model with no findings.
 See [Python model reference](Python-model-reference#lines) for the line's API.
+
+## Actions
+
+An action is something done to the plant on purpose: a finger jammed, the air lost, an item taken
+off by hand. A model declares each as a method marked `@logicly.model.action`, with typed
+parameters. This one trips the motor's overload, and its feedback drops while the PLC still runs it:
+
+```python
+import logicly
+
+
+class TrippingFeedback(logicly.model.Model):
+    watchTags = ("Motor.Sts.Running",)
+    ownedTags = (logicly.model.TagDeclaration("SIM_MotorFeedback", "BOOL"),)
+
+    def setup(self, turn):
+        self.tripped = False
+
+    def tick(self, turn):
+        running = logicly.model.requireValue(turn, "Motor.Sts.Running")
+        logicly.model.write(turn, {"SIM_MotorFeedback": running and not self.tripped})
+
+    @logicly.model.action()
+    def trip(self, act):
+        """Trip the motor's overload: its feedback drops."""
+        self.tripped = True
+        logicly.model.write(act, {"SIM_MotorFeedback": False})
+
+
+bench = logicly.bench.create(TrippingFeedback(), initialValues={"Motor.Sts.Running": True})
+logicly.bench.advance(bench, 0)
+logicly.bench.act(bench, "trip")
+logicly.bench.advance(bench, 0.1)
+assert logicly.bench.requireValue(bench, "SIM_MotorFeedback") is False
+```
+
+- A spec runs one with a [`do` step](Test-spec-reference#run-an-action).
+- The [Plant view](Plant-view#actions) gives each a button while a simulation plays.
+- The offline bench runs one with [`logicly.bench.act`](Python-model-reference#create-and-bench).
+
+There is no CLI command that runs an action. An agent writes a `do` step or uses the bench.
+[Break a plant with an action](Break-a-plant-with-an-action) walks through one, and the
+[model reference](Python-model-reference#actions) has the rules.
 
 ## Scaffold a model from the mapping routine
 
@@ -68,7 +112,9 @@ IO = {
 - Where the harness names one layout, the model plays it, and each signal of its parts and devices is listed for you to wire through `IO`.
 
 Then hold the table against the I/O list, wire the model's signals through it, `"PROX4.made": IO["Stn04.Prox"]`, and name the model in the harness.
-From then on `logicly test validate` and every run hold the table to the routine, before anything is held, and name the tag and the bit of each disagreement.
+From then on `logicly harness check`, `logicly test validate` and every run hold the table to the routine, before anything is held, and name the tag and the bit of each disagreement.
+They hold each tag the model wires or watches to its controller's project too: a wired tag the project lacks is named at its wiring entry, and so is a wired word of a type the line cannot read or write, such as a bit past a SINT's 7.
+A watched tag the project lacks, and a module's address such as `Local:1:I.Data.0` that a wire reads or the model watches, are said to be not checked; a run or a sim refuses a module's word a wire writes, since the project states no type to write it as.
 A disagreement means the plant or the program's mapping is wrong: decide which, and correct that one.
 
 ## Declare
@@ -123,6 +169,17 @@ Ctrl+C stops a simulation started by this command.
 A viewer-started simulation continues after you close the page; stop it in the simulation panel.
 `logicly sim follow <id>` only follows output, so Ctrl+C there leaves the simulation running.
 
+Add `--plant` to see the plant as the [Plant view](Plant-view) draws it.
+After each tick it prints the frame each model's line published, at most one per model, then the tick's tags for the lamps, pairs and wires:
+
+```text
+[   1.2s] tags Stn01.Status 1, SIM_TrueAt.1 1, Stn01.Prox 0, Eyes unread (not written yet)
+```
+
+A model's own lines carry its name in the stamp, `[   1.2s belt]`; the tags line carries the time alone.
+With `--json`, each frame is `{"event": "plant", "model", "layout", "t", "frame"}`, and each tick's tags are `{"event": "tags", "t", "readings", "uncarried"}`.
+Each reading is `{"tag", "value"}`, or `{"tag", "unread"}` with why; `uncarried` says why the wired words were left out of that tick, where they were.
+
 ### Run a system interactively
 
 For a [system of controllers](Files-and-configuration#a-system-of-controllers), bind each controller to its target:
@@ -143,7 +200,21 @@ logicly sim --target line=echo-line --target skid=echo-skid
 Run a test against the emulator as usual. Do not name models inside the spec: the harness names them.
 Each case gets fresh model instances.
 Tests step Echo's controller time and wait for model writes before advancing again. A run whose target no engine can step that way is refused before anything is held.
+A `power: cycle` or a download in a spec takes none of the case's time: see [a plant across a restart](Test-spec-reference#a-plant-across-a-restart).
+A controller whose time goes back while the case steps it ends the case as an `error`:
+
+```text
+the clock of Echo controller Line went back to 66000 ms before the case began, before the models' last tick at 200 ms: models cannot tick back in time
+```
+
 In a simulation, which runs on the wall clock, a busy model can skip polls. The next tick's `deltaSeconds` includes that elapsed time and `skippedPolls` reports the count.
+A turn moves a model's clock at most 1000 ms, the most a line's world may step at once. A turn that comes later moves it 1000 ms and says so in the model's log, and that model runs behind the wall clock by the rest from then on:
+
+```text
+its turn came 2400 ms after its last, more than the 1000 ms one turn may step: its clock moved 1000 ms, and is 1400 ms behind the wall in all
+```
+
+Each model keeps its own clock, so two models can fall behind by different amounts. A model with no line is held to the same 1000 ms.
 
 The fastest polling interval is 100 ms. A harness's models share the fastest requested interval and all tick on each delivered poll.
 Exceptions, refused model writes and turns exceeding `tickDeadlineSeconds` end a case as `error`.

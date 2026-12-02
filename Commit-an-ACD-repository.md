@@ -38,8 +38,11 @@ git commit -m "Run the motor while the line is stopped"
 ```
 
 `git add` exports the ACD and writes its tree beside it, here `Line 1/Conveyor/`.
-The commit stages that tree with the ACD.
+The commit stages that tree with the ACD, and with it `accepted-findings.json` where the ACD holds findings Studio accepted: see [Findings Studio accepted](Validate-and-export#findings-studio-accepted).
 An export takes as long as Studio takes to open the ACD.
+
+`git commit -a`, `git add .` and `git add` of a folder work too.
+A file the new export no longer holds, such as a routine you deleted in Studio, stays in the tree after `git add`, and the commit removes it.
 
 | You did                                 | The commit holds                 |
 | --------------------------------------- | -------------------------------- |
@@ -100,7 +103,7 @@ Each export records the Studio project and export revisions in `RSLogix5000Conte
 
 ## When Git refuses
 
-A failed export fails `git add`: Git stages nothing, the tree stays as it was, and the message names the ACD and the reason.
+A failed export fails `git add`: Git stages nothing, the tree stays as it was, and the message names the ACD and the reason. Where another program holds the tree while it is replaced, the old tree can fail to go back; the message then names the folder beside the tree it is kept in.
 
 | Message                                                  | What to do                                                                                                                              |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,6 +112,7 @@ A failed export fails `git add`: Git stages nothing, the tree stays as it was, a
 | `the tree ... is not what ... exports`                   | The tree changed after `git add`, or the ACD moved without it. Commit tree edits apart from the ACD, or `git add --renormalize` the ACD |
 | `nothing records what it exports`                        | `git add --renormalize` the ACD                                                                                                         |
 | `... is in no logicly workspace ...`                     | Run `logicly workspace add` on the repository                                                                                           |
+| `... so what was not put back is kept in ...`            | Close what holds the tree, move what that folder holds back into the tree's folder, delete the folder, then `git add` the ACD again     |
 
 A tree that `--unsafe-skip-dependency-check` let through records `unsafe_skip_dependency_check: true` in its `export-options.yaml`.
 

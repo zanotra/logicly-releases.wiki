@@ -18,7 +18,8 @@ with logicly.workspace.connect() as workspace:
 ```
 
 `logicly.workspace.connect(workspace=None)` returns a `Workspace` context manager.
-With no name, it selects the workspace containing the current directory.
+With no name, it selects the workspace containing the current directory; in a git worktree of a workspace's repository, that is the worktree's [checkout](Workspaces-and-projects#work-in-a-git-worktree).
+A name may be a checkout's, such as `plant@fix-valve`.
 It discovers the daemon through `LOGICLY_DAEMON` or the local daemon record and starts the CLI on PATH if needed.
 A different daemon release is refused.
 

@@ -1,15 +1,21 @@
 # project
 
-Create a simulation copy or remove a project from a workspace.
+List a workspace's projects, create a simulation copy or remove a project from a workspace.
 
 ## Example
 
 ```sh
+logicly project list
 logicly project sim Conveyor --name ConveyorSim --processor controllogix-5580 --revision 38.11
+logicly project sim ConveyorSim
 logicly project remove ConveyorSim
 ```
 
 ## What to know
+
+`list` reads the register without a daemon. It lists each source project with the projects derived from it indented beneath it, marked `derived`. `--json` gives `registry` and `derivedRegistry`, the two register files, and `projects` in the same order, each with `derived` and, where known, `parent` or `simulation`. See [Projects built from others](Workspaces-and-projects#projects-built-from-others).
+
+`sim` registers the simulation in `.logicly/derived/projects.json`, which stays on your machine, with everything the build was asked for. Naming the simulation instead of its parent rebuilds it as it was last built.
 
 `sim` creates or rebuilds `.logicly/derived/<name>` and its L5X. It removes physical I/O modules and redirects supported module references to generated controller tags. Derivation and validation refusals preserve the previous build. A post-install error can leave the new build in place; read the reported paths and recovery message.
 
@@ -25,10 +31,19 @@ logicly project [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                         |
-| -------- | ----------------------------------------------------------------------------------- |
-| `remove` | Take a project out of the register, which is what undoes an explode. Its tree stays |
-| `sim`    | Rebuild a generated Echo simulation project from its registered parent              |
+| Name     | Description                                                                              |
+| -------- | ---------------------------------------------------------------------------------------- |
+| `list`   | List the registered projects: each source project, with those derived from it beneath it |
+| `remove` | Take a project out of the register, which is what undoes an explode. Its tree stays      |
+| `sim`    | Rebuild a generated Echo simulation project from its registered parent                   |
+
+## project list
+
+```text
+logicly project list [OPTIONS]
+```
+
+List the registered projects: each source project, with those derived from it beneath it
 
 ## project remove
 
@@ -61,9 +76,9 @@ Rebuild a generated Echo simulation project from its registered parent
 
 ### Arguments
 
-| Name       | Description                      |
-| ---------- | -------------------------------- |
-| `<PARENT>` | Registered production controller |
+| Name       | Description                                                                          |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `<PARENT>` | Registered production controller, or a simulation project to rebuild as it was built |
 
 ### Options
 

@@ -57,6 +57,8 @@ In a workspace, with no name, `show` prints the standard the workspace carries a
 
 A copy checked out with Windows line endings is not edited: line endings are read as LF.
 
+`logicly check` says the same beside the standard's name in its rules section, as `under the standard plant 1, whose copy was edited since plant 1 was applied`. An edited copy, one that differs from your library's under the same version, or one your library does not hold, is a `rules.standard-copy` finding naming each rule setting that differs, such as `unused-tag off, was info`: it informs under the default profile and fails under `strict`. A version names one text, so rewriting the digest `logicly.yaml` records does not make an edit a new version. `check.severities` and `check.suppress` in `logicly.yaml` cannot change it: to keep an edit, make it a new version of the standard. A copy behind or newer than your library's is only said. On a CI runner, which has no library, the check still finds an edit, comparing the copy with the one at the baseline, and says how the copy stands against a library is not known, which fails nothing.
+
 ## Change a standard
 
 A version names one text, so a change is a new version.
@@ -99,10 +101,9 @@ The Review page's **Rules** step links to it.
 
 ![The Standard page: the standard the workspace carries, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
 
-**Settings**, then **Standards**, lists each workspace the server holds with the standard it carries and how its copy stands, and each standard in the server's library with its version.
-A workspace's name opens its Standard page.
-
-![The Standards settings: each workspace's standing, and the library](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standards.png)
+On the [list of workspaces](Workspaces-and-projects#add-another-project), each workspace's header names the standard it carries and how its copy stands against the server's library, such as **Behind** where the library holds a later version.
+The standard's name opens its Standard page. A workspace that follows the existing code says nothing there.
+`logicly standard list` lists the standards in your library.
 
 The viewer shows standards and changes none.
 To change one, edit its files or ask your agent, as [Change a standard](#change-a-standard) describes; a workspace takes a new version up with `logicly standard apply <name>`, and you commit the copy.

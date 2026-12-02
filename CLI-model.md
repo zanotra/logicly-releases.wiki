@@ -45,3 +45,5 @@ Write a model whose io is what the simulation's mapping routine copies, a table 
 | `--project <PROJECT>` | The simulation project of a harness of one controller (default: the harness's, else the only simulation registered). A system's are its controllers' |
 | `--layout <LAYOUT>`   | The layout the model plays, as the harness names it (default: its only one)                                                                          |
 | `--out <OUT>`         | Where to write the model; an existing file is refused [default: plant.py]                                                                            |
+
+[All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

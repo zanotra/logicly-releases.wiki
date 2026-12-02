@@ -78,6 +78,13 @@
             "null"
           ]
         },
+        "specs_digest": {
+          "description": "Of a `test` section: the digest of the spec files its specs were read from, each spec and\neach fragment its uses name, since a spec is no part of the tree its section is of.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "tree_hash": {
           "type": "string"
         },
@@ -212,7 +219,7 @@
     "SchemaVersion": {
       "description": "The version of this schema the report was written to; a reader refuses one it does not know, naming both.",
       "type": "integer",
-      "const": 2
+      "const": 3
     },
     "Scope": {
       "description": "What a suppression addresses: a rung inline, a routine or a tag in the workspace file, or its\nkind workspace-wide.",

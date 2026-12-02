@@ -20,15 +20,16 @@ Import a project, review its ladder, check changes and test behavior on an emula
 
 ## Connect and test
 
-| I want to...                           | Read                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Connect a controller or emulator       | [Targets](Targets), [Live tags](Live-tags)                               |
-| Use Studio or Echo on another computer | [Windows engine](Windows-engine)                                         |
-| Verify or download a project           | [Studio operations](Studio-operations)                                   |
-| Create an Echo controller              | [Echo controllers](Echo-controllers)                                     |
-| Test a project without physical I/O    | [Simulation projects](Simulation-projects), [Plant models](Plant-models) |
-| Check behavior with repeatable tests   | [Run tests](Run-tests), [Results and history](Results-and-history)       |
-| Run specs on Echo from CI              | [Run specs in CI](Run-specs-in-CI)                                       |
+| I want to...                           | Read                                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Connect a controller or emulator       | [Targets](Targets), [Live tags](Live-tags)                                                         |
+| Use Studio or Echo on another computer | [Windows engine](Windows-engine)                                                                   |
+| Verify or download a project           | [Studio operations](Studio-operations)                                                             |
+| Create an Echo controller              | [Echo controllers](Echo-controllers)                                                               |
+| Test a project without physical I/O    | [Simulation projects](Simulation-projects), [Plant models](Plant-models), [Plant view](Plant-view) |
+| Check behavior with repeatable tests   | [Run tests](Run-tests), [Results and history](Results-and-history)                                 |
+| Test how the program meets a fault     | [Break a plant with an action](Break-a-plant-with-an-action)                                       |
+| Run specs on Echo from CI              | [Run specs in CI](Run-specs-in-CI)                                                                 |
 
 ## Reference
 
@@ -56,7 +57,7 @@ Import a project, review its ladder, check changes and test behavior on an emula
 You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
 Logicly does not include Rockwell software or licenses.
 
-This guide covers **Logicly 0.20.0**. Screenshots show that release running generic examples.
+This guide covers **Logicly 0.21.0**. Screenshots show that release running generic examples.
 Python scripts written for 0.8.1 need [migrating to the 0.9.0 SDK](Python-automation#migrate-from-the-081-sdk).
 Use `logicly --version` to check your installation.
 

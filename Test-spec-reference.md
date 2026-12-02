@@ -6,18 +6,18 @@ Download the [spec schema](https://raw.githubusercontent.com/wiki/zanotra/logicl
 
 ## Document fields
 
-| Field           | Required | Meaning                                                                           |
-| --------------- | -------- | --------------------------------------------------------------------------------- |
-| `version`       | Yes      | `1` or `2`. Use `2` for names, fragments, `require`, `capture`, `restore` or asks |
-| `description`   | No       | Plain-language purpose, shown in reports                                          |
-| `defaults`      | No       | Default assertion window and polling interval                                     |
-| `each`          | No, v2   | Named value lists. Runs one case per combination                                  |
-| `require`       | No, v2   | List of conditions checked once before any case writes                            |
-| `restore`       | No, v2   | Defaults to `true`. `false` leaves changes in place                               |
-| `attended`      | No, v2   | `true` for a spec a person takes part in. Only an attended run runs it            |
-| `drives`        | No, v2   | Tags the person drives. Models leave them alone while the spec runs               |
-| `preconditions` | No       | Steps that establish the starting state                                           |
-| `steps`         | Yes      | One or more test steps                                                            |
+| Field           | Required | Meaning                                                                                 |
+| --------------- | -------- | --------------------------------------------------------------------------------------- |
+| `version`       | Yes      | `1` or `2`. Use `2` for names, fragments, `require`, `capture`, `restore`, `do` or asks |
+| `description`   | No       | Plain-language purpose, shown in reports                                                |
+| `defaults`      | No       | Default assertion window and polling interval                                           |
+| `each`          | No, v2   | Named value lists. Runs one case per combination                                        |
+| `require`       | No, v2   | List of conditions checked once before any case writes                                  |
+| `restore`       | No, v2   | Defaults to `true`. `false` leaves changes in place                                     |
+| `attended`      | No, v2   | `true` for a spec a person takes part in. Only an attended run runs it                  |
+| `drives`        | No, v2   | Tags the person drives. Models leave them alone while the spec runs                     |
+| `preconditions` | No       | Steps that establish the starting state                                                 |
+| `steps`         | Yes      | One or more test steps                                                                  |
 
 Unknown fields are refused. The spec never names its target or models; select the target when running it.
 Version 1 uses the same basic steps and always restores.
@@ -39,17 +39,18 @@ Time is controller time, stepped on supported Echo runs and wall time elsewhere.
 
 Every entry has exactly one action:
 
-| Action         | Example                                   | Meaning                                                                                                  |
-| -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `set`          | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                                                   |
-| `expect`       | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                                                              |
-| `wait`         | `wait: 500ms`                             | Delay                                                                                                    |
-| `capture`, v2  | `capture: { before: Count }`              | Read values once for later use as `$before`                                                              |
-| `use`, v2      | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters                                       |
-| `ask`, v2      | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person)                                |
-| `mode`, v2     | `mode: program`                           | Turn the key to Run or Program. Echo only, see [Restart an Echo controller](#restart-an-echo-controller) |
-| `power`, v2    | `power: cycle`                            | Turn the controller off and on. Echo only                                                                |
-| `download`, v2 | `download: Line`                          | Load a registered project. Echo only                                                                     |
+| Action         | Example                                   | Meaning                                                                                                         |
+| -------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `set`          | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                                                          |
+| `expect`       | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                                                                     |
+| `wait`         | `wait: 500ms`                             | Delay                                                                                                           |
+| `capture`, v2  | `capture: { before: Count }`              | Read values once for later use as `$before`                                                                     |
+| `do`, v2       | `do: jam`                                 | Run an action of the harness's models; optional `with` gives its arguments. See [Run an action](#run-an-action) |
+| `use`, v2      | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters                                              |
+| `ask`, v2      | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person)                                       |
+| `mode`, v2     | `mode: program`                           | Turn the key to Run or Program. Echo only, see [Restart an Echo controller](#restart-an-echo-controller)        |
+| `power`, v2    | `power: cycle`                            | Turn the controller off and on. Echo only                                                                       |
+| `download`, v2 | `download: Line`                          | Load a registered project. Echo only                                                                            |
 
 `preconditions` accepts the same step grammar as `steps`.
 A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
@@ -310,6 +311,38 @@ controller. While it runs, models drop their writes to each tag in `drives` and 
 everything else. On hardware only the case's own writes are restored, so the run says the
 person's may remain and exits 2.
 
+## Run an action
+
+A `do` step runs an action a model of the harness declares: a jam, an item taken off by hand, the
+air lost. [Plant models](Plant-models#actions) says how a model declares one.
+
+```yaml
+each:
+  station: [4, 6]
+preconditions:
+  - use: stacking/fragments/plant-ready.yaml
+  - do: jam
+    with: { station: $station }
+steps:
+  - do: keep_feeding
+    with: { on: true }
+  - expect: { Stn04.AlmNoHold: 1 }
+    within: 300s
+```
+
+- `with` gives every parameter the action takes, each of its type and inside its range or choices,
+  and no other. An action with no parameter takes no `with`.
+- An argument is a literal or an `each` value. A capture is refused: an action's arguments are
+  settled before the case runs.
+- The action runs between two controller scans and takes no controller time. What it writes lands
+  before the next step, on each controller of a system as a model's tick writes it.
+- A `set` of a word and an action that writes one bit of it land in the order the steps run: the
+  later write wins for that bit, and the other bits keep what the earlier one wrote.
+- A refused action, or one that throws, is the case's error.
+- Models run only on Echo, so a spec with a `do` step runs only there.
+
+The report shows the step as `do jam (station=4)`.
+
 ## Restore
 
 `restore: true` is the default, including on a failed or cancelled case.
@@ -334,16 +367,35 @@ steps:
   - expect: { Recipe.Loaded: 0 }
 ```
 
-| Step             | What it does                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `mode: run`      | Turns the key switch to Run and back to Remote, then waits until the controller answers in Run. Its first scan runs.               |
-| `mode: program`  | The same, to Program.                                                                                                              |
-| `power: cycle`   | Turns the controller off and on. It keeps its program and tag values, starts in the mode it was in, and runs its first scan again. |
-| `download: Line` | Loads the workspace's registered project `Line`, as `logicly download` would. The controller must be in Program.                   |
+| Step             | What it does                                                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode: run`      | Turns the key switch to Run, waits until the controller is in Run, and turns it back to Remote. The controller stays in Run with its key in Remote, so a later `mode` or `download` is not refused by the key. Its first scan runs. |
+| `mode: program`  | The same, to Program.                                                                                                                                                                                                               |
+| `power: cycle`   | Turns the controller off and on. It keeps its program and tag values, starts in the mode it was in, and runs its first scan again.                                                                                                  |
+| `download: Line` | Loads the workspace's registered project `Line`, as `logicly download` would. The controller must be in Program.                                                                                                                    |
 
 Each step has a pass or fail, is in the report and the run record with the mode the controller
 answered in, and, for a download, the revision it loaded. The case's snapshot restore puts the mode,
 the program and every value back afterwards, so such a spec cannot say `restore: false`.
+
+### A plant across a restart
+
+A `power: cycle` or a download takes none of the case's time. The plant stands still while the
+controller restarts and resumes where it stood, and the next step moves plant and controller
+together again, so two runs stay comparable tick for tick. A `mode` step is stepped through the
+case's pauses, and the models tick through it as through a `wait`.
+
+The controller itself runs unstepped across a cycle, about 14 s on the Echo box when these steps
+were written, on inputs that do not change: logic that times a sensor or a feedback may fault in
+those seconds. It comes back on the PC's clock. After the run's snapshot restore the controller's
+clock is the snapshot's, so that jump is the wall time since the snapshot was recorded, hours or
+days. The case's times leave the jump out: its waits and windows, the time each step took, the
+case's `took` line and a model's `timeSeconds` go on from where they stood. The controller's own
+clock, as its logic reads it, is on the PC's time after the restart, so it no longer matches the
+case's.
+
+A plant writes a wired tag only when its value changes, so a value the controller lost across a
+restart (a download resets every tag to the project's) stays lost until the plant's value changes.
 
 The run checks a download's project before it starts: one that is not registered or that the iron
 rule refuses stops the run with nothing changed. The download goes through an engine that can
@@ -387,14 +439,15 @@ preconditions:
     with: { motor: Motor }
 ```
 
-| Fragment field | Required | Meaning                                     |
-| -------------- | -------- | ------------------------------------------- |
-| `version`      | Yes      | `2`                                         |
-| `description`  | No       | Sequence purpose                            |
-| `params`       | No       | Names supplied by each `use`                |
-| `steps`        | Yes      | One or more `set`, `expect` or `wait` steps |
+| Fragment field | Required | Meaning                                                  |
+| -------------- | -------- | -------------------------------------------------------- |
+| `version`      | Yes      | `2`                                                      |
+| `description`  | No       | Sequence purpose                                         |
+| `params`       | No       | Names supplied by each `use`                             |
+| `steps`        | Yes      | One or more `set`, `expect`, `wait`, `do` or `use` steps |
 
-A fragment has no `each`, `capture`, `require`, `restore`, `defaults`, preconditions or nested `use`.
+A fragment has no `each`, `capture`, `require`, `restore`, `defaults` or preconditions.
+It may `use` another fragment, passing its own parameters on, but never itself, directly or through another. A fragment puts at most 1000 steps in a spec, the steps of the fragments it uses counted.
 It has no independent verdict.
 
 The `use` path starts at the workspace root and must contain only named relative path components, with no leading `/`, `.` or `..`.
@@ -410,6 +463,7 @@ A fragment inside a spec root is refused because the Tests view would otherwise 
 `logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol, in its controller's project.
 Where the harness names [layouts](Plant-layouts), it checks each layout and the models' wiring against it, and refuses a `set`, in a step, a precondition, a fragment or the harness's [start state](Files-and-configuration#start-state) reset, that writes a word a model's wiring writes, or a bit of one: the model writes that word whole every turn it changes, so drive the device through its control instead.
 The wiring check loads the models, so it needs scripting; without it, the coverage statement says the wiring went unchecked. A run, whose models need scripting, checks it before it holds anything.
+It checks each `do` step's action and arguments against what the harness's models declare, at the step's line, and at the `use` for a fragment's step. That too loads the models; without scripting, or where they did not load, the coverage statement says the actions went unchecked.
 It checks known comparator types for captures and live tag operands.
 It does not fully resolve member paths, array bounds or all literal values against tag types.
 Only execution checks whether the controller can answer those addresses and meet the conditions in time.

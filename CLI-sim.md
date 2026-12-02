@@ -34,10 +34,10 @@ logicly sim <COMMAND>
 
 ### Options
 
-| Name                             | Description                                                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--target <[CONTROLLER=]TARGET>` | Which registered target (default: the one registered); for a system, each controller's as <controller>=<target> (default: the target of the controller's own name) |
-| `--plant`                        | Say each frame a model's line publishes: one line per frame given, at most one per model per tick                                                                  |
+| Name                             | Description                                                                                                                                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--target <[CONTROLLER=]TARGET>` | Which registered target (default: the one registered); for a system, each controller's as &lt;controller&gt;=&lt;target&gt; (default: the target of the controller's own name)                           |
+| `--plant`                        | Say each frame a model's line publishes, as the Plant view would draw it: one line per frame given, at most one per model per tick, then one of the tags the tick carries for its lamps, pairs and wires |
 
 ## sim list
 
@@ -63,8 +63,8 @@ Follow a sim another client started, printing its lines as logicly sim does, unt
 
 ### Options
 
-| Name      | Description                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------- |
-| `--plant` | Say each frame a model's line publishes: one line per frame given, at most one per model per tick |
+| Name      | Description                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--plant` | Say each frame a model's line publishes, as the Plant view would draw it: one line per frame given, at most one per model per tick, then one of the tags the tick carries for its lamps, pairs and wires |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

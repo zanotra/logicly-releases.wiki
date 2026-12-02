@@ -12,7 +12,7 @@ logicly project sim Conveyor --name ConveyorSim --processor controllogix-5580 --
 ```
 
 Choose a processor and revision supported by your Echo installation.
-The command registers `ConveyorSim`, creates its tree under `.logicly/derived/`, exports its L5X and reports added, changed and removed file counts.
+The command registers `ConveyorSim` in `.logicly/derived/projects.json`, which stays on your machine so the build never changes the committed register, creates its tree under `.logicly/derived/`, exports its L5X and reports added, changed and removed file counts. `logicly project sim ConveyorSim` rebuilds it as it was built.
 Inspect the generated tags and I/O mapping before loading the copy:
 
 ```sh

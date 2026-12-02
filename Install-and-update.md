@@ -11,7 +11,7 @@ You do not need to install Python, Node.js or .NET first.
 curl -fsSL https://github.com/zanotra/logicly-releases/releases/latest/download/install.sh | sh
 ```
 
-Logicly goes in `/Applications`, or in `~/Applications` if your account cannot write to `/Applications`. Open a new terminal for `logicly` to be on your PATH.
+Logicly goes in `/Applications`, or in `~/Applications` if your account cannot write to `/Applications`. To put it in another folder, set `LOGICLY_APPLICATIONS` to that folder; an app already in `/Applications` is then left as it is. Open a new terminal for `logicly` to be on your PATH.
 
 **Windows 11, in PowerShell**
 
@@ -73,7 +73,7 @@ GitHub's **Source code** archives are not installers.
 Check a manual download with `sha256sum <file>` on Linux, `shasum -a 256 <file>` on macOS, or `Get-FileHash <file> -Algorithm SHA256` in PowerShell.
 Compare the result with that release's `checksums.txt`.
 
-For a standalone archive, extract it and keep everything it holds together: `logicly`, `Logicly.Engine` and the scripting kit, `logicly-scripting-<platform>.tar`.
+For a standalone archive, extract it and keep everything it holds together: `logicly`, `Logicly.Engine`, the PLC library the engine reads tags through (`libplctag.so` on Linux, `libplctag.dylib` on macOS, `plctag.dll` on Windows) and the scripting kit, `logicly-scripting-<platform>.tar`.
 The two executables' filenames end in `.exe` on Windows. Add their directory to PATH.
 
 Both the archive and the desktop app carry the scripting kit. Logicly prepares scripting from it by itself the first time it starts, with no download, so it works offline.
@@ -87,6 +87,7 @@ Set these environment variables before running the install command when needed:
 | `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`. Ignored where `LOGICLY_DOWNLOAD_BASE` is set |
 | `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                                           |
 | `LOGICLY_INSTALL`       | Root of a CLI installed alone. Executables go in its `bin` directory                      |
+| `LOGICLY_APPLICATIONS`  | macOS: the folder the app goes in, made if missing, in place of `/Applications`           |
 | `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`                                   |
 | `LOGICLY_DOWNLOAD_BASE` | Mirror holding one release's assets, used in place of the release                         |
 | `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself                           |
@@ -104,7 +105,7 @@ Set these environment variables before running the install command when needed:
 
 **Windows engines with the server:** where a Windows engine is enrolled, the viewer's **Update** first lists what the update covers: the server, then each engine.
 A connected engine is checked, and is updated to the same release once the server is back; uncheck it to leave that box as it is.
-An engine busy with a run, an arm or a Studio operation starts unchecked, with the reason. One not connected cannot be included; update it from its target once it is back.
+An engine busy with a run, an arm or a Studio operation starts unchecked, with a line for each thing to end first and since when, such as **Held by run 20261026-213339-ab12 in plant since 26 Oct, 21:33**. One not connected cannot be included; update it from its target once it is back.
 After you confirm, the dialog shows a row for the server and each engine, with a bar while each downloads. It says **Server restarting, reconnecting** while the server is away and picks the rows up again from the server once it answers, including after a page reload.
 Closing the dialog leaves the update running; the update card sums it up in a line and links back to it.
 In the desktop app the app's own update follows the list, and the engines' rows resume when the window opens again.

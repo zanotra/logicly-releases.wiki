@@ -49,14 +49,19 @@ Each layer writes its own section. Read a section's `checked` and `not checked` 
 | `rules`    | The whole project against the [standard](Standards)'s rule settings, counting what the change introduced      |
 | `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
 
-A validation finding leaves `rules` and `test` not run, so fix it first. `changes` still runs, so you see what moved beside what is wrong.
+A validation finding leaves `rules` and `test` not run, so fix it first. One [Studio accepted](Validate-and-export#findings-studio-accepted) is a warning marked `accepted` instead, which no suppression silences, and leaves them to run. `changes` still runs, so you see what moved beside what is wrong.
 
-To run the specs, start the daemon and name a target:
+To run the specs, start the daemon, load this tree onto the target, and name it:
 
 ```sh
 logicly start
+logicly target mode --target echo --set program
+logicly download --project Conveyor --target echo
+logicly target mode --target echo --set run
 logicly check --target echo
 ```
+
+The specs check a tree only on a target whose last load logicly recorded is of that tree, since their cases run on the program the target holds. Where the target was last loaded with another tree, or nothing records a load onto it, no case runs, and `test` fails under every profile with one `test.load` result naming the load and the `logicly download` that fixes it. A target loaded outside logicly, from Studio or by another checkout, has no recorded load, so its check fails this way until logicly downloads to it.
 
 `check` exits `0` when the report passes or only warns, `1` when it fails, and `2` when no check could be made. See [check](CLI-check).
 
@@ -67,10 +72,12 @@ logicly check --target echo
 | Result                                             | `default`      | `strict`                                                              |
 | -------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
 | A validation finding                               | fail           | fail                                                                  |
+| A validation finding Studio accepted               | warn, exit `0` | fail                                                                  |
 | A validation warning, such as a bit two OTEs write | warn, exit `0` | fail                                                                  |
 | A rule's finding at `error`                        | fail           | fail                                                                  |
 | A rule's finding at `warning`                      | warn, exit `0` | fail                                                                  |
 | A spec case that failed                            | fail           | fail                                                                  |
+| A target not loaded with this tree                 | fail           | fail                                                                  |
 | A layer not run                                    | warn, exit `0` | fail, where `logicly.yaml` asks for that layer and no flag skipped it |
 
 `check.target` asks for `test`. A rule's finding at `info` only informs. A section shows a severity the profile, `logicly.yaml` or the baseline changed, such as `(warning raised to error by profile strict)`.
@@ -91,7 +98,9 @@ The viewer and every other command still stop nothing on a validation warning, w
 | `rung-comment`             | A rung with no comment: every rung, or with `rungs: writing-shared` each that writes a tag another program reads | warning, where named |
 | `differs-between-projects` | An add-on instruction or data type that another project of the workspace holds differently                       | warning              |
 
-The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing. Outside git, every finding counts.
+The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing.
+
+With nothing to measure against, every finding counts at its own severity, under every profile. That is so outside git, and wherever the baseline cannot be honoured: on the base branch itself, with no base branch or no history shared with it, a picked commit that is gone, or a last load no commit reproduces. HEAD would only stand in there, and a clean tree's every finding is one HEAD already had. `changes` is not run, saying why, so a check on `main` reads warn, never pass. To count only what is not committed yet, ask for HEAD: `--base HEAD`, `check.baseline: head`, or **Uncommitted changes** in the viewer.
 
 `unused-tag` only informs, since an HMI or a message may read a tag no logic names. A write through an index that is a tag, or by an instruction logicly does not know, never counts as a conflict.
 
@@ -180,5 +189,7 @@ Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name
 | `changes.tag`                     | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                                              |
 | `rules.<rule>`                    | `rules`    | the standard's         | A finding of one of logicly's rules: see [Rules](#rules)                                                |
 | `rules.own.<rule>`                | `rules`    | the standard's         | A finding of a rule the standard defines, saying what its `says` says                                   |
+| `rules.standard-copy`             | `rules`    | info; error if strict  | The copy of the standard edited, differing from your library's, or not in it: no override names it      |
 | `test.case`                       | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails                                 |
 | `test.spec`                       | `test`     | error                  | A spec that does not validate, so no case ran                                                           |
+| `test.load`                       | `test`     | error                  | The target's last load is of another tree, or none is recorded, so no case ran                          |

@@ -23,7 +23,9 @@ Click **Review** on the activity rail. The page opens as a tab.
 
 Validate, Changes and Rules are read again whenever the tree or the baseline changes.
 Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
+A spec, or a fragment one uses, edited since that check leaves the Specs step **Not run for these specs** until the next.
 While a check runs, each step waits, spins while its layer works, then shows its mark: pass, warn, fail or not run. The Specs step counts its cases as they settle; click it to watch the run.
+Specs check this tree only on a target whose last load logicly recorded is of it. Where the target was last loaded with another tree, or none is recorded, as for a target loaded from Studio, no case runs: the Specs step fails, says **Not this tree**, and the line under it names the load and the `logicly download` that fixes it.
 
 ![A check under way: Validate clean, Changes running and Specs waiting](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-steps.png)
 What each layer did not check is in the report `logicly check` prints and writes, not on the page.
@@ -40,11 +42,13 @@ A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag
 
 ![A rung that writes an undeclared tag: Validate fails, and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
-A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first.
+A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first. One [Studio accepted](Validate-and-export#findings-studio-accepted) is marked **Accepted**, counted apart in the Validate column, and blocks nothing.
 
 A rule's finding sits on the row of the tag or routine it is about, in the Rules column, and says what the rule found. One the baseline already had is a note, so an older project shows its findings without failing the change; one the change brought in counts at the severity the [standard](Standards) gives it. See [Rules](Check-a-change#rules).
 
 ![A latch the change added that nothing unlatches: Rules warns on the tag's row](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-rule.png)
+
+A copy of the standard edited in the workspace, differing from your library's, or one your library does not hold, is said under the **Rules** step, beside its **Standard** link, naming each rule setting that differs. See [Standards](Standards#check-whether-a-workspace-is-up-to-date).
 
 Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
 
@@ -81,7 +85,9 @@ Baseline rungs are historical pictures and have no live values.
 
 ## Choose what to compare
 
-On a branch, the page shows everything the branch changed since it left the base branch, as a pull request would: commits and uncommitted edits alike. On the base branch itself, it shows uncommitted changes.
+On a branch, the page shows everything the branch changed since it left the base branch, as a pull request would: commits and uncommitted edits alike.
+
+On the base branch itself there is no change to measure, so **Changed** says why, and every finding counts, as `logicly check` counts it there. Click **Show uncommitted changes** beside it to compare what is not committed yet. The project tree and a routine's ladder still mark your uncommitted edits: they show what differs from the last commit, while the page's report counts what a change introduced, and on the base branch there is none until you ask for uncommitted changes.
 
 To show something else, click **Changes since main** beside the branch on the Review page, or the arrow beside the branch in the status bar.
 
@@ -99,7 +105,7 @@ To show something else, click **Changes since main** beside the branch on the Re
 ![The branch's commits, searched by subject](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-baseline-commits.png)
 
 The choice is shared by the workspace and survives a daemon restart.
-If Git cannot find what you chose, the page shows uncommitted changes and the picker says why.
+If Git cannot find what you chose, the tree marks uncommitted changes, the picker says why, and the page compares nothing until you choose again.
 A last load made from dirty files cannot be reproduced by a commit.
 
 ## Open other changes
