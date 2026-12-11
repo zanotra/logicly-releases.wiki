@@ -63,7 +63,7 @@ Quitting Logicly ends every terminal. A browser viewer has none.
 
 **Open at login** and notifications start off; the rest start on. **Show the window** is for a login launch alone: opening Logicly yourself always shows the window, and `logicly start` brings up the icon alone. **Reachable from other computers** applies the next time the app starts the daemon; Windows engines need it on. A browser's **Settings > General** has the notifications switch and updates alone.
 
-Stopping cancels active tests, ends simulations and drops interactive arms.
+Stopping cancels active tests, ends sessions and drops interactive arms.
 Allow controller work to finish before stopping or replacing an installation.
 
 ## Open the browser viewer
@@ -95,6 +95,6 @@ The `logicly` on your PATH is the app's own, so it updates with the app.
 - **macOS:** quit Logicly, move it from its folder (Applications, or the one `LOGICLY_APPLICATIONS` named) to the Trash, and delete `~/.local/bin/logicly`.
 - **Linux:** quit Logicly, then run `sudo apt-get remove logicly`.
 
-Uninstalling keeps your projects and the daemon's configuration. To uninstall a CLI installed alone, see [Install and update](Install-and-update#install-the-command-line-tool-alone).
+Uninstalling keeps your projects, the daemon's configuration and the app's settings, all in `~/.logicly` on macOS and Linux and in `%APPDATA%\logicly` on Windows; see [Files and configuration](Files-and-configuration#per-user-locations). To uninstall a CLI installed alone, see [Install and update](Install-and-update#install-the-command-line-tool-alone).
 
 [Install and update](Install-and-update) · [Settings and shortcuts](Settings-and-shortcuts)

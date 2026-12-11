@@ -15,6 +15,11 @@ Reviewed by: a controls engineer, before the line standard's first version
 - Casing and separators: PascalCase, no separators.
 - Prefixes or suffixes that carry meaning: `Bypass` ends a tag that overrides an interlock.
 
+## Shared definitions
+
+- Add-on instructions and data types: from the `Library` project, as released in
+  https://github.com/example/plc-library. Change one there, never in a line's own copy.
+
 ## Program and routine structure
 
 - Program breakdown: one program per job, `MainProgram` for the line and `Diagnostics` for its

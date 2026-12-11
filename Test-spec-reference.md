@@ -88,6 +88,7 @@ With neither, `defaults.within` applies.
 `within` succeeds on the first sample where all conditions match.
 `holds` requires them to match at every sample for the full duration.
 A shorter-than-poll event can be missed.
+`within: 0ms` checks once, on the tick the step is reached: a [recorded session's draft](Plant-models#record-a-session-into-a-spec) writes each mark so, since its run reads the tick the mark was taken on.
 
 ### Sample every millisecond
 
@@ -320,7 +321,7 @@ air lost. [Plant models](Plant-models#actions) says how a model declares one.
 each:
   station: [4, 6]
 preconditions:
-  - use: stacking/fragments/plant-ready.yaml
+  - use: tests/fragments/plant-ready.yaml
   - do: jam
     with: { station: $station }
 steps:
@@ -371,7 +372,7 @@ steps:
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mode: run`      | Turns the key switch to Run, waits until the controller is in Run, and turns it back to Remote. The controller stays in Run with its key in Remote, so a later `mode` or `download` is not refused by the key. Its first scan runs. |
 | `mode: program`  | The same, to Program.                                                                                                                                                                                                               |
-| `power: cycle`   | Turns the controller off and on. It keeps its program and tag values, starts in the mode it was in, and runs its first scan again.                                                                                                  |
+| `power: cycle`   | Turns the controller off and on. It keeps its program, starts in the mode it was in, and runs its first scan again. Its tag values are as Echo brings them back: see [A plant across a restart](#a-plant-across-a-restart).         |
 | `download: Line` | Loads the workspace's registered project `Line`, as `logicly download` would. The controller must be in Program.                                                                                                                    |
 
 Each step has a pass or fail, is in the report and the run record with the mode the controller
@@ -385,17 +386,39 @@ controller restarts and resumes where it stood, and the next step moves plant an
 together again, so two runs stay comparable tick for tick. A `mode` step is stepped through the
 case's pauses, and the models tick through it as through a `wait`.
 
-The controller itself runs unstepped across a cycle, about 14 s on the Echo box when these steps
-were written, on inputs that do not change: logic that times a sensor or a feedback may fault in
-those seconds. It comes back on the PC's clock. After the run's snapshot restore the controller's
+The controller itself runs unstepped across a cycle, on inputs that do not change: logic that
+times a sensor or a feedback may fault in those seconds. Over fifty cycles of one case on the Echo
+box, most came back in about 4 s (2.2 s to 4.8 s) with every tag as it was, and 7 took about 14 s
+and came back with every tag read, the program's as well as the plant's, as at the case's start:
+whether from the run's snapshot or the project's own values, the tags read cannot tell, and which
+way a cycle goes is Echo's: the same case, run alike, took either. It comes back on the PC's clock. After the run's snapshot restore the controller's
 clock is the snapshot's, so that jump is the wall time since the snapshot was recorded, hours or
 days. The case's times leave the jump out: its waits and windows, the time each step took, the
 case's `took` line and a model's `timeSeconds` go on from where they stood. The controller's own
 clock, as its logic reads it, is on the PC's time after the restart, so it no longer matches the
 case's.
 
-A plant writes a wired tag only when its value changes, so a value the controller lost across a
-restart (a download resets every tag to the project's) stays lost until the plant's value changes.
+The controller may come back without what the plant wrote: a download resets every tag to the
+project's, and a power cycle can too. So once the controller answers from any `mode`, `power` or
+`download` step, and before the next step moves it, each model writes again what it owns (every
+word its wiring writes, and each tag it declares), at the value it last wrote. The step answers only
+once those writes have landed, so an `expect` straight after it reads the plant's words as they
+stood, and what the program makes of them after its next scan. The controller is then read again,
+so an action before the next tick reads every model's words back.
+
+The rewrite puts back what the models own, and nothing else: neither the program's own tags (a
+count, a latch, a value its logic worked out) nor what an earlier `set` of the spec wrote. After a
+power cycle, expect only what a model owns, or what the program works out again from it. A spec
+that reads the program's own state after a cycle may pass one run and fail the next. A tag a model writes but does not
+own, such as a button the logic clears, is not written again unless the model's `restarted` does it,
+and a tag an attended spec `drives` is left to the person: see
+[Restarts](Python-model-reference#restarts). A `set` of a tag a model owns lasts only until the next
+restart, which writes the model's value again; set it through one of the model's actions (`do`) to
+keep it. A model that cannot write its words again (one that raises, a refused or unconfirmed write, a turn
+past its deadline, a host that has ended) makes the case `error`, naming the restart:
+`model tank threw: in its restart turn after the power cycle: ...`. So does a read of the
+controller after the restart that fails: `the models' tags could not be read after the power cycle:
+...`.
 
 The run checks a download's project before it starts: one that is not registered or that the iron
 rule refuses stops the run with nothing changed. The download goes through an engine that can

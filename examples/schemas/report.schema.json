@@ -219,15 +219,15 @@
     "SchemaVersion": {
       "description": "The version of this schema the report was written to; a reader refuses one it does not know, naming both.",
       "type": "integer",
-      "const": 3
+      "const": 4
     },
     "Scope": {
-      "description": "What a suppression addresses: a rung inline, a routine or a tag in the workspace file, or its\nkind workspace-wide.",
+      "description": "What a suppression addresses: a rung in its comment, a routine or a tag in the workspace's\nsuppressions file, or its kind in the whole project the report is of.",
       "oneOf": [
         {
           "type": "string",
           "enum": [
-            "workspace"
+            "project"
           ]
         },
         {
@@ -353,7 +353,7 @@
           "$ref": "#/$defs/Scope"
         },
         "source": {
-          "description": "Where it was written: a rung's comment, or the workspace file.",
+          "description": "Where it was written: a rung's comment, or the workspace's suppressions file.",
           "type": "string"
         }
       },

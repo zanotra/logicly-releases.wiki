@@ -22,6 +22,9 @@ logicly target probe echo
 Replace `192.0.2.10` with the controller's reachable address and `studio` with your enrolled engine name.
 For the local engine, omit `--via` entirely.
 
+Registering a target writes it to `.logicly/targets.json`, which the team shares through Git.
+An Echo controller made with **New Echo controller** or `logicly echo create` is registered on this machine alone, in `.logicly/state/targets.json`, unless it is created with `--shared`. Registering one of those again moves it to `.logicly/targets.json`. See [Target register](Files-and-configuration#target-register).
+
 Repeat `--via` to name more than one engine, in order. Tag reads, writes and arms go through the
 first. A download, a mode change and **Correlate** go through the first that has Studio. Echo's
 clock, its snapshots and test runs go through the first that has Echo. Where none listed can, the
@@ -72,6 +75,12 @@ Reading mode needs only tag connectivity. Changing mode needs Studio support and
 logicly target mode --target echo --set program
 logicly target mode --target echo --set run
 ```
+
+A target a run, a session or the daemon's own operation holds says so on its card, naming the
+holder. Its menu then disables what that hold refuses: **Download…** under any hold, and **Set to
+Run…**, **Set to Program…**, **Turn off** and **Key switch** under a test run or a session in
+lockstep. A session on the wall clock leaves those to you. See
+[Play the plant in a session](Plant-models#play-the-plant-in-a-session).
 
 ## An engine on another release
 

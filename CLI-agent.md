@@ -29,11 +29,11 @@ An Echo controller a connected agent holds back after a restart is listed under 
 
 Each piece of `work` has a `kind`, its `workspace` and `since`:
 
-| `kind`      | What it is                                             | Also carries                                                |
-| ----------- | ------------------------------------------------------ | ----------------------------------------------------------- |
-| `hold`      | Everything one run, sim or command holds on the engine | `by` (`run`, `sim` or `command`), `holder`, `targets`       |
-| `arm`       | An armed target                                        | `target`                                                    |
-| `operation` | A Studio job                                           | `noun` (such as `verification`), `project` where it has one |
+| `kind`      | What it is                                                 | Also carries                                                |
+| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `hold`      | Everything one run, session or command holds on the engine | `by` (`run`, `session` or `command`), `holder`, `targets`   |
+| `arm`       | An armed target                                            | `target`                                                    |
+| `operation` | A Studio job                                               | `noun` (such as `verification`), `project` where it has one |
 
 `upgrade` has the daemon offer the agent its own release, and follows the upgrade on stderr until the agent is back on that release, printing `upgraded <name> to Logicly <release>`, or fails saying why. The box fetches the release from the daemon, installs it and restarts its service or task. It is refused while the agent holds a target, is armed or runs a Studio job, naming that work, and for an agent that is not connected. An agent newer than the daemon is taken back to the daemon's release; to keep its release, upgrade the daemon instead. `--json` prints the agent as `list` gives it, once the upgrade is done.
 

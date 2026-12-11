@@ -186,6 +186,6 @@ The address of the page opens the preview, the same address ending in `#source` 
 The preview follows the file and its images as they are written.
 
 Run `logicly index` for a project summary and saved cross-reference index.
-Refresh it after edits before using positional rung references in scripts.
+Only that command writes the saved index, so run it again after edits before using positional rung references in scripts.
 
 [Inspection commands](CLI-inspect) · [References](References-and-rung-text) · [Live tags](Live-tags)

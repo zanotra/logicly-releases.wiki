@@ -1,11 +1,7 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/rules.schema.json
 format: 1
-name: line
 version: 1
 description: Conveyor lines written to one pattern
-shared:
-  add-on-instructions: https://github.com/example/plc-library
-  data-types: https://github.com/example/plc-library
 rules:
   unused-tag: warning
   tag-name:

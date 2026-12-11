@@ -18,6 +18,7 @@ Click **Review** on the activity rail. The page opens as a tab.
 | Checks                 | One step per layer: its mark and what it found, or **Not run** and why                             |
 | Changed                | One row per routine and tag the change touched, with a column per layer                            |
 | Not in this change     | What the layers said of objects the change did not touch                                           |
+| Suppressed elsewhere   | Each suppression that kept a finding from counting where no changed row shows it, with **Remove**  |
 | Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                       |
 | Specs                  | Each spec case, its verdict and the run that ran it                                                |
 
@@ -48,11 +49,24 @@ A rule's finding sits on the row of the tag or routine it is about, in the Rules
 
 ![A latch the change added that nothing unlatches: Rules warns on the tag's row](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-rule.png)
 
-A copy of the standard edited in the workspace, differing from your library's, or one your library does not hold, is said under the **Rules** step, beside its **Standard** link, naming each rule setting that differs. See [Standards](Standards#check-whether-a-workspace-is-up-to-date).
-
 Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
 
 ![Specs not run because no target is registered](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-no-target.png)
+
+## Allow a finding
+
+A rule's finding, or a validation warning, that you have decided does not count here can be allowed, with your reason:
+
+1. Open its row and click **Allow** at the end of the finding.
+2. Pick **Where** it holds: on the tag, in the routine, or anywhere in the project.
+3. Give the **Reason** a reviewer reads beside it, and, optionally, the last day it holds in **Until**.
+4. Click **Allow**.
+
+![Allowing a latch on the Motor tag, with its reason](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-allow.png)
+
+The finding stops counting, and its row says **1 suppressed**, the reason listed under it. The suppression is written to [`.logicly/suppressions.json`](Files-and-configuration#suppressions), which you commit with the change. For one rung alone, the dialog gives the line to put in the rung's comment instead. A validation error is never allowed: fix it.
+
+To take a suppression out, click **Remove** beside it: on its row, under **Suppressed elsewhere** for one held anywhere in the project or on an object the change did not touch, or under its rule on the [Standard](Standards) page. One a rung's comment writes is taken out by editing the comment. A project made from another follows that one's suppressions, so offers neither **Allow** nor **Remove**.
 
 ## Open a routine
 

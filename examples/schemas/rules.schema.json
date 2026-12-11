@@ -1,19 +1,14 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json",
-  "title": "logicly standard",
-  "description": "standard.yaml in a standard's folder, beside conventions.md: its name and version, where shared add-on instructions and data types come from, and its rule settings. See https://github.com/zanotra/logicly-releases/wiki/Standards. logicly refuses the file for what this schema refuses, each problem at its line.",
+  "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/rules.schema.json",
+  "title": "logicly standard rules",
+  "description": "rules.yaml in a standard's folder, beside conventions.md: its version and the rules logicly check runs. See https://github.com/zanotra/logicly-releases/wiki/Standards. logicly refuses the file for what this schema refuses, each problem at its line.",
   "type": "object",
   "properties": {
     "format": {
       "type": "number",
       "const": 1,
       "description": "The format of this file: 1."
-    },
-    "name": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-      "description": "The standard's name: lower case letters, digits and -."
     },
     "version": {
       "type": "number",
@@ -25,23 +20,6 @@
       "type": "string",
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
       "description": "What the standard is for, in a line."
-    },
-    "shared": {
-      "type": "object",
-      "properties": {
-        "add-on-instructions": {
-          "type": "string",
-          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "description": "Where the add-on instructions a project shares come from: a repository or a path."
-        },
-        "data-types": {
-          "type": "string",
-          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "description": "Where the data types a project shares come from: a repository or a path."
-        }
-      },
-      "additionalProperties": false,
-      "description": "Where the add-on instructions and data types a project shares with others come from."
     },
     "rules": {
       "type": "object",
@@ -129,7 +107,6 @@
   },
   "required": [
     "format",
-    "name",
     "version"
   ],
   "additionalProperties": false

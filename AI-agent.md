@@ -28,10 +28,10 @@ Install again after a Logicly upgrade: **Settings > Agents** marks a copy of the
 
 ## Set the standard the agent writes to
 
-With no standard in the workspace, the agent follows the program that is already there: it matches the naming, structure and comment style of the neighbouring routines.
+If the project has no assigned standard, or its standard leaves a choice open, the agent looks for applicable conventions in repository instructions, relevant skills, project or site docs, and sources you point it to. It matches neighbouring routines where that guidance is silent and asks you if conflicting sources leave the choice unclear.
 It writes no standard unless you ask for one.
 
-To hold it to a written standard, apply one to the workspace with `logicly standard apply`. Before it writes logic, the agent runs `logicly standard show`, which gives it the workspace's conventions and every rule `logicly check` will hold the project to, with each one's severity and options, so it knows the naming pattern before it names a tag.
+To hold it to a written standard, write the project to one with `logicly standard use`. Before it writes logic, the agent runs `logicly standard show`, which gives it the project's conventions, the documents they cite and every rule `logicly check` will hold the project to, with each one's severity and options, so it knows the naming pattern before it names a tag.
 See [Standards](Standards#what-a-check-holds-a-project-to).
 
 To write down what the program already does, ask for it:

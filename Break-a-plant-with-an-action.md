@@ -80,9 +80,17 @@ It loads the models to know their actions, so it needs scripting.
 
 ## 4. Run it by hand
 
-Start a sim of the target, then open the [Plant view](Plant-view#actions): each action is a button under its head.
+Open the [Plant view](Plant-view#sessions) and press **Start**: each action is a button under the session bar.
 Press **trip**. An action with a parameter asks for it first.
 
-There is no CLI command for an action: an agent writes a `do` step, or uses the bench.
+At the prompt, type the action as a step once the session is ready:
+
+```text
+$ logicly session --target echo
+...
+trip
+```
+
+An agent starts a session with `logicly session start` and gives it `logicly session send <id> trip`. Each action is recorded in the session's history with the controller's time it landed at.
 
 [Plant models](Plant-models) · [Test spec reference](Test-spec-reference#run-an-action) · [Plant view](Plant-view#actions)

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/logicly.schema.json",
   "title": "logicly workspace file",
-  "description": "logicly.yaml at a workspace's root: the harness its specs run with, what logicly check runs under, and the standard it is written to. See https://github.com/zanotra/logicly-releases/wiki/Files-and-configuration. logicly refuses the file for what this schema refuses, each problem at its line.",
+  "description": "logicly.yaml at a workspace's root: the harness its specs run with, what logicly check runs under. See https://github.com/zanotra/logicly-releases/wiki/Files-and-configuration. logicly refuses the file for what this schema refuses, each problem at its line.",
   "type": "object",
   "properties": {
     "version": {
@@ -75,12 +75,17 @@
             "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+\\.py$",
             "description": "A model's .py file, from the workspace root and /-separated."
           },
-          "description": "The models that stand in for the plant an emulator lacks, which every run and sim of the workspace hosts."
+          "description": "The models that stand in for the plant an emulator lacks, which every run and session of the workspace hosts."
         },
         "specs": {
           "type": "string",
           "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$",
           "description": "The spec root, from the workspace root and /-separated; without it, tests/specs and specs, each that is there."
+        },
+        "fragments": {
+          "type": "string",
+          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$",
+          "description": "The folder of fragments a session's use names by file name, from the workspace root and /-separated: use line-ready runs its line-ready.yaml."
         },
         "layouts": {
           "type": "array",
@@ -90,6 +95,15 @@
             "description": "A layout's .yaml file, from the workspace root and /-separated, outside the spec root."
           },
           "description": "The layout files of the lines the models build: each part, where it sits and what it feeds, and each device on it. test validate checks them."
+        },
+        "definitions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+\\.ya?ml$",
+            "description": "A definition file's .yaml, from the workspace root and /-separated, outside the spec root."
+          },
+          "description": "The files of the workspace's own part and device definitions, read in this order beside the stock kinds, which its layouts place by name. Nothing else is read as one."
         },
         "start": {
           "type": "object",
@@ -129,10 +143,61 @@
           ],
           "additionalProperties": false,
           "description": "The state every run starts from: an Echo snapshot of each controller, recorded after the reset fragment by logicly harness start record. Without it, a run starts from whatever the controllers hold."
+        },
+        "build": {
+          "type": "object",
+          "properties": {
+            "parent": {
+              "type": "string",
+              "pattern": "^.+$",
+              "description": "The registered project the simulation is built from."
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+\\.py$",
+                "description": "A model's .py file, from the workspace root and /-separated."
+              },
+              "description": "The models whose owned tags the simulation declares, as logicly project sim --model takes them."
+            },
+            "processor": {
+              "type": "string",
+              "pattern": "^.+$",
+              "description": "The Echo family, compactlogix-5380 or controllogix-5580, or one of their catalogs, as logicly project sim --processor takes it."
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$",
+              "description": "The processor's major.minor revision, quoted, as logicly project sim --revision takes it."
+            }
+          },
+          "required": [
+            "parent"
+          ],
+          "additionalProperties": false,
+          "description": "How harness.project is built where it is a simulation: a clone that has not built it is told the whole logicly project sim command, and logicly project sim with the simulation's name runs it."
+        },
+        "trace": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^.+$",
+                "description": "A tag every trace reads, as a spec names it: qualified with its controller in a system."
+              },
+              "description": "The tags every trace of a run's case or a session's segment reads beside what the models and the layouts read, for a person to see what else the controllers did.",
+              "maxItems": 256
+            }
+          },
+          "additionalProperties": false,
+          "description": "What every trace reads beside what the models and the layouts read."
         }
       },
       "additionalProperties": false,
-      "description": "The harness: the project, or the controllers, the workspace's specs resolve against, the models that stand in for the plant, the spec root, the layouts of its lines, and the start state every run starts from."
+      "description": "The harness: the project, or the controllers, the workspace's specs resolve against, the models that stand in for the plant, the spec root, the layouts of its lines, the workspace's own part definitions, and the start state every run starts from."
     },
     "check": {
       "type": "object",
@@ -156,55 +221,15 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "pattern": "^(validate|rules)(\\.[a-z0-9][a-z0-9-]*)+$",
-            "description": "A kind: validate.<rule> or rules.<rule>."
+            "pattern": "^validate(\\.[a-z0-9][a-z0-9-]*)+$",
+            "description": "A validation's kind: validate.<rule>. A rule's severity is set in its standard's rules.yaml."
           },
           "additionalProperties": {
             "type": "string",
             "pattern": "^(error|warning|info)$",
             "description": "The severity the kind's results take in place of the profile's: raised freely, lowered only to the kind's floor."
           },
-          "description": "Each kind's severity in place of its profile's. A validation error's is fixed."
-        },
-        "suppress": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "kind": {
-                "type": "string",
-                "pattern": "^(validate|rules)(\\.[a-z0-9][a-z0-9-]*)+$",
-                "description": "The kind it suppresses: validate.<rule> or rules.<rule>."
-              },
-              "routine": {
-                "type": "string",
-                "pattern": "^[^/]+/[^/]+$",
-                "description": "The routine it holds in, <Program>/<Routine> or AOI:<AOI>/<Routine>; with neither routine nor tag it holds workspace-wide."
-              },
-              "tag": {
-                "type": "string",
-                "pattern": "^.+$",
-                "description": "The tag it holds on."
-              },
-              "reason": {
-                "type": "string",
-                "pattern": "^.+$",
-                "description": "Why the kind does not count here. Required."
-              },
-              "until": {
-                "type": "string",
-                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
-                "description": "The last day it holds, YYYY-MM-DD; after it the kind counts again."
-              }
-            },
-            "required": [
-              "kind",
-              "reason"
-            ],
-            "additionalProperties": false,
-            "description": "A reasoned decision that a kind does not count in a routine, on a tag, or with neither workspace-wide. A rung is suppressed in its own comment: logicly: allow <kind> \"<reason>\"."
-          },
-          "description": "The suppressions that hold beyond a rung's own."
+          "description": "Each validation kind's severity in place of its profile's. A validation error's is fixed."
         },
         "shared": {
           "type": "object",
@@ -226,40 +251,6 @@
       },
       "additionalProperties": false,
       "description": "What logicly check runs under."
-    },
-    "standard": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-          "description": "The name of the standard the copy is of."
-        },
-        "version": {
-          "type": "number",
-          "minimum": 1,
-          "description": "The version of the standard the copy is of.",
-          "multipleOf": 1
-        },
-        "digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "The digest of the copy's files as applied, which tells a copy edited here from the library's."
-        },
-        "path": {
-          "type": "string",
-          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))[^\\x00-\\x1f\\x7f]+$",
-          "description": "The folder the copy is in, from the workspace root and /-separated."
-        }
-      },
-      "required": [
-        "name",
-        "version",
-        "digest",
-        "path"
-      ],
-      "additionalProperties": false,
-      "description": "The standard the workspace is written to, as logicly standard apply copied it in. Without it, the workspace follows the existing code."
     }
   },
   "required": [

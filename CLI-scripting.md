@@ -14,9 +14,9 @@ logicly scripting run -c "import logicly; print(logicly.__all__)"
 
 The rename example runs from the workspace containing the imported Conveyor tree and the [downloaded script](Examples). It defaults to a dry run.
 
-Logicly prepares scripting by itself: the daemon does it as it starts after an install or an update. It installs this release's Python interpreter and the Logicly SDK, nothing else, from the kit the installation carries, and downloads nothing. A test run, a simulation or a script's hold on a target started meanwhile waits for it.
+Logicly prepares scripting by itself: the daemon does it as it starts after an install or an update. It installs this release's Python interpreter and the Logicly SDK, nothing else, from the kit the installation carries, and downloads nothing. A test run, a session or a script's hold on a target started meanwhile waits for it.
 
-`status` says whether it is ready and why the last prepare failed. `prepare` prepares it again, to repair it; it is refused during runs or simulations, and waits for a prepare already under way. `--kit` names another kit, a file on the daemon's machine for its platform and release.
+`status` says whether it is ready and why the last prepare failed. `prepare` prepares it again, to repair it; it is refused during runs or sessions, and waits for a prepare already under way. `--kit` names another kit, a file on the daemon's machine for its platform and release.
 
 `run` forwards arguments to Python. Use `-` for standard input, `-c` for a short command or `-m` for a module. It returns the script's exit code and refuses `--json`. Where this release has not prepared scripting yet, it starts the daemon to prepare it first. It leaves a broken set for `prepare`. With `LOGICLY_DAEMON` set it prepares nothing, since that daemon prepares its own machine: run `logicly scripting prepare` once with `LOGICLY_DAEMON` unset. See [Python automation](Python-automation).
 

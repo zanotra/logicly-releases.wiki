@@ -14,13 +14,13 @@ logicly target remove echo
 
 ## What to know
 
-Replace documentation addresses with reachable addresses. `--via` selects an enrolled Windows engine; repeat it to name several, in order. Tags and arms go through the first, a download or mode change through the first with Studio, and Echo's clock, snapshots and test runs through the first with Echo. Only an emulator may name more than one. Omit it for the local engine. `--via local` is not accepted. Reusing a target name replaces its entry and reports the previous values.
+Replace documentation addresses with reachable addresses. `--via` selects an enrolled Windows engine; repeat it to name several, in order. Tags and arms go through the first, a download or mode change through the first with Studio, and Echo's clock, snapshots and test runs through the first with Echo. Only an emulator may name more than one. Omit it for the local engine. `--via local` is not accepted. Reusing a target name replaces its entry and reports the previous values. `add` always writes `.logicly/targets.json`, which the team shares, moving a target of that name out of this machine's `.logicly/state/targets.json`, where `echo create` keeps the Echo controllers it makes. `list` reads both files as one register.
 
 `probe` reads identity, mode, class and pairing. The first probe binds the name to that controller. A changed identity blocks writes until a person re-pairs it with `repair`, which shows the controller that answers and what the name is paired with, and asks for the target name in a terminal. It takes back an arm made for the controller the name was paired with.
 
 `arm` is interactive: a person types the target name in a terminal or viewer. It has no time limit. `disarm`, an engine-session loss or daemon restart ends it. Reading mode needs no arm. Changing mode needs Studio support and passes the write gate. It takes its turn among the engine's Studio jobs, and says on stderr where it waits and each stage it reaches; see [When Studio is busy](Studio-operations#when-studio-is-busy).
 
-`remove` only unregisters the target. Use `echo remove` to delete an Echo controller too. See [Connect a target](Targets) and [Hardware writes](Hardware-writes).
+`remove` only unregisters the target, from whichever file holds it, and names that file. Use `echo remove` to delete an Echo controller too. See [Connect a target](Targets) and [Hardware writes](Hardware-writes).
 
 ## target
 

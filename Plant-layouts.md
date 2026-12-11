@@ -3,6 +3,7 @@
 A layout describes a line: each part, where it sits and what it feeds, each device on a part, and the items a model puts on it.
 A [plant model](Plant-models) names its layout and wires its signals to tags, and `logicly.plant` moves the items along it.
 Download the [layout schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/layout.schema.json) for editor completion.
+A workspace that [defines its own parts](Define-your-own-parts#check-it) writes its own with `logicly harness schema`.
 
 ## Name it in the harness
 
@@ -10,8 +11,8 @@ Download the [layout schema](https://raw.githubusercontent.com/wiki/zanotra/logi
 version: 1
 harness:
   project: StackingChainSim
-  models: [stacking/plant.py]
-  layouts: [stacking/stacking.layout.yaml]
+  models: [tests/models/stacking.py]
+  layouts: [tests/layouts/stacking.layout.yaml]
 ```
 
 Layout paths are from the workspace root, and a layout may not sit under a spec root.
@@ -45,6 +46,7 @@ devices:
 A part with `at` and `heading` sits there: `at` is the upstream end of its centreline on its conveying surface.
 A part without them is placed through a feed that joins it to a placed part, so one part with an `at` places every part joined to it; CV102 above starts where CV101 ends.
 A part with no `feeds` holds its items at its end.
+A kind the table lacks, such as a turntable, is one the workspace defines in a file its harness names: see [Define your own parts](Define-your-own-parts).
 
 | Part       | Dimensions                                                              | Use                                               |
 | ---------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
@@ -109,14 +111,14 @@ Each device sits `on` a part, `at_mm` along it, except on a panel.
 
 | Device            | Options                                                | Signals it writes  | Signals it reads                  |
 | ----------------- | ------------------------------------------------------ | ------------------ | --------------------------------- |
-| `photo_eye`       | `height_mm`                                            | `blocked`          |                                   |
+| `photo_eye`       | `height_mm`                                            | `blocked`          | `dead`                            |
 | `prox`            | `window_mm`                                            | `made`             | `dead`                            |
 | `motor`           | `start_ms`, `speed_mms` for a lift's chains            | `running`, `ready` | `run`, `no_feedback`, `not_ready` |
 | `valve`           |                                                        |                    | `on`                              |
 | `stop`            | `travel_mm`, `out_ms`, `back_ms`, `valve`, `switches`  |                    | `stuck`                           |
 | `pusher`          | as a stop, and `into: exit` to take items off the line | `pushed`           | `stuck`                           |
 | `lift`            | as a stop, and `motor`                                 |                    | `stuck`                           |
-| `station`         | `window_mm`                                            | `occupied`         |                                   |
+| `station`         | `window_mm`                                            | `occupied`         | `dead`                            |
 | `button`          | `normally_closed`                                      | `pressed`          | `press`                           |
 | `relay`           | `stops`, the motors it cuts                            | `healthy`          | `trip`                            |
 | `pressure_switch` | `supplies`, the actuators on its air                   | `ok`               | `off`                             |
@@ -127,6 +129,7 @@ Each device sits `on` a part, `at_mm` along it, except on a panel.
 A photo-eye's beam is `height_mm` above its part, across it from edge to edge, and sees only an item taller than that on its own part, never one on the part beside it or pushed wholly off its side; a prox sees any item within its `window_mm`.
 An item passing on its part is seen for its length and the window either side at the part's speed, so 300 mm at 400 mm/s past a 50 mm window is seen for 1 s; a model ticks at most every 100 ms, and can miss a shorter pass.
 A part writes `count` and `entered` and reads `jam`; an elevator writes `loaded`.
+A kind a workspace defines has the signals of what it does: a part that carries along its path writes `count` and `entered` and reads `jam`, one that carries round a loop writes `loaded`, and one that strokes reads `stuck`; a device that senses writes its eye's or near's word and reads `dead`, one that strokes reads `stuck`, and one that takes items off the line writes `pushed`.
 `entered` and `pushed` count an item onto a part once a visit: an item rocked or dragged back over the seam it just crossed, and on again, counts on neither side until it has been on a third part. So two parts that feed each other count an item's first lap only; a loop of three or more counts every lap.
 A pusher's `pushed` counts items, not strokes: each item that comes onto the part its divert feeds from its side, counted as it comes onto it, before the stroke makes its out switch and whether or not it ever does; with `into: exit`, each item it takes off the line.
 A signal a part reads but the wiring leaves out reads off, except an interface's `allow`, which reads on.
@@ -298,7 +301,7 @@ A fault in writing a repeat out (a name two copies share, a name no copy gives, 
 `harness layout` lists each copy as it is written out, with the join that placed it:
 
 ```text
-zones.layout.yaml: 6 parts, 4 devices, 0 items, 0 lamps, 0 pairs
+tests/layouts/zones.layout.yaml: 6 parts, 4 devices, 0 items, 0 lamps, 0 pairs
   CV300  belt from (0, 0, 800) to (2000, 0, 800), heading 0
   CV310  belt from (8000, 0, 800) to (10000, 0, 800), heading 0, placed from ZONE4's end
   ZONE1  roller from (2000, 0, 800) to (3500, 0, 800), heading 0, placed from CV300's end
@@ -341,7 +344,7 @@ pairs:
 A `tone` is `off`, `ok`, `busy`, `warn` or `fault`, and `off` where it is left out.
 Each value has one state, and a pair's `truth` and `belief` are two tags.
 In a harness of several controllers each tag starts with its controller, `sort/Lane.Status`.
-Every tick of a run or a sim reads every tag the lamps and pairs name, so the lamps and pairs of all the harness's layouts together may read at most 256 distinct tags.
+Every tick of a run or a session reads every tag the lamps and pairs name, so the lamps and pairs of all the harness's layouts together may read at most 256 distinct tags.
 Each tag is checked against the project: it names one bit, integer or REAL, such as `Stn01.Status`, `Fill[2]` or `Count.3`.
 A tag whose type the project does not state, such as an alias of a module's data, is left to the run, as a spec's is.
 
@@ -373,18 +376,19 @@ logicly harness layout --json
 
 `harness check` reports each problem at its line, and says what to change; `test validate` reports the same beside the specs, and refuses them while any is there:
 
-| Rule         | Finding                                                                                                                                                                                                                      |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shape`      | A field missing, unknown, of the wrong type or out of its range, such as an `n` of 0, or a block name holds no `$n`                                                                                                          |
-| `name`       | Two parts, devices, items, lamps or pairs share a name, case aside, or a repeat writes a name another copy or the file writes                                                                                                |
-| `reference`  | A feed, `on`, a device or a part's `motor` names something the layout lacks, such as a name no copy of a repeat writes, or a part's `controller` is no controller of the harness                                             |
-| `connection` | A join misses its meet in place or direction, naming the chain of joins that placed each side, or a kind and its feeds disagree, or a carrier is wider than what it feeds                                                    |
-| `placement`  | A part has no chain of joins to a part with an `at`, a device or a repeat's copy sits where its part has no room for it, or a lamp's or pair's `at_mm` is past its part or on a device or a panel                            |
-| `device`     | An actuator's valve, switches or motor are not its own, a part lacks the actuator its kind needs, or a part's drive is not one motor                                                                                         |
-| `wiring`     | A wire names what the layout lacks or a tag its controller's project lacks, a word the line reads or writes is not one it can, a spec writes a word a model's wiring writes, or two models build their lines from one layout |
-| `overlay`    | A lamp's or pair's tag is not one value of the project, two states have one value, a pair's truth and belief are one tag, or the lamps and pairs read past 256 tags                                                          |
-| `version`    | A version 1 layout states a repeat, a part's `motor`, or a field of [guides, ends and friction](#guides-ends-and-friction)                                                                                                   |
-| `world`      | A number the plant cannot act on, as [guides, ends and friction](#guides-ends-and-friction) says                                                                                                                             |
+| Rule         | Finding                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shape`      | A field missing, unknown, of the wrong type or out of its range, such as an `n` of 0, or a block name holds no `$n`                                                                                                                                                                                                                                                                       |
+| `name`       | Two parts, devices, items, lamps or pairs share a name, case aside, or a repeat writes a name another copy or the file writes                                                                                                                                                                                                                                                             |
+| `reference`  | A feed, `on`, a device or a part's `motor` names something the layout lacks, such as a name no copy of a repeat writes, a part's `controller` is no controller of the harness, or a definition file the harness names is missing or under a spec root                                                                                                                                     |
+| `connection` | A join misses its meet in place or direction, naming the chain of joins that placed each side, or a kind and its feeds disagree, a carrier is wider than what it feeds, or a part feeds out of a side its turned surface does not carry to                                                                                                                                                |
+| `placement`  | A part's place or its path's end is past the 10 km from the origin a plant is held within, a part has no chain of joins to a part with an `at`, a device or a repeat's copy sits where its part has no room for it, a lamp's or pair's `at_mm` is past its part or on a device or a panel, or a version 1 layout places a kind only version 2 has (a curve, or one the workspace defines) |
+| `device`     | An actuator's valve, switches or motor are not its own, it names a back valve or a switch its stroke lacks, a part lacks the actuator its kind needs, a part's drive is not one motor, or a motor gives a number outside what a workspace's definition takes                                                                                                                              |
+| `wiring`     | A wire names what the layout lacks or a tag its controller's project lacks, a word the line reads or writes is not one it can, a spec writes a word a model's wiring writes, or two models build their lines from one layout                                                                                                                                                              |
+| `overlay`    | A lamp's or pair's tag is not one value of the project, two states have one value, a pair's truth and belief are one tag, or the lamps and pairs read past 256 tags                                                                                                                                                                                                                       |
+| `version`    | A version 1 layout states a repeat, a part's `motor`, or a field of [guides, ends and friction](#guides-ends-and-friction)                                                                                                                                                                                                                                                                |
+| `world`      | A number the plant cannot act on, as [guides, ends and friction](#guides-ends-and-friction) says                                                                                                                                                                                                                                                                                          |
+| `definition` | A workspace's definition that cannot be built, at its line, as [Define your own parts](Define-your-own-parts#check-it) says                                                                                                                                                                                                                                                               |
 
 An `overlay` finding about a tag says what is wrong and what to write:
 
@@ -412,19 +416,19 @@ A `wiring` finding about a word the line reads or writes names the tag and its t
 
 A read wire's finding says the line reads, a written one's that it writes.
 A program's tag, written `Program:MainProgram.Tag`, has the type its program declares and is held to it the same way.
-A written word whose type the project does not state, such as a module's `Local:1:I.Data` or an alias of it, is left unchecked at validate, and a run or a sim refuses it, since the line could not write it: wire the `SIM_` tag the simulation maps it to.
+A written word whose type the project does not state, such as a module's `Local:1:I.Data` or an alias of it, is left unchecked at validate, and a run or a session refuses it, since the line could not write it: wire the `SIM_` tag the simulation maps it to.
 A read one is left unchecked.
 
-A layout's findings are at its file and line, `line/line.layout.yaml:23 parts.CV105.feeds`; a wiring's at the model's file and entry, `line/plant.py wiring["M101.run"]`.
+A layout's findings are at its file and line, `tests/layouts/line.layout.yaml:23 parts.CV105.feeds`; a wiring's at the model's file and entry, `tests/models/line.py wiring["M101.run"]`.
 A name the file lacks is offered the nearest it has, `did you mean CV106?`.
 A finding in a repeat's copy is at the line in the repeat that wrote it, and names the copy; one that every copy or several copies share is one finding, and a part of the next copy or the one before is said from the copy, `the next copy's ZONE$n`:
 
 ```text
-line/line.layout.yaml:130 repeats[0].devices.PE10$n.at_mm: error placement: in every copy, PE10$n is at 1600 mm on CV10$n, which is 1500 mm long: at_mm is from 0 to 1500, from its upstream end, or the device is on another part
-zones.layout.yaml:17 repeats[1]: error placement: in the copy for n = 3, devices fall off CHAIN, which is 4000 mm long: PX3 at 4500 mm. Copy k, from 0 in the order of n, is at from_mm 500 + k * pitch_mm 2000, and each device at its at_mm from there, so change from_mm, pitch_mm or n. The layout's other checks run once its repeats can be written out
+tests/layouts/line.layout.yaml:130 repeats[0].devices.PE10$n.at_mm: error placement: in every copy, PE10$n is at 1600 mm on CV10$n, which is 1500 mm long: at_mm is from 0 to 1500, from its upstream end, or the device is on another part
+tests/layouts/zones.layout.yaml:17 repeats[1]: error placement: in the copy for n = 3, devices fall off CHAIN, which is 4000 mm long: PX3 at 4500 mm. Copy k, from 0 in the order of n, is at from_mm 500 + k * pitch_mm 2000, and each device at its at_mm from there, so change from_mm, pitch_mm or n. The layout's other checks run once its repeats can be written out
 ```
 
-A sim is refused on the same findings, in the same words, before it starts, and so is one whose models build their lines from one layout.
+A session is refused on the same findings, in the same words, before it starts, and so is one whose models build their lines from one layout.
 
 `logicly harness layout` lists each layout's items, each part from end to end with the join that placed it where the reader derived its place and the motor that drives it where that motor is on another part, each device's place in plan, and its lamps and pairs, and exits 1 on a layout with findings; `--json` gives the checked layout as a model's line is built from it, each derived part's `placed_by` naming its join.
 
@@ -443,11 +447,11 @@ An elevator is listed at where it is loaded and where it releases, a version 1 e
 A meet that misses names both chains, so any part on either can be the one to correct. Here, in a line of CV101, CV102 and CV103 written out, CV103 states an `at` 50 mm past where CV102 hands on:
 
 ```text
-conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on at (4500, 0, 800) and CV103's start is at (4550, 0, 800), 50 mm apart, where a join meets within 1 mm. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So leave out CV103's at and heading, which a join gives, or correct a length, a curve or a feed's gap_mm, offset_mm or step_mm in either chain
+tests/layouts/conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on at (4500, 0, 800) and CV103's start is at (4550, 0, 800), 50 mm apart, where a join meets within 1 mm. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So leave out CV103's at and heading, which a join gives, or correct a length, a curve or a feed's gap_mm, offset_mm or step_mm in either chain
 ```
 
 A part stated where a join meets it, but on another heading, is refused the same way, naming both headings. Here CV103 states its `at` where CV102 hands on, and `heading: 90`:
 
 ```text
-conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on heading 0 and CV103's start takes items in heading 90, 90 degrees apart, where a join meets within 0.01 degrees. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So correct CV103's heading to 0, or leave out CV103's at and heading, which a join gives
+tests/layouts/conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on heading 0 and CV103's start takes items in heading 90, 90 degrees apart, where a join meets within 0.01 degrees. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So correct CV103's heading to 0, or leave out CV103's at and heading, which a join gives
 ```

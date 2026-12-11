@@ -94,7 +94,7 @@
               },
               "rise_mm": {
                 "type": "number",
-                "description": "How far its discharge end is above its upstream end, in mm: negative for a decline."
+                "description": "How far its discharge end is above its upstream end, in mm: negative for a decline. 0 without it."
               }
             },
             "required": [
@@ -173,48 +173,6 @@
             ],
             "additionalProperties": false,
             "description": "A chain conveyor."
-          },
-          "curve": {
-            "type": "object",
-            "properties": {
-              "radius_mm": {
-                "type": "number",
-                "minimum": 2.2250738585072014e-308,
-                "description": "The radius of its centreline, in mm."
-              },
-              "angle_deg": {
-                "type": "number",
-                "description": "How far it turns, in degrees: positive to the left, as a heading turns, negative to the right.",
-                "exclusiveMinimum": -360,
-                "exclusiveMaximum": 360,
-                "not": {
-                  "const": 0
-                }
-              },
-              "width_mm": {
-                "type": "number",
-                "minimum": 2.2250738585072014e-308,
-                "description": "Its width, in mm."
-              },
-              "speed_mms": {
-                "type": "number",
-                "minimum": 2.2250738585072014e-308,
-                "description": "The speed it carries an item at along its centreline while it runs, in mm/s."
-              },
-              "friction": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
-              }
-            },
-            "required": [
-              "radius_mm",
-              "angle_deg",
-              "width_mm",
-              "speed_mms"
-            ],
-            "additionalProperties": false,
-            "description": "Version 2: a turn, its items carried round an arc. Its length is its centreline's."
           },
           "merge": {
             "type": "object",
@@ -311,6 +269,48 @@
             ],
             "additionalProperties": false,
             "description": "Rollers along it, and chains on a lift that carry an item out of one side."
+          },
+          "curve": {
+            "type": "object",
+            "properties": {
+              "radius_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "The radius of its centreline, in mm."
+              },
+              "angle_deg": {
+                "type": "number",
+                "description": "How far it turns, in degrees: positive to the left, as a heading turns, negative to the right.",
+                "exclusiveMinimum": -360,
+                "exclusiveMaximum": 360,
+                "not": {
+                  "const": 0
+                }
+              },
+              "width_mm": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "Its width, in mm."
+              },
+              "speed_mms": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "The speed it carries an item at along its centreline while it runs, in mm/s."
+              },
+              "friction": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+              }
+            },
+            "required": [
+              "radius_mm",
+              "angle_deg",
+              "width_mm",
+              "speed_mms"
+            ],
+            "additionalProperties": false,
+            "description": "Version 2: a turn, its items carried round an arc. Its length is its centreline's."
           },
           "elevator": {
             "type": "object",
@@ -674,34 +674,26 @@
               "window_mm": {
                 "type": "number",
                 "minimum": 0,
-                "description": "How far either side of its place it senses, in mm."
+                "description": "How far either side of its place it senses, in mm. 0 without it."
               }
             },
             "additionalProperties": false,
             "description": "A proximity switch: it senses items on a conveyor, the carrier on an elevator, or the actuator that names it as a switch."
           },
-          "motor": {
+          "station": {
             "type": "object",
             "properties": {
-              "speed_mms": {
-                "type": "number",
-                "minimum": 2.2250738585072014e-308,
-                "description": "The speed it carries at, where it is not its part's: a lift's chains."
-              },
-              "start_ms": {
+              "window_mm": {
                 "type": "number",
                 "minimum": 0,
-                "description": "How long after it is told to run it runs and reports it, in ms."
+                "description": "How far either side of its place an item stands at it, in mm."
               }
             },
+            "required": [
+              "window_mm"
+            ],
             "additionalProperties": false,
-            "description": "A motor: it drives its part, or the chains of the lift that names it."
-          },
-          "valve": {
-            "type": "object",
-            "properties": {},
-            "additionalProperties": false,
-            "description": "A valve an actuator names."
+            "description": "A place on its part where an item stands."
           },
           "stop": {
             "type": "object",
@@ -941,7 +933,7 @@
               "motor": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
-                "description": "The motor that drives the chains it raises."
+                "description": "The motor that runs its chains."
               },
               "chains_mm": {
                 "type": "number",
@@ -959,20 +951,28 @@
             "additionalProperties": false,
             "description": "A transfer's lift: fully out, its chains carry the item on it out of the transfer's side."
           },
-          "station": {
+          "motor": {
             "type": "object",
             "properties": {
-              "window_mm": {
+              "speed_mms": {
+                "type": "number",
+                "minimum": 2.2250738585072014e-308,
+                "description": "The speed it carries at, where it is not its part's: a lift's chains."
+              },
+              "start_ms": {
                 "type": "number",
                 "minimum": 0,
-                "description": "How far either side of its place an item stands at it, in mm."
+                "description": "How long after it is told to run it runs and reports it, in ms."
               }
             },
-            "required": [
-              "window_mm"
-            ],
             "additionalProperties": false,
-            "description": "A place on its part where an item stands."
+            "description": "A motor: it drives its part, or the chains of the lift that names it."
+          },
+          "valve": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "A valve an actuator names."
           },
           "button": {
             "type": "object",
@@ -1170,34 +1170,26 @@
                         "window_mm": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How far either side of its place it senses, in mm."
+                          "description": "How far either side of its place it senses, in mm. 0 without it."
                         }
                       },
                       "additionalProperties": false,
                       "description": "A proximity switch: it senses items on a conveyor, the carrier on an elevator, or the actuator that names it as a switch."
                     },
-                    "motor": {
+                    "station": {
                       "type": "object",
                       "properties": {
-                        "speed_mms": {
-                          "type": "number",
-                          "minimum": 2.2250738585072014e-308,
-                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
-                        },
-                        "start_ms": {
+                        "window_mm": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How long after it is told to run it runs and reports it, in ms."
+                          "description": "How far either side of its place an item stands at it, in mm."
                         }
                       },
+                      "required": [
+                        "window_mm"
+                      ],
                       "additionalProperties": false,
-                      "description": "A motor: it drives its part, or the chains of the lift that names it."
-                    },
-                    "valve": {
-                      "type": "object",
-                      "properties": {},
-                      "additionalProperties": false,
-                      "description": "A valve an actuator names."
+                      "description": "A place on its part where an item stands."
                     },
                     "stop": {
                       "type": "object",
@@ -1437,7 +1429,7 @@
                         "motor": {
                           "type": "string",
                           "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
-                          "description": "The motor that drives the chains it raises."
+                          "description": "The motor that runs its chains."
                         },
                         "chains_mm": {
                           "type": "number",
@@ -1455,20 +1447,28 @@
                       "additionalProperties": false,
                       "description": "A transfer's lift: fully out, its chains carry the item on it out of the transfer's side."
                     },
-                    "station": {
+                    "motor": {
                       "type": "object",
                       "properties": {
-                        "window_mm": {
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
+                        },
+                        "start_ms": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How far either side of its place an item stands at it, in mm."
+                          "description": "How long after it is told to run it runs and reports it, in ms."
                         }
                       },
-                      "required": [
-                        "window_mm"
-                      ],
                       "additionalProperties": false,
-                      "description": "A place on its part where an item stands."
+                      "description": "A motor: it drives its part, or the chains of the lift that names it."
+                    },
+                    "valve": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A valve an actuator names."
                     },
                     "button": {
                       "type": "object",
@@ -1656,7 +1656,7 @@
                         },
                         "rise_mm": {
                           "type": "number",
-                          "description": "How far its discharge end is above its upstream end, in mm: negative for a decline."
+                          "description": "How far its discharge end is above its upstream end, in mm: negative for a decline. 0 without it."
                         }
                       },
                       "required": [
@@ -1736,6 +1736,46 @@
                       "additionalProperties": false,
                       "description": "A chain conveyor."
                     },
+                    "merge": {
+                      "type": "object",
+                      "properties": {
+                        "length_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its length in plan, upstream end to discharge end, in mm."
+                        },
+                        "width_mm": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "Its width, in mm."
+                        },
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries an item at while it runs, in mm/s."
+                        },
+                        "friction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
+                        }
+                      },
+                      "required": [
+                        "length_mm",
+                        "width_mm",
+                        "speed_mms"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Rollers another part feeds from a side."
+                    },
+                    "divert": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no divert: a divert sends items out of a side, and a copy feeds only the next, so write it out"
+                    },
+                    "transfer": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no transfer: a transfer sends items out of a side, and a copy feeds only the next, so write it out"
+                    },
                     "curve": {
                       "type": "object",
                       "properties": {
@@ -1777,46 +1817,6 @@
                       ],
                       "additionalProperties": false,
                       "description": "Version 2: a turn, its items carried round an arc. Its length is its centreline's."
-                    },
-                    "merge": {
-                      "type": "object",
-                      "properties": {
-                        "length_mm": {
-                          "type": "number",
-                          "minimum": 2.2250738585072014e-308,
-                          "description": "Its length in plan, upstream end to discharge end, in mm."
-                        },
-                        "width_mm": {
-                          "type": "number",
-                          "minimum": 2.2250738585072014e-308,
-                          "description": "Its width, in mm."
-                        },
-                        "speed_mms": {
-                          "type": "number",
-                          "minimum": 2.2250738585072014e-308,
-                          "description": "The speed it carries an item at while it runs, in mm/s."
-                        },
-                        "friction": {
-                          "type": "number",
-                          "minimum": 0,
-                          "description": "Version 2: its conveying surface's friction, combined with an item's as their mean. 0.6 without it."
-                        }
-                      },
-                      "required": [
-                        "length_mm",
-                        "width_mm",
-                        "speed_mms"
-                      ],
-                      "additionalProperties": false,
-                      "description": "Rollers another part feeds from a side."
-                    },
-                    "divert": {
-                      "not": {},
-                      "description": "a part in a repeat in line is no divert: a divert sends items out of a side, and a copy feeds only the next, so write it out"
-                    },
-                    "transfer": {
-                      "not": {},
-                      "description": "a part in a repeat in line is no transfer: a transfer sends items out of a side, and a copy feeds only the next, so write it out"
                     },
                     "elevator": {
                       "type": "object",
@@ -2024,34 +2024,26 @@
                         "window_mm": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How far either side of its place it senses, in mm."
+                          "description": "How far either side of its place it senses, in mm. 0 without it."
                         }
                       },
                       "additionalProperties": false,
                       "description": "A proximity switch: it senses items on a conveyor, the carrier on an elevator, or the actuator that names it as a switch."
                     },
-                    "motor": {
+                    "station": {
                       "type": "object",
                       "properties": {
-                        "speed_mms": {
-                          "type": "number",
-                          "minimum": 2.2250738585072014e-308,
-                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
-                        },
-                        "start_ms": {
+                        "window_mm": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How long after it is told to run it runs and reports it, in ms."
+                          "description": "How far either side of its place an item stands at it, in mm."
                         }
                       },
+                      "required": [
+                        "window_mm"
+                      ],
                       "additionalProperties": false,
-                      "description": "A motor: it drives its part, or the chains of the lift that names it."
-                    },
-                    "valve": {
-                      "type": "object",
-                      "properties": {},
-                      "additionalProperties": false,
-                      "description": "A valve an actuator names."
+                      "description": "A place on its part where an item stands."
                     },
                     "stop": {
                       "type": "object",
@@ -2291,7 +2283,7 @@
                         "motor": {
                           "type": "string",
                           "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
-                          "description": "The motor that drives the chains it raises."
+                          "description": "The motor that runs its chains."
                         },
                         "chains_mm": {
                           "type": "number",
@@ -2309,20 +2301,28 @@
                       "additionalProperties": false,
                       "description": "A transfer's lift: fully out, its chains carry the item on it out of the transfer's side."
                     },
-                    "station": {
+                    "motor": {
                       "type": "object",
                       "properties": {
-                        "window_mm": {
+                        "speed_mms": {
+                          "type": "number",
+                          "minimum": 2.2250738585072014e-308,
+                          "description": "The speed it carries at, where it is not its part's: a lift's chains."
+                        },
+                        "start_ms": {
                           "type": "number",
                           "minimum": 0,
-                          "description": "How far either side of its place an item stands at it, in mm."
+                          "description": "How long after it is told to run it runs and reports it, in ms."
                         }
                       },
-                      "required": [
-                        "window_mm"
-                      ],
                       "additionalProperties": false,
-                      "description": "A place on its part where an item stands."
+                      "description": "A motor: it drives its part, or the chains of the lift that names it."
+                    },
+                    "valve": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "A valve an actuator names."
                     },
                     "button": {
                       "type": "object",
@@ -2775,7 +2775,6 @@
                 "heading"
               ],
               "properties": {
-                "curve": false,
                 "feeds": {
                   "properties": {
                     "gap_mm": false,
@@ -2793,16 +2792,6 @@
                 "guides": false,
                 "end": false,
                 "motor": false,
-                "elevator": {
-                  "properties": {
-                    "drop_ms": false,
-                    "reach_mm": false,
-                    "rise_mm": false,
-                    "width_mm": false,
-                    "friction": false,
-                    "tip_deg": false
-                  }
-                },
                 "belt": {
                   "properties": {
                     "friction": false
@@ -2811,6 +2800,12 @@
                 "roller": {
                   "properties": {
                     "friction": false
+                  }
+                },
+                "chain": {
+                  "properties": {
+                    "friction": false,
+                    "gap_mm": false
                   }
                 },
                 "merge": {
@@ -2828,10 +2823,15 @@
                     "friction": false
                   }
                 },
-                "chain": {
+                "curve": false,
+                "elevator": {
                   "properties": {
+                    "drop_ms": false,
+                    "reach_mm": false,
+                    "rise_mm": false,
+                    "width_mm": false,
                     "friction": false,
-                    "gap_mm": false
+                    "tip_deg": false
                   }
                 }
               }

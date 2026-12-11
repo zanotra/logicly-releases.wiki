@@ -82,19 +82,19 @@ Both the archive and the desktop app carry the scripting kit. Logicly prepares s
 
 Set these environment variables before running the install command when needed:
 
-| Variable                | Purpose                                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`. Ignored where `LOGICLY_DOWNLOAD_BASE` is set |
-| `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                                           |
-| `LOGICLY_INSTALL`       | Root of a CLI installed alone. Executables go in its `bin` directory                      |
-| `LOGICLY_APPLICATIONS`  | macOS: the folder the app goes in, made if missing, in place of `/Applications`           |
-| `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`                                   |
-| `LOGICLY_DOWNLOAD_BASE` | Mirror holding one release's assets, used in place of the release                         |
-| `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself                           |
+| Variable                | Purpose                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `LOGICLY_VERSION`       | Install a specific release, such as `0.8.1`. Ignored where `LOGICLY_DOWNLOAD_BASE` is set        |
+| `LOGICLY_DESKTOP`       | `0` installs the CLI alone, `1` the desktop app                                                  |
+| `LOGICLY_INSTALL`       | Root of a CLI installed alone, in place of `LOGICLY_HOME`. Executables go in its `bin` directory |
+| `LOGICLY_APPLICATIONS`  | macOS: the folder the app goes in, made if missing, in place of `/Applications`                  |
+| `LOGICLY_REPO`          | Release repository. Default: `zanotra/logicly-releases`                                          |
+| `LOGICLY_DOWNLOAD_BASE` | Mirror holding one release's assets, used in place of the release                                |
+| `LOGICLY_ARCHIVE`       | Local CLI archive, installed alone. Check its checksum yourself                                  |
 
 ## Update Logicly
 
-1. Finish active runs, simulations and controller work.
+1. Finish active runs, sessions and controller work.
 2. Disarm any hardware targets.
 3. Install the update.
 4. Refresh your agent's instructions in **Settings > Agents**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
@@ -117,6 +117,8 @@ logicly upgrade
 ```
 
 An upgrade refuses to interrupt active work. It restarts a daemon that it stopped.
+
+On macOS and Linux, an upgrade from a release before 0.22 to 0.22 or later is the exception: it stops the daemon and does not start it again, since 0.22 keeps its files in `~/.logicly` ([Files and configuration](Files-and-configuration)). The first `logicly start` after it refuses once and prints the command that starts the daemon with its earlier options; run that command.
 Keep the server, its CLI and Windows engines on the same release.
 A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**; from the CLI, `logicly agent upgrade <name>` does the same, and `logicly upgrade --carry <name>` updates the server and then that engine.
 `logicly agent list` and `logicly status` say which side is older and what brings them level.

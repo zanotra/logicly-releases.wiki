@@ -1,6 +1,6 @@
 # index
 
-List project contents and refresh the saved cross-reference index.
+List project contents and write the saved cross-reference index.
 
 ## Example
 
@@ -10,7 +10,7 @@ logicly index --project Conveyor
 
 ## What to know
 
-The index is saved under `.logicly/index/<Project>.json`. The daemon also refreshes it after file changes. It includes programs, routines, tags, add-on instructions and references. Each routine lists its `callers`: the rungs and structured-text lines whose JSR calls it, and the rungs whose FOR runs it. A routine called only from structured text, or run only by a FOR, has its caller there too.
+The index is saved under `.logicly/index/<Project>.json`, and only this command writes it: it is as old as the last run, so run it again after changing the project. It includes programs, routines, tags, add-on instructions and references. Each routine lists its `callers`: the rungs and structured-text lines whose JSR calls it, and the rungs whose FOR runs it. A routine called only from structured text, or run only by a FOR, has its caller there too.
 
 Cross-references cover ladder and supported structured-text references. They do not cover FBD or SFC logic. Tag names shared by several scopes share an index entry. Use scoped inspection when needed.
 

@@ -23,13 +23,13 @@ These operations run on the Windows engine with FactoryTalk Logix Echo and its S
 
 `list` shows the Echo box's network adapter addresses and the controller holding each. A controller is made on a free one: `create` refuses any other, and a slot that is not free, naming the free ones. A controller made without `--netmask` takes its adapter's. `list` also shows each controller's mode and the project it holds. Its MODE column instead says what went wrong with the emulator where Echo reports something (`Closed outside Echo`, `Echo could not start it`), and adds `low fidelity` where the controller's continuous task falls behind its own clock.
 
-`create` registers the target too, through the Echo machine's engine. Where that machine has no Studio and a connected engine has, the target lists that engine after it, for downloads, mode changes and **Correlate**. It pairs the target with the controller it made in each engine the target lists, in place of any controller the name was paired with, and says which. `remove` deletes the controller, unregisters its target, drops the target's pairing with the deleted controller and removes an empty chassis. A pairing with another controller is kept and named. It refuses active runs, simulations and downloads.
+`create` registers the target too, through the Echo machine's engine, in `.logicly/state/targets.json`, which stays on this machine, so making and removing a controller leaves what Git tracks as it was. `--shared` registers it in `.logicly/targets.json` instead, for a controller the team shares, such as CI's. The JSON's `registry` names the file it wrote. Where that machine has no Studio and a connected engine has, the target lists that engine after it, for downloads, mode changes and **Correlate**. It pairs the target with the controller it made in each engine the target lists, in place of any controller the name was paired with, and says which. `remove` deletes the controller, unregisters its target, drops the target's pairing with the deleted controller and removes an empty chassis. A pairing with another controller is kept and named. It refuses active runs, sessions and downloads.
 
-Snapshots include logic, data, time and execution state. Saving restarts the controller and is refused while paused. Restore restarts it and puts its clock back on PC time. Multi-controller snapshots are refused.
+Snapshots include logic, data, time and execution state. Saving restarts the controller and is refused while paused. Restore restarts it and puts its clock back on PC time. Multi-controller snapshots are refused. Save, restore and delete are refused under a test run or a session in lockstep.
 
-`clock` only reads time. `pause` stops execution but leaves tag access available. `step` requires a paused controller. `resume` synchronizes with PC time. Test runs own their clock controls and block manual changes.
+`clock` only reads time. `pause` stops execution but leaves tag access available. `step` requires a paused controller. `resume` synchronizes with PC time. A test run or a session in lockstep owns the clock and refuses manual changes.
 
-`stop` turns the controller off and `start` turns it back on, with the program and tag values it was turned off with; `start` returns once it answers. Echo can lose the program of a controller left off for minutes: it then starts in Remote Program with no tags to read, and a snapshot restore or a download puts it back. A controller that is off answers nothing, so `start` finds it by the controller its target is paired with. `key` turns the key switch to `run`, `program` or `remote`, and returns once Echo reports the mode it puts the controller in. Under `run` or `program` a mode change and a download are refused until the key is back in `remote`, which keeps that mode. `stop` and `key` are refused while the controller is paused, and `key` while it is off. All three are refused under a test run. See [Echo controllers](Echo-controllers).
+`stop` turns the controller off and `start` turns it back on, with the program and tag values it was turned off with; `start` returns once it answers. Echo can lose the program of a controller left off for minutes: it then starts in Remote Program with no tags to read, and a snapshot restore or a download puts it back. A controller that is off answers nothing, so `start` finds it by the controller its target is paired with. `key` turns the key switch to `run`, `program` or `remote`, and returns once Echo reports the mode it puts the controller in. Under `run` or `program` a mode change and a download are refused until the key is back in `remote`, which keeps that mode. `stop` and `key` are refused while the controller is paused, and `key` while it is off. All three are refused under a test run or a session in lockstep. See [Echo controllers](Echo-controllers).
 
 ## echo
 
@@ -45,7 +45,7 @@ logicly echo [OPTIONS] <COMMAND>
 | `remove`   | Delete a target's Echo controller, the target, and its chassis once empty                   |
 | `list`     | List the Echo box's chassis, network addresses and controllers, and the target each one is  |
 | `clock`    | Where a target's Echo controller's clock stands: paused or running, and its controller time |
-| `pause`    | Stop a target's Echo controller's clock, so the sim stands still to look at                 |
+| `pause`    | Stop a target's Echo controller's clock, so what plays on it stands still to look at        |
 | `step`     | Run a paused Echo controller forward by that much of its own time                           |
 | `resume`   | Put a target's Echo controller's time on the PC clock and let it run                        |
 | `start`    | Turn a target's Echo controller on                                                          |
@@ -69,15 +69,16 @@ Make an Echo controller and register the target it is named after
 
 ### Options
 
-| Name                    | Description                                                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `--family <FAMILY>`     | The controller family: controllogix-5580, controllogix-5590, guardlogix-5580, compactlogix-5380, compact-guardlogix-5380                |
-| `--firmware <REVISION>` | A revision the Echo box offers for that family: a major (38, its newest minor) or 38.11                                                 |
-| `--chassis <NAME>`      | The chassis to put it in, made if new (not for a 5380)                                                                                  |
-| `--slot <N>`            | Its slot in that chassis (default: 0)                                                                                                   |
-| `--address <IP>`        | The IPv4 address the controller serves EtherNet/IP on: a free one of the Echo box's network adapters, as `logicly echo list` shows them |
-| `--netmask <MASK>`      | That address's netmask (default: its adapter's)                                                                                         |
-| `--via <AGENT>`         | The engine agent on the Echo box (default: the one that has Echo)                                                                       |
+| Name                    | Description                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--family <FAMILY>`     | The controller family: controllogix-5580, controllogix-5590, guardlogix-5580, compactlogix-5380, compact-guardlogix-5380                                                     |
+| `--firmware <REVISION>` | A revision the Echo box offers for that family: a major (38, its newest minor) or 38.11                                                                                      |
+| `--chassis <NAME>`      | The chassis to put it in, made if new (not for a 5380)                                                                                                                       |
+| `--slot <N>`            | Its slot in that chassis (default: 0)                                                                                                                                        |
+| `--address <IP>`        | The IPv4 address the controller serves EtherNet/IP on: a free one of the Echo box's network adapters, as `logicly echo list` shows them                                      |
+| `--netmask <MASK>`      | That address's netmask (default: its adapter's)                                                                                                                              |
+| `--via <AGENT>`         | The engine agent on the Echo box (default: the one that has Echo)                                                                                                            |
+| `--shared`              | Register the target in .logicly/targets.json, which the repository shares, for a controller a team runs on purpose (default: .logicly/state/targets.json, on this box alone) |
 
 ## echo remove
 
@@ -127,7 +128,7 @@ Where a target's Echo controller's clock stands: paused or running, and its cont
 logicly echo pause [OPTIONS] <TARGET>
 ```
 
-Stop a target's Echo controller's clock, so the sim stands still to look at
+Stop a target's Echo controller's clock, so what plays on it stands still to look at
 
 ### Arguments
 

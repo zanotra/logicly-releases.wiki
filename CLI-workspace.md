@@ -29,7 +29,7 @@ plant              /home/me/plant
 
 `(loaded)` marks one the daemon has taken up, `(detached)` one with a detached HEAD, and `(on <branch>)` a loaded one whose branch has changed since. In `--json` a workspace has `checkouts`, each with `name`, `checkout`, `root`, `branch` (null when detached) and `loaded`. If git cannot list them, the workspace is still listed and a warning on stderr says why.
 
-`remove` disconnects the workspace without deleting its files, and lets its checkouts go with it. It ends runs, simulations, verifications and arms. Downloads or script holds can block removal. Missing folders remain listed as unavailable until explicitly removed; the daemon never removes one itself, since a folder can come back. `remove --gone` removes every workspace whose folder is not there or is not a directory, and lists each with why. One whose folder cannot be inspected is kept, said on stderr, and the command exits 2. See [Workspaces and projects](Workspaces-and-projects).
+`remove` disconnects the workspace without deleting its files, and lets its checkouts go with it. It ends runs, sessions, verifications and arms. Downloads or script holds can block removal. Missing folders remain listed as unavailable until explicitly removed; the daemon never removes one itself, since a folder can come back. `remove --gone` removes every workspace whose folder is not there or is not a directory, and lists each with why. One whose folder cannot be inspected is kept, said on stderr, and the command exits 2. See [Workspaces and projects](Workspaces-and-projects).
 
 ## workspace
 

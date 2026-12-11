@@ -13,11 +13,11 @@ logicly harness start record --target Echo-1
 
 ## What to know
 
-The harness names the project the specs resolve against, the model files every run and sim hosts, the spec root, the [plant layouts](Plant-layouts) and the start state every run starts from. See [Files and configuration](Files-and-configuration#harness).
+The harness names the project the specs resolve against, the model files every run and session hosts, the fragments a session uses, the spec root, the [plant layouts](Plant-layouts) and the start state every run starts from. See [Files and configuration](Files-and-configuration#harness).
 
-`check` checks the harness with no spec: its layouts, its models (that each loads, its wiring on its layout, every tag it wires or watches, and its `io`) and its start reset. These are the checks `logicly test validate` makes of the harness beside its specs, with the same findings at the same places and the same exit codes: 0 when nothing is found, 1 for findings. A finding about a model is at its file and its wiring entry, such as `line/plant.py wiring["M101.run"]`, and says what to change. A layout with findings is checked before its models are loaded, so the models' findings follow once it has none. Text output leaves out what every check covers, which `--help` lists, and says what this one could not check, such as models where scripting is not prepared; `--json` carries all of it. A harness that declares no layouts, models or start says it has nothing to check and exits 0. Nothing reaches a target. See [Build a plant from a layout](Build-a-plant-from-a-layout).
+`check` checks the harness with no spec: its layouts, its models (that each loads, its wiring on its layout, every tag it wires or watches, and its `io`) and its start reset. These are the checks `logicly test validate` makes of the harness beside its specs, with the same findings at the same places and the same exit codes: 0 when nothing is found, 1 for findings. A finding about a model is at its file and its wiring entry, such as `tests/models/line.py wiring["M101.run"]`, and says what to change. A layout with findings is checked before its models are loaded, so the models' findings follow once it has none. Text output leaves out what every check covers, which `--help` lists, and says what this one could not check, such as models where scripting is not prepared; `--json` carries all of it. A harness that declares no layouts, models or start says it has nothing to check and exits 0. Nothing reaches a target. See [Build a plant from a layout](Build-a-plant-from-a-layout).
 
-`layout` asks the daemon for each layout, read and checked as a run reads it: a line per layout with its parts, devices and items, or with `--json` each layout's path and the checked layout. A layout with findings refuses it with exit 1, naming each; `logicly harness check` reports them at their lines.
+`layout` asks the daemon for each layout, read and checked as a run reads it: a line per layout with its parts, devices and items, or with `--json` each layout's path and the checked layout. A layout with findings refuses it with exit 1, naming each; `logicly harness check` reports them at their lines. It starts no world, so it draws nothing: a layout that reads clean but does not build is said by the [Plant view](Plant-view), as **Not drawn** with why.
 
 `init` moves a `harness.yaml` left from before into `logicly.yaml` and removes it; Logicly refuses a `harness.yaml` otherwise, naming this command. Without one, it writes the section from the models the targets name and the spec root `.logicly/harnesses.json` names, then takes the models off the targets and removes that file. A target's `via` written as one name, as release 0.10.0 wrote it, becomes a list of that name. Logicly refuses a register that still names models, and a `.logicly/harnesses.json`, naming this command. Where none of these is there, it writes a harness naming the project alone. It adds the section to an existing `logicly.yaml`, keeping the rest of it, and refuses one that already holds a harness.
 
@@ -35,12 +35,13 @@ logicly harness [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init`   | Write the harness section of logicly.yaml at the workspace root: a harness.yaml left from before, else the project its specs resolve against, the models its targets name and the spec root .logicly/harnesses.json names, taking each off where it was, and write a via of one name as a list. Run again after a step failed, it finishes the rest |
-| `check`  | Check the harness alone, offline: its layouts, its models' loading, wiring, wired and watched tags and io, and its start reset, as test validate checks them beside its specs. 0 none found, 1 findings                                                                                                                                             |
-| `layout` | The harness's layouts as the daemon reads and checks them: each part from end to end, each device's place in plan, and its lamps and pairs. With --json, the data a model's line is built from                                                                                                                                                      |
-| `start`  | The start state every run starts from, which the harness's start declares                                                                                                                                                                                                                                                                           |
+| Name     | Description                                                                                                                                                                                                                                                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init`   | Write the harness section of logicly.yaml at the workspace root: a harness.yaml left from before, else the project its specs resolve against, the models its targets name and the spec root .logicly/harnesses.json names, taking each off where it was, and write a via of one name as a list. Run again after a step failed, it finishes the rest                  |
+| `check`  | Check the harness alone, offline: its layouts, its models' loading, wiring, wired and watched tags and io, and its start reset, as test validate checks them beside its specs. 0 none found, 1 findings                                                                                                                                                              |
+| `layout` | The harness's layouts as the daemon reads and checks them: each part from end to end, each device's place in plan, and its lamps and pairs. With --json, the data a model's line is built from                                                                                                                                                                       |
+| `schema` | Write the layout schema of a workspace that defines its own parts: the stock kinds and those the definition files its harness names define, for an editor to check its layouts against, to layout.schema.json beside logicly.yaml unless --out says where. A harness that names no definition file takes the published schema. 1 when a definition file has findings |
+| `start`  | The start state every run starts from, which the harness's start declares                                                                                                                                                                                                                                                                                            |
 
 ## harness init
 
@@ -83,6 +84,20 @@ The harness's layouts as the daemon reads and checks them: each part from end to
 | Name     | Description                                                       |
 | -------- | ----------------------------------------------------------------- |
 | `[PATH]` | One layout, as the harness's layouts name it (default: every one) |
+
+## harness schema
+
+```text
+logicly harness schema [OPTIONS]
+```
+
+Write the layout schema of a workspace that defines its own parts: the stock kinds and those the definition files its harness names define, for an editor to check its layouts against, to layout.schema.json beside logicly.yaml unless --out says where. A harness that names no definition file takes the published schema. 1 when a definition file has findings
+
+### Options
+
+| Name           | Description                                                         |
+| -------------- | ------------------------------------------------------------------- |
+| `--out <PATH>` | Where to write it (default: layout.schema.json beside logicly.yaml) |
 
 ## harness start
 

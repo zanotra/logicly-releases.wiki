@@ -9,7 +9,7 @@ Open **Settings** from the header, or from the activity rail's foot on a project
 | Section    | Use it for                                                                                                                  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
 | General    | Alerts for long jobs started here, the release and its updates; in the desktop app also login, the window and network reach |
-| Appearance | Ladder theme, color overrides, fonts, text sizes, display defaults and the trees' icon set                                  |
+| Appearance | Ladder theme, color overrides, fonts, text sizes, display defaults, the trees' icon set and the project lists               |
 | Engines    | Local engine, enrolled Windows engines, capability status and updating an engine to the server's release                    |
 | HTTPS      | Current certificate, daemon CA download and custom certificate                                                              |
 | Agents     | Whether Logicly's instructions are installed for your user's coding agents, and installing them                             |
@@ -37,6 +37,10 @@ Ladder zoom belongs to this browser, not the shared server theme.
 
 ![The project tree in the Material icon set](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tree-icons.png)
 
+**Projects** has **Show derived projects**, on by default: the simulations, copies and generated trees the list of workspaces and the project menu show beside the source projects.
+Turn it off to list the source projects alone. The list of workspaces sets it with **Sources** and **All** beside **Add a workspace**, and the project menu of a workspace that has derived projects with **Show derived projects**.
+A hidden project still opens by name and is still checked. See [List the projects](Workspaces-and-projects#list-the-projects).
+
 ## Keyboard shortcuts
 
 | Key                           | Action                                            | Where                                   |
@@ -60,6 +64,10 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `Ctrl` + mouse wheel          | Zoom the ladder                                   | Over the drawing                        |
 | `Ctrl` + click, `Cmd` + click | Add a rung to the selection, or take it out       | Over the drawing                        |
 | `Shift` + click               | Select every rung from the last one clicked       | Over the drawing                        |
+| `Space`                       | Play or pause the replay                          | Replay's scrubber focused               |
+| `Left`, `Right`               | Previous or next tick                             | Replay's scrubber focused               |
+| `Shift+Left`, `Shift+Right`   | Previous or next step, or where one failed        | Replay's scrubber focused               |
+| `Home`, `End`                 | First or last tick                                | Replay's scrubber focused               |
 | `Escape`                      | Close an open menu or dialog                      | Menu/dialog                             |
 | `Escape`                      | Leave Settings, or a section on a narrow window   | Settings                                |
 | `Left`, `Right`               | Previous or next tab                              | Tab focused                             |

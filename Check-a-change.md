@@ -98,7 +98,7 @@ The viewer and every other command still stop nothing on a validation warning, w
 | `rung-comment`             | A rung with no comment: every rung, or with `rungs: writing-shared` each that writes a tag another program reads | warning, where named |
 | `differs-between-projects` | An add-on instruction or data type that another project of the workspace holds differently                       | warning              |
 
-The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a standard applied to an older project fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing.
+The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a project newly written to a standard fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing.
 
 With nothing to measure against, every finding counts at its own severity, under every profile. That is so outside git, and wherever the baseline cannot be honoured: on the base branch itself, with no base branch or no history shared with it, a picked commit that is gone, or a last load no commit reproduces. HEAD would only stand in there, and a clean tree's every finding is one HEAD already had. `changes` is not run, saying why, so a check on `main` reads warn, never pass. To count only what is not committed yet, ask for HEAD: `--base HEAD`, `check.baseline: head`, or **Uncommitted changes** in the viewer.
 
@@ -145,9 +145,15 @@ Write the reason in the rung's comment, so it moves with the rung:
 logicly: allow validate.duplicate-writer "the jog and run routines never run together"
 ```
 
-Or, for a routine, a tag or the whole workspace, list it under `check.suppress` in [logicly.yaml](Files-and-configuration#check). Each suppression names its kind and needs a reason. A suppressed result is listed under its section with that reason.
+Or, for a tag, a routine or the whole project, press **Allow** on the finding in [Review](Review-changes#allow-a-finding), or run [`logicly suppression add`](CLI-suppression):
 
-A validation error is never suppressed or lowered: fix it. A rung comment that tries, or gives no reason in double quotes, is reported as a `validate.suppression` warning on that rung.
+```sh
+logicly suppression add validate.duplicate-writer --tag Motor --reason "the jog and run routines never run together"
+```
+
+Either writes it to [`.logicly/suppressions.json`](Files-and-configuration#suppressions), which you commit. Each suppression names its project and kind and needs a reason. A suppressed result is listed under its section with that reason.
+
+A validation error is never suppressed or lowered: fix it. A rung comment that tries, or gives no reason in double quotes, is reported as a `validate.suppression` warning on that rung, as is a suppression in the file whose day has passed or whose tag, routine or rule is gone.
 
 ## Check in CI
 
@@ -161,7 +167,7 @@ A hosted runner reaches no daemon, so skip `test` there: a check that names a ta
 
 ## Result kinds
 
-Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name.
+Each result has a kind, which `severities` in `logicly.yaml` and each suppression name.
 
 | Kind                              | Layer      | Severity               | Meaning                                                                                                 |
 | --------------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -183,13 +189,12 @@ Each result has a kind, which `severities` and `suppress` in `logicly.yaml` name
 | `validate.structured-text-syntax` | `validate` | error                  | A structured-text statement Studio refuses, such as a missing `THEN` or an `EXIT` outside a loop        |
 | `validate.structured-text-type`   | `validate` | error                  | A structured-text type Studio refuses, such as `IF Count THEN` or a number assigned to a string         |
 | `validate.duplicate-writer`       | `validate` | warning                | A bit two or more OTEs write                                                                            |
-| `validate.suppression`            | `validate` | warning                | A rung comment's `logicly: allow` that suppresses nothing                                               |
+| `validate.suppression`            | `validate` | warning                | A rung comment's `logicly: allow`, or a suppression in the file, that suppresses nothing                |
 | `changes.rung`                    | `changes`  | info                   | A rung added, removed or modified, with its text before and after                                       |
 | `changes.routine`                 | `changes`  | info                   | A structured text, function block or SFC routine that changed                                           |
 | `changes.tag`                     | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                                              |
 | `rules.<rule>`                    | `rules`    | the standard's         | A finding of one of logicly's rules: see [Rules](#rules)                                                |
 | `rules.own.<rule>`                | `rules`    | the standard's         | A finding of a rule the standard defines, saying what its `says` says                                   |
-| `rules.standard-copy`             | `rules`    | info; error if strict  | The copy of the standard edited, differing from your library's, or not in it: no override names it      |
 | `test.case`                       | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails                                 |
 | `test.spec`                       | `test`     | error                  | A spec that does not validate, so no case ran                                                           |
 | `test.load`                       | `test`     | error                  | The target's last load is of another tree, or none is recorded, so no case ran                          |

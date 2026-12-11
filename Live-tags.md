@@ -107,6 +107,7 @@ BOOL accepts `0`, `1`, `true` and `false`. Quote a whole argument containing spa
 A write sets a value once. It is not an I/O force, and running logic can overwrite it on the next scan.
 A multi-tag write is sequential and can partially succeed. Read every reported failure before retrying.
 Hardware writes need a [human arm](Hardware-writes).
+During a session in lockstep, the session sends your write at its next tick and records it as a step; see [Plant models](Plant-models#play-the-plant-in-a-session).
 
 ## Inspect a live rung
 

@@ -130,7 +130,7 @@ On the daemon's computer, the one Echo's engine agent dials:
 1. Install the same Logicly release as the Windows computer, and keep the daemon running: `logicly start --host 0.0.0.0`. See [Connect a Windows engine](Windows-engine).
 2. Check that the agent is connected and the target answers: `logicly agent list`, then `logicly target probe echo` in a workspace that registers it.
 3. Install a [GitHub Actions self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners) as the same user, with a label such as `logicly-echo`. One runner runs one job at a time.
-4. Commit the target in `.logicly/targets.json`, with `via` naming the agent as the daemon enrolled it, and name it in `logicly.yaml`:
+4. Commit the target in `.logicly/targets.json`, with `via` naming the agent as the daemon enrolled it, and name it in `logicly.yaml`. `logicly echo create echo ... --shared` makes the Echo controller and registers its target there; without `--shared` it is registered in `.logicly/state/targets.json`, on this machine alone, which the job's checkout does not have. `logicly target add` registers a controller that already exists:
 
    ```yaml
    version: 1

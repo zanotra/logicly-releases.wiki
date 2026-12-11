@@ -1,6 +1,6 @@
 # history
 
-Read saved test, verification, download, simulation and check-report history.
+Read saved test, verification, download, session and check-report history.
 
 ## Example
 
@@ -15,7 +15,7 @@ logicly history show <report-id> --kind report
 
 History is local to the workspace and readable without a daemon. Use a complete ID or unique prefix. `--kind` disambiguates record types.
 
-`--since` accepts a timestamp or a span such as `90m` or `2d`. Simulation records have no project or verdict, so those filters exclude them.
+`--since` accepts a timestamp or a span such as `90m` or `2d`. Session records have no project or verdict, so those filters exclude them.
 
 A check report's ID is its tree hash; the text list shows its first 12 characters and `--json` the whole hash. A report is assembled from its sections when it is read: a later section for a layer replaces the earlier one and the earlier one's baseline and configuration are listed under it. A report's list outcome is its overall verdict, `pass`, `warn` or `fail`, under the profile `logicly.yaml` names now; where `logicly.yaml` is refused it is `-`, and stderr says why. Project and target filters exclude reports. Journals keep a current file and one rotated file. Malformed records are reported. See [Results and history](Results-and-history).
 
@@ -44,7 +44,7 @@ List recorded history, newest first
 
 | Name                  | Description                                                                                                                                                                                                                                                             |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--kind <KIND>`       | Only records of this kind [possible values: sim, run, verification, load, report]                                                                                                                                                                                       |
+| `--kind <KIND>`       | Only records of this kind [possible values: session, run, verification, load, report]                                                                                                                                                                                   |
 | `--project <PROJECT>` | Only records of this project, however cased                                                                                                                                                                                                                             |
 | `--target <TARGET>`   | Only records on this target, however cased                                                                                                                                                                                                                              |
 | `--verdict <VERDICT>` | Only records that came out so: a run's worst verdict, a verification's, or a report's overall. Repeat it for any of several. A load reaches no verdict, so none is listed under one [possible values: pass, warn, fail, setup-failed, error, not-run, verified, failed] |
@@ -66,8 +66,8 @@ Read one recorded report by its id or a prefix only it starts with
 
 ### Options
 
-| Name            | Description                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| `--kind <KIND>` | Look only among records of this kind [possible values: sim, run, verification, load, report] |
+| Name            | Description                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `--kind <KIND>` | Look only among records of this kind [possible values: session, run, verification, load, report] |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

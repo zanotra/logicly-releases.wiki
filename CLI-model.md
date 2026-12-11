@@ -5,7 +5,7 @@ Scaffold a plant model from the simulation's mapping routine.
 ## Example
 
 ```sh
-logicly model init --out models/plant.py
+logicly model init --out tests/models/plant.py
 ```
 
 ## What to know

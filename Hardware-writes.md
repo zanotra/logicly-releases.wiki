@@ -41,10 +41,11 @@ Read the named target, code and reason. A batch can reach the controller and fai
 A person can create `gate.json` for the **local engine**, under the daemon user's account.
 Enrolled Windows engine services do not read this file. Hardware writes through those services require an interactive arm made through the daemon's viewer or terminal.
 
-| System         | File                                              |
-| -------------- | ------------------------------------------------- |
-| Linux or macOS | `${XDG_CONFIG_HOME:-~/.config}/logicly/gate.json` |
-| Windows        | `%APPDATA%\logicly\gate.json`                     |
+| System                       | File                             |
+| ---------------------------- | -------------------------------- |
+| Linux or macOS               | `~/.logicly/config/gate.json`    |
+| Windows                      | `%APPDATA%\logicly\gate.json`    |
+| Any, with `LOGICLY_HOME` set | `$LOGICLY_HOME/config/gate.json` |
 
 ```json
 {

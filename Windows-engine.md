@@ -113,7 +113,7 @@ Use `logicly agent uninstall` in an elevated Windows terminal to remove the serv
 `logicly agent install`, with or without `--session` or `--service`, and `logicly agent uninstall` stop the engine.
 Before they change anything, they ask the running engine what its daemon has in hand through it, and are refused while it has any:
 
-- A run or sim holding a controller reached through this engine.
+- A run or session holding a controller reached through this engine.
 - A target armed through it.
 - A Studio operation running through it, such as a verification or a download.
 

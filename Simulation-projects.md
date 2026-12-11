@@ -13,6 +13,7 @@ logicly project sim Conveyor --name ConveyorSim --processor controllogix-5580 --
 
 Choose a processor and revision supported by your Echo installation.
 The command registers `ConveyorSim` in `.logicly/derived/projects.json`, which stays on your machine so the build never changes the committed register, creates its tree under `.logicly/derived/`, exports its L5X and reports added, changed and removed file counts. `logicly project sim ConveyorSim` rebuilds it as it was built.
+A fresh clone does not have it until it is built. Where `logicly.yaml`'s `harness.project` names it, record the build in [`harness.build`](Files-and-configuration#build-the-harness-project), and a clone is told the whole command.
 Inspect the generated tags and I/O mapping before loading the copy:
 
 ```sh
@@ -95,7 +96,7 @@ A model can declare tags that exist only in the simulation, such as a contactor 
 Include each model:
 
 ```sh
-logicly project sim MotorBench --name MotorBenchSim --model models/motor_feedback.py
+logicly project sim MotorBench --name MotorBenchSim --model tests/models/motor_feedback.py
 ```
 
 The model's `tags` declarations become controller tags in the derived project.
@@ -107,7 +108,7 @@ version: 1
 harness:
   project: MotorBenchSim
   models:
-    - models/motor_feedback.py
+    - tests/models/motor_feedback.py
 ```
 
 The [Examples](Examples) page provides the model and explains which project to use.

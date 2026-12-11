@@ -95,7 +95,7 @@ Guides, ends, frictions, masses, a stop's plate, a pusher's paddle and force and
 
 ## 3. Write the layout and name it
 
-Write `line/line.layout.yaml`, `version: 2`, and name it in the harness:
+Write `tests/layouts/line.layout.yaml`, `version: 2`, and name it in the harness:
 
 ```yaml
 version: 1
@@ -103,14 +103,14 @@ harness:
   controllers:
     infeed: { project: InfeedCtlSim, links: { SortPeer: sort } }
     sort: { project: SortCtlSim, links: { InfeedPeer: infeed } }
-  layouts: [line/line.layout.yaml]
-  models: [line/plant.py]
+  layouts: [tests/layouts/line.layout.yaml]
+  models: [tests/models/line.py]
 ```
 
 ## 4. Scaffold the model and wire it
 
 ```sh
-logicly model init --out line/plant.py
+logicly model init --out tests/models/line.py
 ```
 
 The model gets an `IO` table for each controller, each entry commented with its module point, and a commented list of every signal of the layout.
@@ -136,7 +136,7 @@ The line's Stop button PB100B is normally closed and shares a card with the moto
 ```
 
 A control, such as `"ES100.trip": "infeed/SIM_EStopTrip"`, is worked by an action the model declares, which a spec runs with `do:` (`do: trip_estop`).
-A control's tag and a truth tag a spec judges are tags the model declares in `ownedTags`; build each simulation again with `logicly project sim <project> --model line/plant.py` so the controller has them.
+A control's tag and a truth tag a spec judges are tags the model declares in `ownedTags`; build each simulation again with `logicly project sim <project> --model tests/models/line.py` so the controller has them.
 The fixture's finished model is `fixtures/line/plant.py`.
 
 ## 5. Check, fix, again
@@ -149,16 +149,16 @@ It checks the layout, then the model: that it loads, that its wiring names what 
 Each finding names its place and says what to change:
 
 ```text
-line/line.layout.yaml:19 parts.CV101.feeds: error reference: CV101 feeds CV1O2, and the layout has no part CV1O2; did you mean CV102?
-line/plant.py wiring["M101.run"]: error io: M101.run reads infeed/SIM_InfeedIO_2_I.0, an input MainProgram/IOMap:8 copies into infeed/Infeed.RunFb: M101.run is what drives the plant, so wire it to an output of io or a control tag, and this input to a signal the plant writes
+tests/layouts/line.layout.yaml:19 parts.CV101.feeds: error reference: CV101 feeds CV1O2, and the layout has no part CV1O2; did you mean CV102?
+tests/models/line.py wiring["M101.run"]: error io: M101.run reads infeed/SIM_InfeedIO_2_I.0, an input MainProgram/IOMap:8 copies into infeed/Infeed.RunFb: M101.run is what drives the plant, so wire it to an output of io or a control tag, and this input to a signal the plant writes
 ```
 
 Fix each and run it again, until:
 
 ```text
 System:   infeed (InfeedCtlSim), sort (SortCtlSim)
-Layouts:  line/line.layout.yaml
-Models:   line/plant.py
+Layouts:  tests/layouts/line.layout.yaml
+Models:   tests/models/line.py
 Start:    none
 Findings: none
 ```

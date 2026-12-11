@@ -136,12 +136,12 @@ Frames are sampled readings, not atomic controller scans.
 ## Holds
 
 `logicly.target.hold(target, "run")` excludes other writers.
-`logicly.target.hold(target, "sim")` permits interactive writes but excludes other runs and simulations.
+`logicly.target.hold(target, "session")` permits interactive writes but excludes runs and other sessions.
 The hold applies to writes through that target handle inside the block.
 
 | Hold member  | Meaning                                          |
 | ------------ | ------------------------------------------------ |
-| `kind`       | `run` or `sim`                                   |
+| `kind`       | `run` or `session`                               |
 | `id`         | Active hold identifier, or `None` before entry   |
 | `since`      | Acquisition timestamp, or `None` before entry    |
 | `lostReason` | Reason the engine link ended the hold, or `None` |

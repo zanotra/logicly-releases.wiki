@@ -99,6 +99,10 @@ With `--fail-fast`, execution stops after the first non-passing case, including 
 Use `-` instead of a path to read an unsaved spec from standard input.
 A saved path is easier to rerun and compare later.
 
+## Draft a spec from a session
+
+Play the case once in a [session](Plant-models#play-the-plant-in-a-session) and `record` it: `record stop` writes a spec of its steps, waits and marked values under your spec root, which the next `logicly test run` runs. See [Record a session into a spec](Plant-models#record-a-session-into-a-spec).
+
 ## Tests a person takes part in
 
 Some behaviour needs a person: pressing Start on the HMI, or reading what a screen shows.
@@ -118,7 +122,7 @@ A run of nothing but attended specs exits `2`.
 
 ## Start every run from a start state
 
-A case's models start fresh, but the controller holds whatever the last run, sim or person left. A controller left mid-sequence, such as an elevator waiting for an item the fresh plant never had, fails every case at its first wait, and nothing in those failures names the cause.
+A case's models start fresh, but the controller holds whatever the last run, session or person left. A controller left mid-sequence, such as an elevator waiting for an item the fresh plant never had, fails every case at its first wait, and nothing in those failures names the cause.
 
 Declare a [start state](Files-and-configuration#start-state) in the harness, then record it once on the Echo controller:
 

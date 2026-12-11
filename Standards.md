@@ -1,82 +1,100 @@
 # Standards
 
-A standard is what a workspace's logic is written to: how tags are named, how programs and routines are laid out, the alarm and mode patterns, which rules a check holds the logic to.
+A standard is what a project's logic is written to: how tags are named, how programs and routines are laid out, the alarm and mode patterns, which rules a check holds the logic to.
 Your coding agent reads it before it writes logic, and a reviewer reads it beside a change.
 
-A workspace with no standard follows the existing code: the agent matches the program already in the tree.
-That is the built-in standard, `existing-code`, and it needs no files.
+When a project has no assigned standard, or its standard leaves a choice open, the agent looks for guidance in repository instructions, relevant skills, project or site documentation, and any sources you point it to. Where that guidance is silent, it matches neighbouring routines. If sources disagree and it's unclear which governs, the agent asks you.
+If an assigned standard cannot be read, resolve the error before authoring logic.
 
 ## What a standard holds
 
-A standard is a folder of two files:
+A standard is a folder named for it, holding:
 
 - `conventions.md`: the prose the agent and a reviewer read, as Markdown.
-- `standard.yaml`: its name and version, where the add-on instructions and data types your projects share come from, and its rule settings.
+- `rules.yaml`: its version and the rules a check runs, with their severities.
+- `ref/`, optional: any documents the conventions draw on, such as your site's standard as a PDF, in folders if you like. `conventions.md` cites each by its path from the standard's folder, such as `ref/site-standard.pdf`. Where the two disagree, `conventions.md` wins: it is the reviewed reading of what applies.
 
-You keep standards in your library, in Logicly's own files on your computer.
-A workspace carries a committed copy of one, in its `standard/` folder, so a teammate and a CI runner read the same standard without your library.
+A symbolic link anywhere in the folder refuses the standard.
 
-[`examples/standards/line/`](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/standard.yaml) is a sample to start from, with its [conventions](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/conventions.md).
+You keep standards in your library, in Logicly's own files on your computer (see [Per-user locations](Files-and-configuration#per-user-locations)).
+A workspace carries the standards its projects are written to in `.logicly/standards/<name>/`, committed, so a teammate and a CI runner read the same standard without your library.
+The workspace's copy is its own: you edit it in place and review the edit as a diff.
 
-## Give a workspace a standard
+Each project is written to one standard, or none. Its entry in [`.logicly/projects.json`](Files-and-configuration#project-register) names it, so a line beside an OEM skid, or a Logix project beside a Micro800 one, can each follow its own. A simulation or a copy made from a project follows that project's.
 
-1. Put the standard into your library:
+[`examples/standards/line/`](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/rules.yaml) is a sample to start from, with its [conventions](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/conventions.md).
+
+## Write a project to a standard
+
+1. Put the standard's folder in your library, as `line/` under your library's folder, or save a workspace's to it with `logicly standard save line`.
+
+2. In the workspace, bring it in and write the projects to it:
 
    ```sh
-   logicly standard add path/to/line
+   logicly standard use line
    ```
 
-2. In the workspace, copy it in:
+   This copies the library's `line` into `.logicly/standards/line/` and names it on every source project's entry in `.logicly/projects.json`. Name projects with `--project`, once for each, to write only those:
 
    ```sh
-   logicly standard apply line
+   logicly standard use line --project Conveyor
    ```
 
-   This writes `standard/standard.yaml` and `standard/conventions.md`, and names the copy in [logicly.yaml](Files-and-configuration#standard).
+   ```text
+   Brought line 1 in, at /home/me/plant/.logicly/standards/line
+   Conveyor is written to line
+   Commit .logicly/standards and .logicly/projects.json
+   ```
 
-3. Commit the `standard/` folder and `logicly.yaml` together.
+3. Commit `.logicly/standards/` and `.logicly/projects.json` together.
 
-`logicly standard list` lists your library's standards and says which one the workspace carries.
+A new project is written to a standard as it is made: **New project** has a **Standard** field, and `logicly project new` takes `--standard`.
 
-## Check whether a workspace is up to date
+`logicly standard list` lists your library's standards, the workspace's with the projects written to each, and the projects with no assigned standard.
+`logicly standard unset` clears the standard assignment for every source project or those named with `--project`.
+`logicly standard remove line` takes a standard out of the workspace once no project is written to it; while one is, it is refused, naming them.
+
+## Take up a later version
+
+Your library keeps the latest version of each standard. Where it holds a later version than the workspace carries, `logicly standard list`, `logicly standard show` and the viewer say so, and `logicly check` says it beside the standard's name, as `under the standard line 1, which the library holds as line 2`. It fails nothing: taking it up is the workspace's choice.
+
+To take it up, run `use` again:
 
 ```sh
-logicly standard show
+logicly standard use line
 ```
 
-In a workspace, with no name, `show` prints the standard the workspace carries and how its copy stands against your library, then every rule a check holds the project to and its conventions (see [What a check holds a project to](#what-a-check-holds-a-project-to)). How the copy stands is one of:
+```text
+Took up line 2 in place of line 1, at /home/me/plant/.logicly/standards/line:
+  tag-name error, was warning
+  its conventions.md
+What its conventions.md changes:
+    - A tag name says what it is: `Conveyor_Speed`, not `CS1`.
+  - - An alarm tag ends in `_Alm`.
+  + - An alarm tag ends in `Alarm`.
+Conveyor is written to line
+Commit .logicly/standards and .logicly/projects.json
+```
 
-| Status                 | Meaning                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Matches the library    | The copy is the library's version, as it was applied                                                       |
-| Behind the library     | Your library holds a later version. `logicly standard apply <name>` copies it in                           |
-| Newer than the library | The copy is of a later version than your library holds, applied from someone else's library                |
-| Differs                | Your library holds other content under the same version                                                    |
-| Not in the library     | Your library has no standard of that name. `logicly standard add standard` puts the workspace's copy there |
-| Edited                 | The copy was changed in the workspace since it was applied                                                 |
+It replaces the workspace's standard whole, `ref/` included, and says what changed: each rule setting by its id, the description, the conventions with the lines they add (`+`) and take out (`-`), and each document added, changed or removed. Review the diff before you commit it.
+Where the library holds no later version, `use` keeps the workspace's standard as it is.
 
-A copy checked out with Windows line endings is not edited: line endings are read as LF.
-
-`logicly check` says the same beside the standard's name in its rules section, as `under the standard plant 1, whose copy was edited since plant 1 was applied`. An edited copy, one that differs from your library's under the same version, or one your library does not hold, is a `rules.standard-copy` finding naming each rule setting that differs, such as `unused-tag off, was info`: it informs under the default profile and fails under `strict`. A version names one text, so rewriting the digest `logicly.yaml` records does not make an edit a new version. `check.severities` and `check.suppress` in `logicly.yaml` cannot change it: to keep an edit, make it a new version of the standard. A copy behind or newer than your library's is only said. On a CI runner, which has no library, the check still finds an edit, comparing the copy with the one at the baseline, and says how the copy stands against a library is not known, which fails nothing.
+On a CI runner, which has no library, the check says nothing of one.
 
 ## Change a standard
 
-A version names one text, so a change is a new version.
+Edit the workspace's standard in `.logicly/standards/<name>/` and commit it, as you would any file.
+To share the change with other workspaces, raise `version` in its `rules.yaml` and save it to your library:
 
-1. Edit the workspace's copy in `standard/`.
-2. Raise `version` in `standard/standard.yaml`.
-3. Put it into your library, and apply it to record the new version in `logicly.yaml`:
+```sh
+logicly standard save line
+```
 
-   ```sh
-   logicly standard add standard
-   logicly standard apply line
-   ```
+```text
+Saved line 3 to the library in place of line 2, at /home/me/.logicly/data/standards/line
+```
 
-4. Commit both. Other workspaces that carry the standard now show **Behind the library** until you apply it there.
-
-`apply` refuses to replace a copy edited in the workspace, naming it, so an edit is not lost by accident.
-`--force` replaces it.
-To go back to following the existing code, run `logicly standard apply existing-code`, which takes the copy and its `logicly.yaml` section out.
+A version names one text: `save` refuses the version your library holds with other content, saying to raise the version in `rules.yaml`, and refuses a version older than your library's. Other workspaces that carry the standard then show the later version until they take it up.
 
 ## What a check holds a project to
 
@@ -84,10 +102,11 @@ To go back to following the existing code, run `logicly standard apply existing-
 
 - what it holds the project to, in the words of the project's vendor;
 - the severity a finding of it takes, or **Not run** and why;
-- where that severity comes from: the standard, Logicly's default where the standard does not name the rule, `check.severities` in `logicly.yaml`, or the strict profile, which raises a warning to an error;
+- where that severity comes from: the standard, Logicly's default where the standard does not name the rule, or the strict profile, which raises a warning to an error;
 - its options, or an own rule's query;
-- each suppression of it in `logicly.yaml` that still holds.
+- each suppression of it in `.logicly/suppressions.json` that still holds for the project, with **Remove** to take it out.
 
+Then the documents its conventions cite, and the conventions themselves.
 They resolve each rule the way a check does, so what they say is what a check will do.
 
 Your coding agent reads `logicly standard show` before it writes logic: it learns the naming pattern and the confined writes before it names a tag, rather than from a failed check.
@@ -95,18 +114,18 @@ Your coding agent reads `logicly standard show` before it writes logic: it learn
 ## See standards in the viewer
 
 Press **Standard** in the activity rail, below **Review**, to open the project's Standard page.
-Its head is the standard the workspace carries and how its copy stands against the server's library; then the rules, as [above](#what-a-check-holds-a-project-to); then the conventions.
-A workspace with no standard says **Existing code** and lists the rules at their defaults.
 The Review page's **Rules** step links to it.
 
-![The Standard page: the standard the workspace carries, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
+![The Standard page: the standard the project is written to, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
 
-On the [list of workspaces](Workspaces-and-projects#add-another-project), each workspace's header names the standard it carries and how its copy stands against the server's library, such as **Behind** where the library holds a later version.
-The standard's name opens its Standard page. A workspace that follows the existing code says nothing there.
-`logicly standard list` lists the standards in your library.
+- Its head is the standard the project is written to and its version, or **No standard**.
+- **Standard** beside it picks the project's standard: one under **This workspace**, **None**, or one under **Bring in from the library**, which brings that standard into the workspace and writes the project to it. A project made from another follows that one's, so its picker is disabled.
+- **In this workspace** lists each standard the workspace carries, with the projects written to it, or **No project**. Where your library holds a later version, it shows **Library** and that version, and **Update to** opens what the update changes, the conventions' lines among it, before you take it up. **Save to library** saves it, and **Remove** takes it out of the workspace, disabled while a project is written to it.
+- Then the rules, as [above](#what-a-check-holds-a-project-to); **Cited**, the documents in its `ref/`; and the conventions.
 
-The viewer shows standards and changes none.
-To change one, edit its files or ask your agent, as [Change a standard](#change-a-standard) describes; a workspace takes a new version up with `logicly standard apply <name>`, and you commit the copy.
+A document under **Cited** opens in the desktop app in the app your computer opens its kind with. Any other kind, such as an older Office file (`.doc`, `.xls`, `.ppt`), RTF or CSV, whose macros or formulas could run code, the desktop app shows in its folder for you to open yourself. A browser shows a PDF, text or a picture in a tab of its own and saves any other kind.
+
+The viewer changes which standard a project follows and which the workspace carries. A standard's rules and conventions are its files: edit them, or ask your agent, and commit the change.
 
 ## Write a standard
 
@@ -118,19 +137,15 @@ To start from a standard you already have, as text, a PDF, a Word document or a 
 
 > Write a standard named site from our standard in docs/site-standard.pdf.
 
-The agent drafts `conventions.md` and `standard.yaml` in a folder of their own.
-Review both before you add the folder to your library: a rule in the draft is only as good as the source it came from.
+The agent drafts `conventions.md` and `rules.yaml` in a folder of their own, with your document in its `ref/` for the conventions to cite.
+Review both before you put the folder in your library: a rule in the draft is only as good as the source it came from.
 
-## standard.yaml
+## rules.yaml
 
 ```yaml
 format: 1
-name: line
 version: 1
 description: Conveyor lines written to one pattern
-shared:
-  add-on-instructions: https://github.com/example/plc-library
-  data-types: https://github.com/example/plc-library
 rules:
   unused-tag: warning
   tag-name:
@@ -148,18 +163,16 @@ own-rules:
       programs: [Maintenance]
 ```
 
-| Key           | Meaning                                                                                                                                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format`      | Always `1`                                                                                                                                                                                                                                                                                    |
-| `name`        | Lower case letters, digits and `-`. The library keeps each standard in a folder of this name                                                                                                                                                                                                  |
-| `version`     | A whole number from 1. Raise it for each change                                                                                                                                                                                                                                               |
-| `description` | What the standard is for, in a line                                                                                                                                                                                                                                                           |
-| `shared`      | Where the add-on instructions (`add-on-instructions`) and data types (`data-types`) your projects share come from: a repository or a path. Text only: to compare a workspace's projects with the one holding them, name it under [`check.shared`](Files-and-configuration#shared-definitions) |
-| `rules`       | Logicly's built-in rules, each by its id: a severity, or a mapping of `severity` and the rule's options. A finding is of the kind `rules.<id>`                                                                                                                                                |
-| `own-rules`   | Rules the standard defines, each by an id of its own, with `says`, `severity` and `query`. A finding is of the kind `rules.own.<id>`                                                                                                                                                          |
+| Key           | Meaning                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`      | Always `1`                                                                                                                                     |
+| `version`     | A whole number from 1. Raise it for each change                                                                                                |
+| `description` | What the standard is for, in a line                                                                                                            |
+| `rules`       | Logicly's built-in rules, each by its id: a severity, or a mapping of `severity` and the rule's options. A finding is of the kind `rules.<id>` |
+| `own-rules`   | Rules the standard defines, each by an id of its own, with `says`, `severity` and `query`. A finding is of the kind `rules.own.<id>`           |
 
 A severity is `error`, `warning` or `info`; a built-in rule also takes `off`, so the standard does not run it.
-Logicly refuses a mistake with the line it is on. Editors can check the file against [standard.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json).
+Logicly refuses a mistake with the line it is on. The standard's name is its folder's: lower case letters, digits and `-`. Where its definitions are shared from is said in `conventions.md`. Editors can check the file against [rules.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/rules.schema.json).
 
 ### Built-in rules
 
@@ -184,7 +197,7 @@ An own rule's `query` names what it uses under `use`. Logicly knows one query so
 | `writes-confined` | `tags`: a name or a list, `*` matching any run of characters, case aside. `programs` and `routines` (`Program/Routine`): where a write may be | Each write of a matching tag, or an alias of one, elsewhere |
 
 A finding of an own rule says the rule's `says`, at the write.
-A standard that names a rule, an option or a query logicly does not have is refused at its line, by `logicly standard add` and by `logicly check`.
-In `logicly.yaml`, `check.severities` and `check.suppress` still apply to one workspace on top of its standard.
+A standard that names a rule, an option or a query logicly does not have is refused at its line, by `logicly standard` and by `logicly check`.
+A rule's severity is set here alone: `check.severities` in `logicly.yaml` refuses a `rules.*` kind. A [suppression](Files-and-configuration#suppressions) still lets one project's finding stand on top of its standard.
 
 [CLI: standard](CLI-standard) · [Files and configuration](Files-and-configuration)

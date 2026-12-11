@@ -11,6 +11,8 @@ plant/
     specs/
     fragments/
     models/
+    layouts/
+    parts/
 ```
 
 ## Add a workspace
@@ -21,7 +23,9 @@ Choose **Add a workspace** in the viewer: on the list of workspaces, or in the w
 logicly workspace add ./plant --name plant
 ```
 
-Missing folders are created. Existing files stay in place.
+A missing folder is created. Existing files stay in place.
+A workspace with neither `tests/specs/` nor `specs/` is given an empty `tests/specs/`, the spec root its tests are found in.
+Make the other folders as you need them: a fragment, model, layout or part definition is found by the path a spec or `logicly.yaml` names, not by its folder.
 The workspace name appears in viewer URLs.
 Do not nest one workspace inside another.
 
@@ -53,9 +57,9 @@ If you run a command in a worktree before its workspace is added, the repository
 
 ## Add another project
 
-![The list of workspaces, one workspace's panel holding Conveyor and Mixer, with the standard it carries and the plus that adds a project on its header](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
+![The plant workspace with Conveyor and two derived projects under unit-bench, each drawn with the derived icon. All is chosen beside Add a workspace.](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
 
-On the list of workspaces, each workspace is a panel listing its projects. Choose the plus on the workspace's header, or **Add a project** from the project's breadcrumb menu. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
+On the list of workspaces, each workspace is a panel listing its projects. Choose the plus on the workspace's header, or **Add a project** from the project's breadcrumb menu, then **Explode a file**. Choose the L5X or ACD from **This computer**, or browse **The server** for it: the server's browser lists folders and the L5X and ACD files in them, with their sizes. Then choose **Explode**.
 
 The tree goes into a folder named after the controller, in the workspace. To put it somewhere else, choose **Change** beside **Into** and name the folder: relative to the workspace, or an absolute path. **Default** goes back to the controller's name.
 
@@ -74,6 +78,23 @@ If the server cannot watch the new tree, the project is still added, and the pag
 
 The destination must be empty. Import does not merge into an existing tree.
 
+## Start a new project
+
+When the controller has no project yet, Studio can make one. Choose **Add a project**, on the plus of the workspace's header, from the project's breadcrumb menu or on a workspace that has none, then **New project**. Name the controller and choose the **Revision** of Logix Designer to make it at: **Newest** is the newest the engine has. Under **Controller**, search by catalog number, such as `L85` or `5069-L3`, and choose one: the list is the catalogs Studio offers at that revision, in its order. Where the workspace carries a [standard](Standards), **Standard** picks the one the project is written to, or **None**: one the workspace carries alone is picked to begin with. Then choose **Create**.
+
+![New project in plant, the Controller list searched for 1756-L8 at v36, listing three catalogs](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/new-project.png)
+
+Studio makes the project and saves it as an L5X, and Logicly explodes that L5X into the workspace as it would an export, into the folder **Into** names. The status bar says each step, and the viewer opens the new project's first routine. The register's source is the L5X Studio saved, `<name>.L5X`.
+
+From the workspace folder, list the controllers Studio offers, then make the project:
+
+```sh
+logicly project processors --revision 36
+logicly project new Line1 --processor 1756-L85E --revision 36
+```
+
+This needs an engine that can drive Studio, as an ACD does. Without one, **Controller** and **Create** are disabled with why, and the commands are refused `capability_absent`. A revision Studio does not have is refused in Studio's words, and nothing is added. A name already in the workspace, or one Logix does not take for a controller, is refused before Studio is asked.
+
 ## Projects built from others
 
 A simulation that `logicly project sim` builds, a copy made from another project, and a tree a script generates are derived projects.
@@ -88,7 +109,44 @@ logicly explode build/Conveyor38.L5X --dest v38/Conveyor38 --from Conveyor
 ```
 
 A simulation records everything its build was asked for, so `logicly project sim ConveyorSim` rebuilds it as it was.
-A fresh clone has no derived projects until you build them. `logicly.yaml`'s `harness.project` can name one before then; a command that needs it says to build it first.
+A fresh clone has no derived projects until you build them. `logicly.yaml`'s `harness.project` can name one before then; record how it is built in [`harness.build`](Files-and-configuration#build-the-harness-project), and a command that needs it gives the whole command to build it.
+
+### Register a tree a script generates
+
+A script that exploded a tree registers it with `logicly project add`, which explodes nothing:
+
+```sh
+logicly project add PumpBench --tree build/unit/PumpBench --generated-by unit-bench
+```
+
+```text
+registered PumpBench, generated by unit-bench, at build/unit/PumpBench in /home/me/plant/.logicly/derived/projects.json
+```
+
+- The name is the controller the tree holds.
+- The source is the `.L5X` beside the tree and named after it, or the file `--source` names.
+- `--generated-by` registers it as derived and lists it under that label. `--from <project>` registers it as made from a registered project instead.
+- A tree inside `.logicly/` or in a folder Git ignores is derived without either.
+- Run again for the same tree, it replaces its own entry, so the script can run it on every build.
+
+`logicly project remove` takes a project out of whichever register holds it.
+
+### A derived project in projects.json
+
+The first time this release holds a workspace on your machine, it moves each derived project out of `.logicly/projects.json` into `.logicly/derived/projects.json`, once.
+The next command says so on stderr:
+
+```text
+logicly: moved ConveyorSim, a_sim from .logicly/projects.json to .logicly/derived/projects.json, which git ignores. Commit the change to .logicly/projects.json
+```
+
+After that, a derived project written into `.logicly/projects.json` stays there, and every command that reads the register warns of it, naming the command that registers it where it belongs (`logicly project sim <name>` for a simulation):
+
+```text
+logicly: warning: .logicly/projects.json registers PumpBench, generated by unit-bench: a derived project is registered in .logicly/derived/projects.json, which git ignores. Register it there with `logicly project add PumpBench --tree build/unit/PumpBench --source build/unit/PumpBench.L5X --generated-by unit-bench`
+```
+
+`logicly status` and the viewer show the same as a register error. Run the command it names, then commit `.logicly/projects.json`.
 
 ## List the projects
 
@@ -97,15 +155,25 @@ logicly project list
 ```
 
 ```text
-NAME             KIND     TREE
-Conveyor         source   Conveyor
-  ConveyorSim    derived  .logicly/derived/ConveyorSim/tree
-  Conveyor38     derived  v38/Conveyor38
-Mixer            source   Mixer
+NAME              KIND       TREE
+Conveyor          source     Conveyor
+  ConveyorSim     derived    .logicly/derived/ConveyorSim/tree
+  Conveyor38      derived    v38/Conveyor38
+Mixer             source     Mixer
+unit-bench        generated
+  PumpBench       derived    build/unit/PumpBench
+    PumpBenchSim  derived    .logicly/derived/PumpBenchSim/tree
 ```
 
 Each source project comes first, with the projects derived from it indented beneath it.
-The list of workspaces and the project menu show them the same way, each derived project marked **Derived**.
+Then each script's label heads the projects it generated, with what was made from them.
+`logicly project list --sources` lists the source projects alone.
+
+The list of workspaces, the project menu and the project's crumb show them the same way, each derived project drawn with a copy icon in place of the braces; hover it to read **Derived**.
+To list only the source projects, choose **Sources** beside **Add a workspace**, and **All** to list them all again. In the project menu and in **Settings > Appearance**, the same setting is called **Show derived projects**. The project menu highlights the open project.
+The server keeps the choice for everyone using it.
+A hidden project is still checked and still opens by name, and the menu keeps the project you are on.
+A workspace whose projects are all derived says how many are hidden.
 
 ## Replace a project with a newer backup
 
@@ -132,7 +200,7 @@ Pins and watched tags the new tree no longer has are cleared, and the result lis
 A download of the project blocks the replacement until it finishes.
 A Micro800 project has no explode or implode, so it has no **Replace**, and `--replace` refuses it by name.
 
-![The project menu with Replace Conveyor between Add a project and Remove](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/replace-project-menu.png)
+![The project menu highlights PumpBench and offers Replace PumpBench between Add a project and Remove](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/replace-project-menu.png)
 
 ## Select the right project
 
@@ -180,11 +248,13 @@ logicly workspace remove plant
 ```
 
 This removes the workspace from the daemon without deleting its files.
-Runs, simulations, verifications and arms end first.
+Runs, sessions, verifications and arms end first.
 Downloads and controller holds owned by scripts can block removal until they finish.
 Its checkouts are let go with it, and one of them with a download or a hold blocks the removal too.
 
 A workspace whose folder has gone stays listed as **Unavailable** until you remove it: the server never removes one itself, since a folder on a disconnected drive or share comes back.
+
+On Windows, rename or move a held workspace's folder after `logicly stop`: while the server runs, Windows refuses it with "Access is denied", since the server watches the files inside it.
 To remove every workspace whose folder is gone:
 
 ```sh

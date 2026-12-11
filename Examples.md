@@ -2,7 +2,7 @@
 
 These are generic projects for learning Logicly.
 Download each file using **Save link as**, preserving the folder layout shown below.
-The examples target Logicly 0.21.0, including its Python SDK.
+The examples target Logicly 0.22.0, including its Python SDK.
 
 ## Conveyor: browse and edit
 
@@ -54,13 +54,13 @@ They need no plant model.
 
 ## Motor feedback: model behavior
 
-- [motor_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/models/motor_feedback.py)
-- [bench_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/bench_feedback.py)
+- [motor_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/tests/models/motor_feedback.py)
+- [bench_feedback.py](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/tests/bench_feedback.py)
 
-Save the model as `models/motor_feedback.py` and the bench script at the workspace root.
+Save the model as `tests/models/motor_feedback.py` and the bench script as `tests/bench_feedback.py`.
 
 ```sh
-logicly scripting run bench_feedback.py
+logicly scripting run tests/bench_feedback.py
 ```
 
 Expected output:
@@ -75,24 +75,24 @@ Use [Simulation projects](Simulation-projects) to add that owned tag to a derive
 
 ## Line: a standard
 
-[standard.yaml](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/standard.yaml) and [conventions.md](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/conventions.md) are a standard for the Conveyor project.
-Save both in a folder named `line`, then add it to your library and apply it, as [Standards](Standards) describes.
+[rules.yaml](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/rules.yaml) and [conventions.md](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/standards/line/conventions.md) are a standard for the Conveyor project.
+Save both in a folder named `line` in your library, then write Conveyor to it with `logicly standard use line`, as [Standards](Standards) describes.
 
 ## Editor schemas
 
 - [Test spec v2 schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-v2.schema.json)
 - [Fragment v2 schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/test-spec-fragment-v2.schema.json)
-- [Standard schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/standard.schema.json)
+- [Standard rules schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/rules.schema.json)
 
 The specs include public schema URLs for compatible YAML editors.
 `logicly test validate` adds project-aware checks beyond schema validation.
 
 ## What was checked
 
-The L5X files were imported, validated and exported with Logicly 0.21.0.
+The L5X files were imported, validated and exported with Logicly 0.22.0.
 The specs were validated against MotorBench, including fragment expansion.
-The rename and offline bench scripts were run with 0.21.0's scripting.
-The Line standard was added to a library, applied to Conveyor and checked with `logicly check`.
+The rename and offline bench scripts were run with 0.22.0's scripting.
+The Line standard was put in a library, Conveyor written to it with `logicly standard use` and checked with `logicly check`.
 These checks do not claim an Echo or physical-controller execution of the downloadable tests.
 
 [Test spec reference](Test-spec-reference) · [Python automation](Python-automation)

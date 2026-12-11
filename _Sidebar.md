@@ -31,6 +31,7 @@
 - [Simulation projects](Simulation-projects)
 - [Plant models](Plant-models)
 - [Plant layouts](Plant-layouts)
+- [Define your own parts](Define-your-own-parts)
 - [Plant view](Plant-view)
 - [Break a plant with an action](Break-a-plant-with-an-action)
 - [Build a plant from a layout](Build-a-plant-from-a-layout)

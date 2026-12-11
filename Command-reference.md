@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.21.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.22.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 `logicly --help` lists the commands under the same headings as this page, after a line pointing a coding agent at the skill pack (`logicly skills install`).
 
@@ -29,15 +29,15 @@ Commands that need a daemon generally start it automatically; history readers, `
 
 ## Projects and files
 
-| Command                    | Purpose                                                           |
-| -------------------------- | ----------------------------------------------------------------- |
-| [workspace](CLI-workspace) | Add, list and disconnect workspaces                               |
-| [project](CLI-project)     | Remove projects and generate simulation copies                    |
-| [explode](CLI-explode)     | Import L5X or ACD                                                 |
-| [implode](CLI-implode)     | Validate and export L5X or ACD                                    |
-| [convert](CLI-convert)     | Export for another Studio revision                                |
-| [standard](CLI-standard)   | Add, apply and show the standard a workspace is written to        |
-| [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder |
+| Command                    | Purpose                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| [workspace](CLI-workspace) | Add, list and disconnect workspaces                                                 |
+| [project](CLI-project)     | Make, remove and list projects, and generate simulation copies                      |
+| [explode](CLI-explode)     | Import L5X or ACD                                                                   |
+| [implode](CLI-implode)     | Validate and export L5X or ACD                                                      |
+| [convert](CLI-convert)     | Export for another Studio revision                                                  |
+| [standard](CLI-standard)   | Bring standards in, write projects to them and show what a check holds a project to |
+| [git](CLI-git)             | Commit ACDs with their exported tree, and diff routines as ladder                   |
 
 ## Reading the tree
 
@@ -51,13 +51,14 @@ Commands that need a daemon generally start it automatically; history readers, `
 
 ## Checks
 
-| Command                  | Purpose                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| [validate](CLI-validate) | Static findings and coverage                                                          |
-| [check](CLI-check)       | Validate, changes, rules and specs as one report, journaled, with a pass or fail exit |
-| [verify](CLI-verify)     | Compile through Studio and save the result                                            |
-| [history](CLI-history)   | Query recorded runs, verifications, loads, simulations and reports                    |
-| [report](CLI-report)     | Merge check reports produced by separate jobs                                         |
+| Command                        | Purpose                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| [validate](CLI-validate)       | Static findings and coverage                                                          |
+| [check](CLI-check)             | Validate, changes, rules and specs as one report, journaled, with a pass or fail exit |
+| [verify](CLI-verify)           | Compile through Studio and save the result                                            |
+| [history](CLI-history)         | Query recorded runs, verifications, loads, sessions and reports                       |
+| [report](CLI-report)           | Merge check reports produced by separate jobs                                         |
+| [suppression](CLI-suppression) | Let a kind of finding stand at a place in one project, with its reason                |
 
 ## Testing and simulation
 
@@ -66,7 +67,7 @@ Commands that need a daemon generally start it automatically; history readers, `
 | [test](CLI-test)       | Validate, run, follow, cancel, rerun and compare tests                                                                 |
 | [harness](CLI-harness) | Write the harness section of the workspace's logicly.yaml, check it alone, show its layouts and record its start state |
 | [model](CLI-model)     | Scaffold a plant model from the simulation's mapping routine                                                           |
-| [sim](CLI-sim)         | Run models interactively and read simulation history                                                                   |
+| [session](CLI-session) | Play the plant a step at a time, from a prompt or for an agent, and list, follow and stop sessions                     |
 | [echo](CLI-echo)       | Create/remove Echo controllers, snapshots and clock controls                                                           |
 
 ## Controllers
