@@ -1,7 +1,8 @@
 # Files and configuration
 
-Your editable project and test files belong in the workspace.
-Connection credentials, local history and generated output have separate locations.
+Your editable project and test files belong in the workspace; credentials, local history, and generated output live separately.
+
+Jump to: [Workspace layout](#workspace-layout) · [Project register](#project-register) · [Target register](#target-register) · [Suppressions](#suppressions) · [Workspace file (`logicly.yaml`)](#workspace-file) · [Generated & local files](#generated-and-local-files) · [Per-user locations](#per-user-locations) · [Environment variables](#environment-variables) · [Backup](#back-up-a-workspace)
 
 ## Workspace layout
 
@@ -41,10 +42,8 @@ Keep a Git baseline before making changes you want to compare.
 
 ## Project register
 
-The register is two files, read together:
-
-- `.logicly/projects.json` lists the source projects, the ones the repository holds. Commit it.
-- `.logicly/derived/projects.json` lists the derived projects: simulations, copies made from another project, trees a script registered with `--generated-by`, and trees inside `.logicly/` or in a folder Git ignores. It stays on the machine that built them, and Git leaves the whole `.logicly/derived/` folder alone.
+- `.logicly/projects.json` (committed): source projects tracked by Git.
+- `.logicly/derived/projects.json` (gitignored): simulations, converted copies, `--generated-by` script trees, and trees inside `.logicly/` or gitignored folders.
 
 ```json
 {
@@ -54,27 +53,14 @@ The register is two files, read together:
 }
 ```
 
-`explode`, `project add` and project operations maintain both. `treeDir` locates the editable tree; `source` records its origin.
-`standard`, on a source project, names the [standard](Standards) it is written to, one of the workspace's in `.logicly/standards/`. `logicly standard use` and `unset`, `logicly project new --standard` and the viewer's Standard page write it. A derived project has none of its own: one made from another follows that project's.
-A derived entry also records where it came from: `parent` for a copy, `generatedBy` for a tree a script generated, or `simulation` with the parent and everything the build was asked for.
-A build or a test run never changes `projects.json`, so it stays as committed.
-
-Prefer those commands to hand-editing registrations; a script registers what it generated with [`logicly project add`](Workspaces-and-projects#register-a-tree-a-script-generates).
-The first time this release holds a workspace on a machine, it moves the derived projects an older logicly registered in `projects.json` to the derived register, once, and the next command says so; commit the change.
-A derived project written into `projects.json` after that stays there, and every command warns of it, naming the command that registers it where it belongs.
-A fresh clone has no derived projects until a build registers them.
+Use `explode`, `project add`, `project sim`, and `standard use` rather than editing these files by hand (`standard` names a standard in `.logicly/standards/`; derived projects follow their parent's standard and record `parent`, `generatedBy`, or `simulation`). Fresh clones have no derived projects until built. See [Projects built from others](Workspaces-and-projects#projects-built-from-others).
 
 ## Target register
 
-The target register is two files, read together:
+- `.logicly/targets.json` (committed): shared team/CI targets (`logicly target add`, viewer **Register a target**, `logicly echo create --shared`).
+- `.logicly/state/targets.json` (gitignored): machine-local targets created by **New Echo controller** or `logicly echo create`.
 
-- `.logicly/targets.json` lists the targets the team shares. Commit it. `logicly target add` and the viewer's **Register a target** write it, as does `logicly echo create --shared`.
-- `.logicly/state/targets.json` lists the targets kept on this machine: the Echo controllers that **New Echo controller**, or `logicly echo create` without `--shared`, makes. Git leaves `.logicly/state/` alone, so making and removing an Echo controller leaves what Git tracks as it was.
-
-A name is registered in one of them only. The same name with different entries in both is refused, naming both files.
-The first time this release holds a workspace on a machine, it moves each target in `.logicly/targets.json` that the last commit does not have to `.logicly/state/targets.json`, once, and the next command says so. Committed targets stay. Without a commit of `.logicly/targets.json`, nothing moves.
-
-Both files hold connection settings, not permission to write:
+A name may appear in only one file (conflicting duplicates are refused). Both files store connection settings, not write permissions:
 
 ```json
 {
@@ -329,14 +315,10 @@ The file has no `standard` section: each project's standard is named on its entr
 | `.logicly/state/reports.jsonl`         | Check report sections                                                                                                                          |
 | `.logicly/state/starts.json`           | The recorded start state                                                                                                                       |
 
-These are local or generated files and should be ignored by Git.
-Remote engines keep their own pairing and audit state; use the paths reported by that engine.
-Run and simulation reports identify their artifact/log directories.
-A `.draft-*.part` file in a specs folder is a recording's draft whose daemon stopped while writing it: delete it. [`logicly session draft`](CLI-session) writes the draft again where its segment was journaled; otherwise record the session again.
-Journals rotate at 8 MiB, retaining the previous file with a `.1` suffix.
-A trace keeps its first 64 MiB and its latest 192 MiB, and says where it let the middle go.
-A workspace keeps 4 GiB of traces: past that the oldest go first, each leaving a `.let-go` file that says when, and a trace of a run or session under way stays.
-Project removal preserves history.
+These are local or generated files and should be gitignored (remote engines store pairing and audit state on their own hosts).
+
+- **Retention:** Journals rotate at **8 MiB** (keeping one `.1` backup); long traces keep their first **64 MiB** and latest **192 MiB**; workspace trace storage caps at **4 GiB** (evicting oldest closed traces first, leaving a `.let-go` marker). Removing a project keeps its history.
+- **Interrupted drafts:** Delete any leftover `.draft-*.part` file in a specs folder after a daemon crash and re-export with [`logicly session draft`](CLI-session) if the segment was journaled.
 
 ## Per-user locations
 
@@ -357,9 +339,7 @@ The configuration folder's `ladder.json` holds the viewer's [appearance settings
 `LOGICLY_HOME` moves them to one folder you choose, on every platform: its `config`, `logs`, `data` and `run` folders take the places above, and on Linux and macOS the install command puts a CLI installed alone in its `bin`.
 Windows service paths belong to its service account.
 
-Releases before 0.22 kept these files in `~/.config/logicly`, `~/.local/share/logicly` and `~/.local/state/logicly`. The first `logicly` command of 0.22 moves what each holds into `~/.logicly` and says so; a file already in `~/.logicly` stays as it is, and its earlier copy is left for you to delete. The desktop app moves its settings the same way. The `XDG_*` variables no longer move Logicly's files.
-
-On macOS and Linux, stop the earlier release's daemon with its `logicly stop` before you install 0.22: while it runs, every command of 0.22 refuses, naming its process, and moves nothing. An upgrade to 0.22 from inside an earlier release installs it but does not start the daemon again: the first `logicly start` refuses once and prints the command that starts it with its earlier options. Run that command.
+**Upgrading from pre-0.22 on macOS/Linux:** Run `logicly stop` before installing 0.22+. The first 0.22+ command migrates `~/.config/logicly`, `~/.local/share/logicly`, and `~/.local/state/logicly` into `~/.logicly` once (`XDG_*` variables are no longer read). If an older release upgraded in place without restarting, the first `logicly start` prints the command to restart with your previous options.
 
 ## Environment variables
 

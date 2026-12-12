@@ -32,14 +32,12 @@ Ladder zoom belongs to this browser, not the shared server theme.
 
 **Icons** chooses the icon set of the project and file trees:
 
-- **Built-in** draws line icons in the text's color.
-- **Material** colors each kind of row: a yellow ladder for a ladder routine, other icons for structured text, function block and SFC routines, tasks by what starts them, programs, the controller and its handlers, motion groups, axes and coordinate systems, add-on instructions, data types, buses, modules and tags. Files and folders take the [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)'s icons, matched by name and extension as in VS Code: `uv.lock`, `.gitignore` and a `.github` folder each have their own. The folders of an exploded export, such as `Programs` and `Routines`, take folders that match the project tree.
+- **Built-in:** monochrome line icons matching the text colour.
+- **Material:** colour-coded icons for PLC objects (routines by language, tasks, programs, motion, AOIs, data types, I/O) and VS Code [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) icons for workspace files and folders.
 
 ![The project tree in the Material icon set](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tree-icons.png)
 
-**Projects** has **Show derived projects**, on by default: the simulations, copies and generated trees the list of workspaces and the project menu show beside the source projects.
-Turn it off to list the source projects alone. The list of workspaces sets it with **Sources** and **All** beside **Add a workspace**, and the project menu of a workspace that has derived projects with **Show derived projects**.
-A hidden project still opens by name and is still checked. See [List the projects](Workspaces-and-projects#list-the-projects).
+**Projects > Show derived projects** (on by default, shared on the server) controls whether derived projects appear in the workspace list and project menu (also toggled via **Sources** / **All**; hidden projects still open by name and run in checks). See [List the projects](Workspaces-and-projects#list-the-projects).
 
 ## Keyboard shortcuts
 

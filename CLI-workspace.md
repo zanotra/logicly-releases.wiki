@@ -39,11 +39,11 @@ logicly workspace [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                   |
-| -------- | --------------------------------------------------------------------------------------------- |
-| `add`    | Make a directory a workspace and have the daemon hold it                                      |
-| `list`   | The held workspaces, whether each root is there or still loading, and each one's checkouts    |
-| `remove` | Let a held workspace go, or every one whose folder is gone. Nothing in a workspace is touched |
+| Name                          | Description                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| [`add`](#workspace-add)       | Make a directory a workspace and have the daemon hold it                                   |
+| [`list`](#workspace-list)     | The held workspaces, whether each root is there or still loading, and each one's checkouts |
+| [`remove`](#workspace-remove) | Let a held workspace go, or every one whose folder is gone                                 |
 
 ## workspace add
 

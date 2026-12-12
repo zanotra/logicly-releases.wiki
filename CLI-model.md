@@ -26,9 +26,9 @@ logicly model [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name   | Description                                                                                                                                                                                                                                                                                                                                 |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init` | Write a model whose io is what the simulation's mapping routine copies, a table for each controller of a system, with the layout's signals to wire where the harness names one. Rungs that are not plain copies are listed, never put in the table. Hold the table against the I/O list; validate and every run then hold it to the routine |
+| Name                  | Description                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`init`](#model-init) | Write a model whose io is what the simulation's mapping routine copies, a table for each controller of a system, with the layout's signals to wire where the harness names one |
 
 ## model init
 

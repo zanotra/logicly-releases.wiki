@@ -28,21 +28,9 @@ Install again after a Logicly upgrade: **Settings > Agents** marks a copy of the
 
 ## Set the standard the agent writes to
 
-If the project has no assigned standard, or its standard leaves a choice open, the agent looks for applicable conventions in repository instructions, relevant skills, project or site docs, and sources you point it to. It matches neighbouring routines where that guidance is silent and asks you if conflicting sources leave the choice unclear.
-It writes no standard unless you ask for one.
+Assign a standard to a project with `logicly standard use <name> --project <project>` (omit `--project` to assign it to every source project in the workspace). Before editing logic, the agent runs `logicly standard show` to read the project's conventions, cited documents, and active rule settings so it follows naming and pattern rules up front.
 
-To hold it to a written standard, write the project to one with `logicly standard use`. Before it writes logic, the agent runs `logicly standard show`, which gives it the project's conventions, the documents they cite and every rule `logicly check` will hold the project to, with each one's severity and options, so it knows the naming pattern before it names a tag.
-See [Standards](Standards#what-a-check-holds-a-project-to).
-
-To write down what the program already does, ask for it:
-
-> Write a standard for this project from the program as it stands.
-
-To start from a standard you already have, as text, a PDF, a Word document or a spreadsheet, give it to the agent and say so:
-
-> Write a standard named site from our standard in docs/site-standard.pdf.
-
-Review the draft before you rely on it.
+If no standard is assigned, the agent checks repository instructions, skills, and project docs, falls back to matching neighbouring routines, and asks if sources conflict. To draft a standard from existing logic or a site document, see [Write a standard](Standards#write-a-standard).
 
 ## Give the agent a specific task
 

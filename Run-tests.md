@@ -116,8 +116,8 @@ Each ask waits for an answer. In the terminal, type `done`, `yes`, `no`, the val
 The run's page in the viewer shows the same ask with **Done**, **Yes** and **No**, or **Answer**, beside **Failed** and a note.
 The first answer, from either place, settles it. An ask with `until` is settled by the controller once its conditions hold.
 
-A run started from the viewer is always attended.
-Any other run leaves attended specs out, records them `not-run` and runs the rest, so a directory can hold attended specs and still run unattended, in CI for example.
+In the viewer, **Attended: ask me** is on by default so runs ask you in their tab; turn it off to skip attended cases as `not-run`.
+CLI and CI runs leave attended specs out unless you pass `--attended`, recording them `not-run` so a directory can hold attended specs and still run unattended.
 A run of nothing but attended specs exits `2`.
 
 ## Start every run from a start state

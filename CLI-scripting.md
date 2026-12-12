@@ -30,11 +30,11 @@ logicly scripting [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                        |
-| --------- | -------------------------------------------------------------------------------------------------- |
-| `status`  | Read whether scripting is ready on the daemon's machine, without preparing it                      |
-| `prepare` | Prepare scripting again: this release's Python interpreter and logicly, in Logicly's own directory |
-| `run`     | Run a script, or any interpreter arguments, with scripting's interpreter                           |
+| Name                            | Description                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [`status`](#scripting-status)   | Read whether scripting is ready on the daemon's machine, without preparing it                      |
+| [`prepare`](#scripting-prepare) | Prepare scripting again: this release's Python interpreter and logicly, in Logicly's own directory |
+| [`run`](#scripting-run)         | Run a script, or any interpreter arguments, with scripting's interpreter                           |
 
 ## scripting status
 

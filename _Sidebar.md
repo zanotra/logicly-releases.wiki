@@ -20,7 +20,7 @@
 - [Micro800 projects](Micro800-projects)
 - [Validate and export](Validate-and-export)
 
-**Connect and test**
+**Connect**
 
 - [Targets](Targets)
 - [Live tags](Live-tags)
@@ -28,16 +28,22 @@
 - [Windows engine](Windows-engine)
 - [Studio operations](Studio-operations)
 - [Echo controllers](Echo-controllers)
+
+**Plant and simulation**
+
 - [Simulation projects](Simulation-projects)
+- [Plant view](Plant-view)
 - [Plant models](Plant-models)
+- [Build a plant from a layout](Build-a-plant-from-a-layout)
 - [Plant layouts](Plant-layouts)
 - [Define your own parts](Define-your-own-parts)
-- [Plant view](Plant-view)
 - [Break a plant with an action](Break-a-plant-with-an-action)
-- [Build a plant from a layout](Build-a-plant-from-a-layout)
+
+**Test and CI**
+
 - [Run tests](Run-tests)
-- [Run specs in CI](Run-specs-in-CI)
 - [Results and history](Results-and-history)
+- [Run specs in CI](Run-specs-in-CI)
 
 **Reference**
 

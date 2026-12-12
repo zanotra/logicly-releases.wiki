@@ -19,30 +19,19 @@ An editor, AI agent or Python script changes the project files. The viewer refre
 | Settings       | Change the ladder's look, engines, HTTPS, Python, updates and notifications           |
 | Status bar     | Read project revision, Git baseline, findings, engine state, holds and arms           |
 
-Hover over an icon to see its action name.
-**Help** (the `?` button) sits beside **Settings**: at the activity rail's foot on a project's pages, and in the header elsewhere. Its menu opens the user guide, the keyboard shortcuts, the changelog and a new issue in your browser, checks for updates in **Settings > General**, restarts Logicly, and opens **About Logicly**. **Restart** asks first; in a browser the server stops and starts again and the tab reloads once it is back, and in the desktop app Logicly closes and opens again. Runs, holds, armed targets and jobs refuse a restart in a browser; the desktop app asks before ending them.
-In a narrow window, **Verify**, **Implode** and **Convert revision** are under **More actions** (the `...` button).
-The settings pages list their sections down the left. In a narrow window, **Settings** opens on that list, and each section's **Settings** link returns to it.
+Hover any icon for its label. In narrow windows, **Verify**, **Implode**, and **Convert revision** move under **More actions** (`...`). **Help** (`?`) sits beside **Settings** and provides **Restart** (see [Desktop app](Desktop-app#start-and-stop); browser restarts are refused while runs, holds, arms, or jobs are active) and **About Logicly** (with **Copy details** for issue reports).
 
 ## The activity rail
 
-The icons down the window's left edge each open one view of the side panel:
-**Project**, **Files**, **Tests**, [**Plant**](Plant-view) and **Targets**.
-**Tests** is on a project that runs tests, and **Plant** on one that simulates, which is a Logix project.
-**Review** and **Standard**, between **Files** and **Tests**, open a page as a tab instead: the [Review page](Review-changes), and the [Standard page](Standards#see-standards-in-the-viewer), what a check holds the project to.
-Press the open view's icon, or `Alt+[`, to hide the side panel; the rail stays.
-An icon carries a count when its page or view has something to look at:
+The left rail opens side-panel views (**Project**, **Files**, **Tests**, **Targets**) and full tabs (**Review**, **Standard**, [**Plant**](Plant-view) on Logix projects). Press an open side-panel icon or `Alt+[` to fold the panel, and use **Inspector** (`Alt+]`) to toggle the right panel.
 
-| Icon    | Count                                              |
-| ------- | -------------------------------------------------- |
-| Review  | Findings against the project                       |
-| Tests   | `…` while a run goes, else the last run's failures |
-| Targets | `!` while a target in this workspace is armed      |
+| Icon    | Badge                                             |
+| ------- | ------------------------------------------------- |
+| Review  | Finding count                                     |
+| Tests   | `…` while a run is active, else last-run failures |
+| Targets | `!` while a target in this workspace is armed     |
 
-While the project's tree does not read, the **Project** view's title says so in a word: **Not watched**, **Tree will not read** or **Unread**. The page beside it says why.
-
-Use **Inspector** to show or hide the Inspector.
-Drag the side panel's and the Inspector's dividers to resize them.
+If a project tree cannot be watched or read, the **Project** panel shows **Not watched**, **Tree will not read**, or **Unread** with the reason beside it.
 
 ## Read a routine
 
@@ -72,28 +61,10 @@ Double-click a call of an add-on instruction for its properties: every parameter
 
 ## Keep several views open
 
-Routines, a scope's tags, tag references, data types, modules, add-on instruction definitions
-and files open in tabs, and in the desktop app so do terminals dragged from the shelf (see
-[Desktop app](Desktop-app#terminal)).
-Switch tabs without losing your place.
+Routines, tags, data types, modules, AOIs, files, and docked desktop [terminals](Desktop-app#terminal) open in tabs. Overflow tabs collect in the menu at the end of the strip (the active tab stays visible).
 
-Tabs narrow to fit their strip. When even narrowed tabs do not fit, the rest wait in the menu at
-the strip's end, which shows how many it holds. Pick one there to bring it onto the strip in place
-of the strip's last tab. The tab you are on always stays on the strip, and the arrow keys move
-among the tabs the strip shows.
-
-Right-click a tab for **Close**, **Close Others**, **Close All** or **Close Tabs to the Right**.
-Choose **Split Below** or **Split Right** to open the view again in a new pane beside it.
-Any pane splits again, as often as you need.
-Drag tabs to reorder them or move them between panes. A tab dropped on the left half of another
-goes before it, on the right half after it, and past the last tab at the strip's end.
-Drag a tab to an edge of any pane's view to split that pane there.
-Use **Move to Pane** from the tab menu to send a view to another pane.
-A pane whose last tab closes or moves away gives its room to the pane beside it.
-
-Drag a divider to resize the panes on either side of it.
-Panes too narrow to sit side by side stack vertically.
-The Inspector follows the active routine view.
+- Right-click a tab to close, **Split Below**, **Split Right**, or **Move to Pane** (any pane can split further; narrow side-by-side panes stack vertically).
+- Drag tabs to reorder, move between panes, or drop onto a pane edge to split. Drag dividers to resize panes. The Inspector follows the active routine view.
 
 ## Share exactly what you are reading
 

@@ -24,9 +24,9 @@ logicly skills [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `install` | Copy the skills of the pack that came with this CLI into a repo, for every agent, replacing what an earlier install left |
+| Name                         | Description                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`install`](#skills-install) | Copy the skills of the pack that came with this CLI into a repo, for every agent, replacing what an earlier install left |
 
 ## skills install
 

@@ -27,13 +27,13 @@ logicly pin [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                              |
-| -------- | ------------------------------------------------------------------------ |
-| `list`   | List the pins in this workspace                                          |
-| `add`    | Pin a rung, element, tag, or a rung of a commit from a routine's changes |
-| `note`   | Change a pin note                                                        |
-| `remove` | Remove one pin                                                           |
-| `clear`  | Remove every pin in this workspace                                       |
+| Name                    | Description                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| [`list`](#pin-list)     | List the pins in this workspace                                          |
+| [`add`](#pin-add)       | Pin a rung, element, tag, or a rung of a commit from a routine's changes |
+| [`note`](#pin-note)     | Change a pin note                                                        |
+| [`remove`](#pin-remove) | Remove one pin                                                           |
+| [`clear`](#pin-clear)   | Remove every pin in this workspace                                       |
 
 ## pin list
 

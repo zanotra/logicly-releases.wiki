@@ -26,11 +26,11 @@ logicly suppression [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------- |
-| `list`   | Each suppression the workspace holds, or one project's                                                  |
-| `add`    | Have a check let a kind of finding stand at a place: on a tag, in a routine, or anywhere in the project |
-| `remove` | Take out the suppression of a kind at a place, so a check holds the project to it again                 |
+| Name                            | Description                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`list`](#suppression-list)     | Each suppression the workspace holds, or one project's                                                  |
+| [`add`](#suppression-add)       | Have a check let a kind of finding stand at a place: on a tag, in a routine, or anywhere in the project |
+| [`remove`](#suppression-remove) | Take out the suppression of a kind at a place, so a check holds the project to it again                 |
 
 ## suppression list
 

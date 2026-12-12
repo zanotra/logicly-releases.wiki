@@ -22,9 +22,9 @@ logicly report [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name    | Description                                                                                                                         |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `merge` | Merge report files of one tree and print the merged report as JSON: 0 merged, 1 a file of another tree, 2 a file that does not read |
+| Name                     | Description                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`merge`](#report-merge) | Merge report files of one tree and print the merged report as JSON: 0 merged, 1 a file of another tree, 2 a file that does not read |
 
 ## report merge
 

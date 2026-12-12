@@ -3,7 +3,8 @@
 Use a `Model` for the process response missing from an emulator.
 Use `logicly.bench.create()` to check that model offline against a tag table.
 For the full workflow, see [Plant models](Plant-models).
-See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate scripts written for 0.8.1.
+
+Jump to: [Model](#model) · [Lines](#lines) · [Actions](#actions) · [Restarts](#restarts) · [TagDeclaration](#tagdeclaration) · [Turn](#turn) · [Bench](#create-and-bench)
 
 ## Model
 
@@ -90,53 +91,30 @@ A person's write to it under a session while the model runs is not refused: the 
 | `report(turn)`               | Write the wires that changed and publish the frame                                                         |
 | `frame()`                    | The frame the line would publish now                                                                       |
 
-A part or a device in `parts` or `devices` is the layout's, read and placed: its `name`, `kind` and place (`at` and `heading` for a part; `on`, `at_mm` and `side` for a device), what it names (`motor`, `valve`, `switches`, a device's `into`), its `signals`, and its numbers.
-A part also has `length_mm`, `width_mm` and `rise_mm`, which every part has.
-Every other number is in `numbers`, by its definition's name, whether the layout states it, its motor gives it or it is left to its default: a belt's speed is `self.line.parts["CV101"]["numbers"]["speed_mms"]`, a pusher's stroke `self.line.devices["PU201"]["numbers"]["out_ms"]`.
-A motor's `numbers` is empty: the `speed_mms` and `start_ms` it states are its own fields, `self.line.devices["M204C"]["speed_mms"]`, absent where it states none, and the part it drives has them in its `numbers`.
-`params` holds only what the layout states.
-Up to 0.21.0 each number was a field of its own: a model that reads `self.line.parts["CV101"]["speed_mms"]` reads `self.line.parts["CV101"]["numbers"]["speed_mms"]` now.
+Each entry in `parts` or `devices` is a dictionary of the resolved layout entry:
 
-A name the layout lacks raises `KeyError` naming what it has; an `add` past its part raises `ValueError`.
-An `Item` has `id`, `kind`, `lengthMm`, `part`, `atMm` (its leading edge from the part's start) and `acrossMm` (towards the part's left).
+- **Common fields:** `name`, `kind`, placement (`at`/`heading` on parts; `on`/`at_mm`/`side` on devices), references (`motor`, `valve`, `switches`, `into`), `signals`, `params` (only fields explicitly written in YAML), and `numbers` (all resolved numeric parameters including defaults and motor-supplied values, e.g. `self.line.parts["CV101"]["numbers"]["speed_mms"]`).
+- **Direct geometry fields:** parts expose `length_mm`, `width_mm`, and `rise_mm` directly; motors expose any stated `speed_mms` and `start_ms` directly (leaving `numbers` empty).
+- Missing names raise `KeyError`; `add` past a part's length raises `ValueError`. An `Item` exposes `id`, `kind`, `lengthMm`, `part`, `atMm` (leading edge), and `acrossMm` (positive left).
 
-The line moves nothing itself: its layout's world does, rigid bodies the daemon steps in a process of its own for the case or session.
-Friction carries an item while its part's motor runs, and contact keeps it from the item ahead, so items queue touching and press as on a real line.
-Under one world version the same readings and times give the same writes, frames and item poses on every platform.
+**World stepping and queuing:**
+The daemon steps the layout's rigid-body world in a dedicated process (deterministic per world version across platforms):
 
-A change goes to the world when it is sent:
-
-- `add` and `load` send at once and answer what the world did: the item, or `None` where there was no room.
-- `remove` queues, and the first read after it (`items`, `on`, `lying_on`, `signal`, `moving`, `carrier`, `position`) sends the queue first, so an eye reads an item added under it in the same turn.
-- `advance` sends what is queued and steps the world; nothing else steps it.
-- `remove` refuses at once, with a `ValueError` naming the item, one the world as it last answered no longer has, or whose removal is queued already.
-- A change the world will not make raises at the call that sent it, naming the change.
-
-Advance a line every turn of its model: `tick` does.
-One advance steps the world at most 1000 ms (`logicly._core.TURN_LIMIT_MS`), so a model of a line whose `intervalSeconds` is longer is refused as it loads.
-An advance further than that from the line's last ends the case in the world's words, as `the line's advance to 2000 ms is 2000 ms after its last, at 0 ms: more than the 1000 ms one advance may step, as from a turn that came late or a line not advanced every turn`.
-A line advanced every other turn of a 600 ms model asks for 1200 ms, and is refused so.
-An item that leaves the world by no exit is logged in the model's log, as `plant: item 7 (CARTON) fell from CV203 at 12.346 s`.
-A world that fails ends the case as `error` in the world's words, whatever the model does.
+- `add` and `load` send immediately and return the new `Item` or `None` if blocked.
+- `remove` queues (refusing unknown or already-queued items with `ValueError`) and flushes automatically before any read (`items`, `on`, `lying_on`, `signal`, `moving`, `carrier`, `position`).
+- `advance` flushes queued changes and steps the world (at most `1000 ms` / `logicly._core.TURN_LIMIT_MS` per advance; models with `intervalSeconds > 1.0` are refused at load, and skipping advances beyond `1000 ms` or any world failure ends the case as `error`). Fallen items log to the model log.
 
 ### The frame
 
-A frame is what a model's line publishes after each tick, beside what its world gives: the state of the plant that only the model keeps.
-The Plant view draws each item, each moving part and each sensor from the world itself, at the pose the world gives it, so the frame names none of them.
-It never decides a verdict: a spec judges tags.
-`logicly.plant.FRAME_VERSION` is `2`, and the frame says its version.
+After each tick, a line publishes a version `2` frame (`logicly.plant.FRAME_VERSION`) containing only model-side state (items, moving bodies, and sensors come directly from the physics world). Frames never affect test verdicts and must stay within `logicly.model.FRAME_BOUND` (64 KiB JSON).
 
-| Key       | Meaning                                                                                                                                                                                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version` | The frame's shape, `2`                                                                                                                                                                                                                                            |
-| `parts`   | By name, each part a jam is on: `{"jammed": true}`                                                                                                                                                                                                                |
-| `devices` | By name, each control device: a motor's `run`, a button's `pressed`, a relay's `healthy`, a pressure switch's `ok`, an interface's `ready`, a stack light's colours, else `on`; a device with a definition, stock or the workspace's, is the world's and has none |
+| Key       | Meaning                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `version` | Always `2` (the Plant view rejects mismatched versions while still drawing world items)                        |
+| `parts`   | Jammed parts by name (`{"jammed": true}`)                                                                      |
+| `devices` | Control devices (`run`, `pressed`, `healthy`, `ok`, `ready`, stack-light colours, or `on`; omits world bodies) |
 
-- The Plant view refuses a frame of another version, naming it, and draws the line's items from its world all the same.
-- To read an item's place in a test, read the line: `self.line.items`, as the world's view has them.
-
-A frame is at most `logicly.model.FRAME_BOUND` bytes, 64 KiB, as JSON; one past it is the model's fault.
-`logicly test run --plant` and `logicly session --plant` say a line for each model's line at each tick they are handed, its items, the parts that moved, those the frame says are jammed and how many items fell, then the tick's tags for the lamps, pairs and wires.
+Read item positions in tests via `self.line.items`, not the frame. See [Plant models](Plant-models#play-the-plant-in-a-session) for `--plant` output.
 
 ## Actions
 
@@ -184,42 +162,17 @@ assert logicly.bench.requireValue(bench, "SIM_FeedRemaining") == 3
 | `Range(low, high)`   | The lowest and the highest an `int` or `float` parameter takes, both included   |
 | `Choice(*values)`    | The only values a parameter takes                                               |
 
-- The method takes `act`, a `Turn`, then each parameter annotated `int`, `float`, `bool` or `str`, with no default. Every parameter is given whenever the action runs.
-- Its name is how a spec's `do`, the Plant view's button and the bench call it: not `setup`, not `tick`, and not starting with `_`. Its docstring is the button's tip.
-- Two models of one harness never declare an action of one name.
-- A class whose action does not read so is refused as it is made, naming the model and the action.
-- `act` reads what a tick reads, at the last tick's time, with `deltaSeconds` zero: the last poll, with each write the model landed that the poll was read before laid over it. So it sees its own tick's writes and an earlier action's, and a bit written of a watched word is in the word. A tick reads the same way, so a tick on a poll read while an action's write landed does not undo it. A write is never laid over a reading that is not `ok`: a controller the poll could not read stays stale. Reading a tag the model does not watch or wire, or one that is not `ok`, raises as it does in a tick: a fault, never a zero.
-- What it writes lands before the next tick, through the controller as a tick's writes do; in a system, each controller gets its own tags. A frame it publishes is the line's next frame.
-- An action before the model's first tick is refused, since it has no poll to read. An exception in one is a `ModelFault`, as in a tick.
-- A write of one bit, such as `SIM_JamOut.4`, changes only that bit of the word. A spec's `set` of the word and an action's bit land in the order they run, so the later write wins for that bit.
-
-A model of a line can change the line itself in an action, such as `self.line.remove(item)` to take
-an item off by hand, then call `self.line.report(act)` so the frame and the wired signals say so at
-once.
+- **Signature:** `def name(self, act, ...)` taking `act` (`Turn`) followed by required parameters annotated `int`, `float`, `bool`, or `str` (no defaults). Names cannot be `setup`, `tick`, start with `_`, or collide across models in a harness; docstrings appear as button tooltips in Plant view.
+- **Reads (`act`):** Reads the latest poll overlaid with the model's own landed writes (from earlier ticks or actions) at the last tick's timestamp (`deltaSeconds == 0`). Unhealthy/stale readings are never overlaid; reading an unwatched or non-`ok` tag raises a fault.
+- **Writes & timing:** Writes land before the next tick (single-bit writes like `SIM_JamOut.4` modify only that bit). Actions before the first tick are refused; exceptions become `ModelFault`. To update a line immediately inside an action (such as `self.line.remove(item)`), call `self.line.report(act)`.
 
 ## Restarts
 
-A spec's `power: cycle`, `mode` step or download restarts the controller, which may come back
-without what the model wrote: a download puts every tag back to the project's, and a power cycle
-can too. Before the controller is stepped again, each model gets a restart turn. The model's
-belief that its last writes still stand is made true again:
+When a controller restarts, it may lose values the model wrote (downloads always reset tags; power cycles can too). Before stepping again, Logicly runs a **restart turn** for each model that has completed at least one tick:
 
-1. What the model owns is queued again, unasked, at the value it last wrote: each word its wiring
-   writes, and each tag in `ownedTags`, a bit or a member of one included. They are queued in the
-   order they last landed, so a word written after a bit of it wins. A tag an attended spec lists
-   in `drives` is left to the person.
-2. Its `restarted(self, turn)` runs, if it defines one. What it queues follows what step 1 queued.
-3. What the turn queued lands, before the step that restarted the controller answers, and the log
-   says what was written again: `its controller restarted; written again: SIM_Level=40`.
-4. Once every model's turn has landed, the controller is read again. An action before the next
-   tick reads that: the controller with every model's words back.
-
-What is put back is what the models own. The program's own tags, and a spec's earlier `set`s, are
-as the controller came back with them.
-
-A tag the model writes but does not own is not written again: the program may write it too, such
-as a button the logic clears once it has read it, and writing it again would press it on every
-restart. Where such a tag is a level the controller should hold, write it again in `restarted`:
+1. **Automatic rewrite of owned tags:** Every word written by the model's `wiring` and every tag in `ownedTags` (except tags an attended spec lists in `drives`) is re-queued automatically in its last-landed order. A `Line` model needs no extra code.
+2. **Optional `restarted(self, turn)` callback:** Receives a `logicly.model.Restart` turn reading the fresh post-restart controller state (`changedTags` lists tags differing from the last tick; `lastWritten` maps previously written tags on restarted controllers). Call `logicly.model.writeAgain(turn, tags=None)` to restore non-owned level tags (like indicator lamps) without re-triggering transient pulses.
+3. **Flush and re-read:** All queued writes land (and log) before the restarting step completes, then the controller is re-read so any action before the next tick sees restored values. The next `tick` sets `turn.restarted = True` (and `turn.restartedControllers` in a system).
 
 ```python
 import logicly
@@ -245,49 +198,14 @@ assert logicly.bench.requireValue(bench, "SIM_Level") == 40
 assert logicly.bench.requireValue(bench, "Panel.LevelLamp") is True
 ```
 
-- The restart turn is a `logicly.model.Restart`. It reads the controller as it came back, read once the restart was done and before any model writes again, and never what the controller held before the restart. Its `changedTags` are the tags that read otherwise than at the last tick.
-- `turn.lastWritten` maps each tag the model wrote on the restarted controllers to the last value it landed, in the order they landed. `logicly.model.writeAgain(turn, tags=None)` writes again the tags named, or every one of them, in that order, but for a tag an attended spec `drives`, which is left to the person and said so in the log. A tag the model never wrote there is refused with a `ValueError` naming it.
-- `timeSeconds` is the last tick's: a restart takes none of the case's time, and nothing moves the line's world in it.
-- The next tick says the restart: `turn.restarted` is true, and in a system `turn.restartedControllers` names the controllers that restarted since the last tick. In a harness of one it is empty.
-- A `mode` step turns the key through the case's pauses, so the model ticks inside it as in a `wait`: those ticks read the controller as it is while the key turns, and none of them says a restart. The restart turn comes once the controller answers in its new mode. A power cycle and a download have no tick between the restart and the turn.
-- In a system, only the restarted controller's tags are written again.
-- A restart before the model's first tick writes nothing and runs no turn.
-- An exception in `restarted`, a refused write or one never confirmed, a frame past its bound, a line's world that fails, or a turn that runs past its deadline makes the case `error`, naming the restart: `model tank threw: in its restart turn after the power cycle: RuntimeError: ...`. So does a read of the controller after the restart that fails: `the models' tags could not be read after the power cycle: ...`.
-- A spec's `set` of a tag the model owns lasts until the next restart, which writes the model's own value again. To hold a value across a restart, have the model write it through one of its actions (`do`). A tag an attended spec lists in `drives` is left to the person.
+| Trigger                                              | When the restart turn runs                                    | Notes                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Spec `power: cycle` or `download`                    | Immediately after controller answers, before any tick         | Adds `0` to `timeSeconds`; world stands still                                                                |
+| Spec `mode: run` / `program`                         | Once controller answers in the new mode                       | Models continue ticking during key-turn pauses                                                               |
+| Wall-clock [session](CLI-session#clocks-and-startup) | On Run/Program mode change or recovery from contact/read loss | Mode polled every 10 ticks; network gaps trigger a restart turn just like power cycles, rewriting owned tags |
 
-In a [session](CLI-session) on the wall clock, the models get a restart turn for each restart the
-daemon's watch sees, whoever made it: the controller's key turned to Run or Program, by
-`logicly target mode` or at the controller, or the controller answering again after it stopped
-answering, as after a power cycle. A controller that answers but fails every read, as one
-restarting under Echo can, stands the models still as one not answering, and its reads coming back
-give a restart turn. A key turned while its reads fail, as an Echo emulator power-cycled back into
-Program is, waits with it: the one turn comes once they read. The turn reads the controller at the first poll after, in that poll's place,
-and the next poll ticks. In Program the turn reads what the controller holds, as nothing runs
-there to change it, while its ticks stand still. One that throws ends the session faulted, naming
-the restart: `in its restart turn after the key turned to Program: ...`. In lockstep nothing restarts
-the controller under a session: it refuses a `mode`, `power` or `download` step, and a person's key
-turn, Echo power or download, while it plays. A restart made outside the daemon, at Echo's own
-dashboard, is not seen in lockstep.
-
-What the wall clock's watch sees has limits:
-
-- It reads the controller's mode one poll in ten. A key turned and left is heard up to ten polls
-  late, the models ticking on what the controller serves meanwhile. A key turned to Program and
-  back between two mode reads is never heard, and gives no restart turn.
-- It cannot tell a power cycle from a network gap: a controller that stops answering and answers
-  again gives a restart turn either way. That turn runs each model's `restarted`, and writes again
-  what the models own, so a person's `logicly tag write`, or the session's own `set`, of an owned
-  tag is undone. A tag a model
-  writes but does not own, such as a pulse the program clears once it has read it, is not pressed
-  again unless `restarted` asks with `writeAgain`.
-- The watch looks again 1 s after the controller stopped answering, then every 5 s for a minute
-  and every 30 s after, so the models can stand still up to 5 s after a controller back within the
-  minute, and up to 30 s after one back later.
-- Where the models read no tags, the watch has no reads to fail, so a controller that stops
-  answering is noticed after three unanswered probes, about 17 s.
-
-A model of a line needs nothing of its own: the words its wiring writes are its own, so the line's
-signals stand again as it last wrote them.
+- **Scope & faults:** Only restarted controllers' tags are rewritten; program tags and earlier spec `set`s are not (use a model `@action` to persist state across restarts). Exceptions, refused/unconfirmed writes, deadline overruns, or failed post-restart reads end the case as `error` (or fault a session).
+- **Wall-clock limits:** Rapid Program-and-back transitions between 10-poll mode checks are missed; external Echo dashboard restarts are unseen in lockstep. See [CLI session](CLI-session#clocks-and-startup) for poll-retry intervals.
 
 ## TagDeclaration
 
@@ -382,18 +300,12 @@ assert logicly.bench.requireValue(bench, "SIM_MotorFeedback") is True
 | `act(bench, action, **args)`                  | Run the model's action between two ticks, its writes in the table before the next one        |
 | `restart(bench, lose=None, controllers=None)` | Restart the controller between two ticks: the table holds `lose`, then the restart turn runs |
 
-The first tick is at time zero. `logicly.bench.advance(bench, 0)` executes it.
-Advance and timeout durations must be finite, nonnegative numbers, not booleans.
-Time is rounded to milliseconds. Tag matching ignores case and no polls are skipped.
-A missing watched tag gives an error-quality reading.
-A bit address of an integer word the table holds, such as `SIM_JamOut.4`, sets or clears that bit of the word, and reads back from the word. The word keeps its type: the one the model declares in `ownedTags`, else a DINT, so bit 31 of a DINT is its sign. A bit past the word's width is refused with a `ValueError` naming the tag and the bit, as the controller refuses it; a turn that writes one is a `ModelFault`.
-`restart` takes none of the bench's time. `lose` is what the controller came back with, put in the table first, so a test can show the model puts back what it owns: `logicly.bench.restart(bench, lose={"SIM_Level": 0})`. In a system, `controllers` names those that restarted.
-`act` refuses, with a `ValueError` naming it, an action the model does not declare, a parameter missing, unknown, of the wrong type or out of its range or choices, and a bench not yet advanced to its first tick. [Actions](#actions) has an example.
+**Bench rules:**
 
-After a model fault, later advances raise the same fault.
-The offline bench runs in process; it does not enforce the hosted process's wall-time kill deadline.
-The bench has no project, so a line writes each word as the bench types it: the type the model declares in `ownedTags` where it owns the word or the array it is an element of, else a DINT (a BOOL where a bit's signal is wired to it whole), and a bit past 31 of a word it does not own is the model's fault.
-A read wire is held to the same types as the bench is created: one the line cannot read, such as `Small.8` of a SINT the model declares or `Run.32` of a word it does not, is refused with a `Refused` of code `wiring`, naming each entry as `logicly harness check` does.
+- Time starts at `0` (`advance(bench, 0)` runs the first tick), rounds to milliseconds, never skips polls, and ignores tag case. Missing watched tags return error-quality readings; after any `ModelFault`, later advances re-raise it.
+- Bit addresses (`SIM_JamOut.4`) read/write against their word's declared `ownedTags` type (default `DINT`, or `BOOL` for whole-tag bit wires); out-of-range bits raise `ValueError` / `ModelFault` (and invalid read wires raise `Refused(code="wiring")` at creation).
+- `restart(bench, lose=..., controllers=...)` adds no time and seeds `lose` into the table before running the restart turn. `act` refuses unknown actions, invalid/missing arguments, or calls before the first tick (`ValueError`).
+- Runs in process without enforcing the hosted wall-time kill deadline.
 
 ## Controller callback
 

@@ -2,7 +2,6 @@
 
 Use `logicly.workspace.connect()` to access registered workspace targets through the daemon.
 Target operations and result types live in `logicly.target`; errors live in `logicly.errors`.
-See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate scripts written for 0.8.1.
 All times in this API are **seconds**, unlike CLI watch intervals in milliseconds.
 Tag values are `bool | int | float | str`, also named `logicly.target.Value`.
 

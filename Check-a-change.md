@@ -1,6 +1,6 @@
 # Check a change
 
-Check a branch before you merge it or load it: validation, what changed against the baseline, and the specs on a target, in one report.
+Check a branch before merging or downloading: validation, diff against your baseline, standard rules, and emulator test specs in one report.
 
 ## Run a check
 
@@ -40,18 +40,18 @@ test (version 1): not_run
 warn under the default profile: report c9ef287b12d7, clean at dc294c1
 ```
 
-Each layer writes its own section. Read a section's `checked` and `not checked` lists to see what it covered: each point on its own line, and each reason said once above the points it covers. The validate section lists only what this project left unchecked; `logicly validate --help` lists what every validation covers, and `--json` and `--report` carry it. A layer not run says why, and is never a pass.
+Each layer reports its own `checked` and `not checked` coverage (full validation coverage is in `logicly validate --help` and `--json`/`--report`). A skipped or unrun layer never counts as `pass`.
 
-| Layer      | What it checks                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `validate` | The tree, as [Validate and export](Validate-and-export) does. Always runs                                     |
-| `changes`  | Every rung added, removed or modified against the baseline, and who reads and writes each tag those rungs use |
-| `rules`    | The whole project against the [standard](Standards)'s rule settings, counting what the change introduced      |
-| `test`     | Every spec under the spec roots, on the target `--target` or `check.target` names                             |
+| Layer      | What it checks                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `validate` | Static tree checks ([Validate and export](Validate-and-export)); always runs                   |
+| `changes`  | Rungs added, modified, or removed vs. baseline, and every read/write of tags those rungs touch |
+| `rules`    | Project checked against its assigned [standard](Standards) (or built-in defect rules)          |
+| `test`     | Specs under spec roots on `--target` or `check.target`                                         |
 
-A validation finding leaves `rules` and `test` not run, so fix it first. One [Studio accepted](Validate-and-export#findings-studio-accepted) is a warning marked `accepted` instead, which no suppression silences, and leaves them to run. `changes` still runs, so you see what moved beside what is wrong.
+Validation errors stop `rules` and `test` (not `changes`); findings [Studio accepted](Validate-and-export#findings-studio-accepted) warn as `accepted` and do not stop them.
 
-To run the specs, start the daemon, load this tree onto the target, and name it:
+To include `test`, start the daemon and load this exact tree onto the target first:
 
 ```sh
 logicly start
@@ -61,99 +61,89 @@ logicly target mode --target echo --set run
 logicly check --target echo
 ```
 
-The specs check a tree only on a target whose last load logicly recorded is of that tree, since their cases run on the program the target holds. Where the target was last loaded with another tree, or nothing records a load onto it, no case runs, and `test` fails under every profile with one `test.load` result naming the load and the `logicly download` that fixes it. A target loaded outside logicly, from Studio or by another checkout, has no recorded load, so its check fails this way until logicly downloads to it.
+`test` checks the workspace's load journal and runs only when Logicly's last recorded download to that target matches this exact tree. If the journal holds a different tree or no load record at all, `test` fails with `test.load` under every profile and prints the `logicly download` command to fix it. Because external downloads from Studio do not update Logicly's load journal, run **Correlate** if the controller may have been changed outside Logicly.
 
-`check` exits `0` when the report passes or only warns, `1` when it fails, and `2` when no check could be made. See [check](CLI-check).
+Exit codes: `0` pass/warn, `1` fail, `2` check could not run. See [CLI check](CLI-check).
 
 ## Profiles
 
-`check.profile` in [logicly.yaml](Files-and-configuration#check) decides what fails:
+`check.profile` in [logicly.yaml](Files-and-configuration#check) controls which results fail:
 
-| Result                                             | `default`      | `strict`                                                              |
-| -------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
-| A validation finding                               | fail           | fail                                                                  |
-| A validation finding Studio accepted               | warn, exit `0` | fail                                                                  |
-| A validation warning, such as a bit two OTEs write | warn, exit `0` | fail                                                                  |
-| A rule's finding at `error`                        | fail           | fail                                                                  |
-| A rule's finding at `warning`                      | warn, exit `0` | fail                                                                  |
-| A spec case that failed                            | fail           | fail                                                                  |
-| A target not loaded with this tree                 | fail           | fail                                                                  |
-| A layer not run                                    | warn, exit `0` | fail, where `logicly.yaml` asks for that layer and no flag skipped it |
+| Result                                   | `default`      | `strict`                                                       |
+| ---------------------------------------- | -------------- | -------------------------------------------------------------- |
+| Validation error                         | fail           | fail                                                           |
+| Validation finding Studio accepted       | warn, exit `0` | fail                                                           |
+| Validation warning (e.g. duplicate OTE)  | warn, exit `0` | fail                                                           |
+| Rule finding at `error`                  | fail           | fail                                                           |
+| Rule finding at `warning`                | warn, exit `0` | fail                                                           |
+| Failed spec case or target tree mismatch | fail           | fail                                                           |
+| Layer not run                            | warn, exit `0` | fail when configured in `logicly.yaml` and not skipped by flag |
 
-`check.target` asks for `test`. A rule's finding at `info` only informs. A section shows a severity the profile, `logicly.yaml` or the baseline changed, such as `(warning raised to error by profile strict)`.
-
-The viewer and every other command still stop nothing on a validation warning, whatever the profile.
+`info` findings never fail. The viewer and other commands never block on validation warnings regardless of profile.
 
 ## Rules
 
-`rules` runs in every check. With no standard, it runs logicly's defect rules at their defaults. A [standard](Standards) sets each rule's severity, turns one `off`, gives a pattern rule its options, and adds rules of its own.
+`rules` runs on every check using the project's assigned [standard](Standards) (or Logicly's built-in defaults if none is assigned):
 
-| Rule                       | Finds                                                                                                            | Default              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `latch-without-unlatch`    | A bit an OTL latches that no rung or line unlatches or writes                                                    | warning              |
-| `storage-reused`           | One storage bit or timer used by two one-shots or timers                                                         | warning              |
-| `written-by-several-tasks` | A tag two tasks write                                                                                            | warning              |
-| `unused-tag`               | A tag no rung or line names, itself or through an alias                                                          | info                 |
-| `tag-name`                 | A tag whose name the standard's `pattern` does not match                                                         | warning, where named |
-| `rung-comment`             | A rung with no comment: every rung, or with `rungs: writing-shared` each that writes a tag another program reads | warning, where named |
-| `differs-between-projects` | An add-on instruction or data type that another project of the workspace holds differently                       | warning              |
+| Rule                       | Finds                                                                                             | Default             |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | ------------------- |
+| `latch-without-unlatch`    | `OTL` bit with no unlatch or other write                                                          | warning             |
+| `storage-reused`           | Storage bit or timer reused by two one-shots or timers                                            | warning             |
+| `written-by-several-tasks` | Tag written by multiple tasks (Logix only; omitted on Micro800)                                   | warning             |
+| `unused-tag`               | Tag unused in logic (direct or alias); `info` only because HMIs/messages may read it              | info                |
+| `tag-name`                 | Tag name not matching the standard's `pattern`                                                    | warning, when named |
+| `rung-comment`             | Missing rung comment (all rungs, or `rungs: writing-shared` for rungs writing cross-program tags) | warning, when named |
+| `differs-between-projects` | AOI, UDT, UDFB, or UDF differing from another project in the workspace                            | warning             |
 
-The rules judge the whole tree. A finding the baseline already had counts as info, shown as `(warning lowered to info by the baseline)`, so a project newly written to a standard fails only on what a change adds. A finding is matched by its rule and what it is about, never by rung number, so inserting a rung moves nothing.
+**Baseline lowering:** Findings already present in the baseline lower to `info` (`(warning lowered to info by the baseline)`), matched by rule and subject rather than rung number so new rules only fail on new issues.
 
-With nothing to measure against, every finding counts at its own severity, under every profile. That is so outside git, and wherever the baseline cannot be honoured: on the base branch itself, with no base branch or no history shared with it, a picked commit that is gone, or a last load no commit reproduces. HEAD would only stand in there, and a clean tree's every finding is one HEAD already had. `changes` is not run, saying why, so a check on `main` reads warn, never pass. To count only what is not committed yet, ask for HEAD: `--base HEAD`, `check.baseline: head`, or **Uncommitted changes** in the viewer.
+| Baseline state                             | `changes` layer        | Rule findings                           | Typical verdict |
+| ------------------------------------------ | ---------------------- | --------------------------------------- | --------------- |
+| Feature branch with valid base             | Runs                   | Pre-existing findings lowered to `info` | `pass` if clean |
+| On `main` / outside Git / missing baseline | Not run                | Every finding counts at full severity   | `warn` at best  |
+| `--base HEAD` / `check.baseline: head`     | Uncommitted edits only | Committed findings lowered to `info`    | `pass` if clean |
 
-`unused-tag` only informs, since an HMI or a message may read a tag no logic names. A write through an index that is a tag, or by an instruction logicly does not know, never counts as a conflict.
-
-A rule reports only what it could check. Where a function block or SFC routine, or other logic Logicly does not read, may write a latched tag (any controller tag, or a tag of the program that holds that logic), `latch-without-unlatch` lists the latch under `not checked`, naming that logic, rather than warn of it:
+**Coverage honesty:** Rules never guess across unread logic (FBD, SFC, unknown instructions, or indirect-indexed writes). If unread logic could clear a latch or read a tag, `latch-without-unlatch` and `unused-tag` list it under `not checked` instead of flagging it:
 
 ```text
   not checked (logic not read may clear it: Diagnostics/Chart):
     - rules.latch-without-unlatch: Held, latched at MainProgram/Main:3.e1
 ```
 
-`unused-tag` likewise calls no tag unused that such logic may name.
-
-A standard that names a rule logicly does not have, an option a rule does not take, or a query it does not know stops the check with exit `2`, naming the line.
+An unknown rule, option, or query in a standard exits `2` naming the line.
 
 ### Definitions that differ between projects
 
-When a workspace holds several projects, such as an add-on instruction library and the projects that test it, `differs-between-projects` compares each add-on instruction and data type the checked project holds with the one of the same name in every other project of the workspace. Each pair that differs is one warning, naming both projects and what differs:
+When a workspace holds multiple projects of the same vendor (excluding simulations), `differs-between-projects` compares AOIs, UDTs, UDFBs, and UDFs by content (revision, parameters, local tags/defaults, member order, and routine logic; ignoring whitespace, casing, descriptions, and comments):
 
 ```text
   warning AOI:Debounce rules.differs-between-projects: Add-on instruction Debounce differs between LineB and Library: revision 0.9 against 1.0; routine Logic
 ```
 
-It compares content, not files:
+Configure `check.shared` in [logicly.yaml](Files-and-configuration#check) to designate one authoritative source project; every other project compares against it alone:
 
-- Compared: revision, parameters, local tags and their defaults, members and their order, and the logic of each routine.
-- Not compared: spacing, the case of a name, descriptions and comments.
-- Not checked, and named in the coverage: logic Logicly does not read, such as a function block or SFC routine of an add-on instruction, and two function block diagrams that use the same variables in the same boxes, whose wiring Logicly does not compare.
-
-To say which project the definitions come from, name it under `check.shared` in [logicly.yaml](Files-and-configuration#check). Each other project is then compared with that project alone, and its finding says which project is the source:
-
-```text
-  warning AOI:Debounce rules.differs-between-projects: Add-on instruction Debounce differs between LineB and Library, its source: revision 0.9 against 1.0; routine Logic
+```yaml
+check:
+  shared:
+    add-on-instructions: Library
+    data-types: Library
 ```
-
-The source's own check lists every project whose copy differs from it. Projects that already differed at the baseline only inform, so updating the library warns in each project it leaves behind. The section's coverage names the projects compared with, and any that would not load. Simulation projects, and projects of another vendor, are not compared.
 
 ## Suppress a result
 
-Write the reason in the rung's comment, so it moves with the rung:
+Suppress a warning in a rung comment (so it travels with the rung):
 
 ```text
 logicly: allow validate.duplicate-writer "the jog and run routines never run together"
 ```
 
-Or, for a tag, a routine or the whole project, press **Allow** on the finding in [Review](Review-changes#allow-a-finding), or run [`logicly suppression add`](CLI-suppression):
+Or suppress for a tag, routine, or whole project via **Allow** in [Review](Review-changes#allow-a-finding) or [`logicly suppression add`](CLI-suppression):
 
 ```sh
 logicly suppression add validate.duplicate-writer --tag Motor --reason "the jog and run routines never run together"
 ```
 
-Either writes it to [`.logicly/suppressions.json`](Files-and-configuration#suppressions), which you commit. Each suppression names its project and kind and needs a reason. A suppressed result is listed under its section with that reason.
-
-A validation error is never suppressed or lowered: fix it. A rung comment that tries, or gives no reason in double quotes, is reported as a `validate.suppression` warning on that rung, as is a suppression in the file whose day has passed or whose tag, routine or rule is gone.
+Commit [`.logicly/suppressions.json`](Files-and-configuration#suppressions). Validation **errors** cannot be suppressed: attempting to suppress one, omitting a quoted reason, or leaving an expired/orphaned suppression produces a `validate.suppression` warning.
 
 ## Check in CI
 
@@ -161,40 +151,22 @@ A validation error is never suppressed or lowered: fix it. A rung comment that t
 logicly check --skip test --base origin/main --report report.json
 ```
 
-Keep `report.json` with the build. On GitHub, the logicly action does this for you: see [Check in GitHub Actions](Check-in-GitHub-Actions).
-
-A hosted runner reaches no daemon, so skip `test` there: a check that names a target with no daemon running exits `2`. To run the specs too, run the whole check, without `--skip`, on a runner beside the daemon, or run only the specs there and merge the two jobs' reports: see [Run specs in CI](Run-specs-in-CI). Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
+Pass `--skip test` on daemon-less hosted runners (see [Check in GitHub Actions](Check-in-GitHub-Actions)); for emulator specs in CI or splitting/merging jobs, see [Run specs in CI](Run-specs-in-CI). Reports follow [report.schema.json](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/report.schema.json).
 
 ## Result kinds
 
-Each result has a kind, which `severities` in `logicly.yaml` and each suppression name.
+Use these dotted names when reading reports, configuring `check.severities` (`validate.duplicate-writer` only; validation errors, `validate.suppression`, `rules.*`, `changes.*`, and `test.*` are refused there, see [Check configuration](Files-and-configuration#check)), or adding [suppressions](#suppress-a-result) (`rules.*` findings and `validate.duplicate-writer`, never validation errors or `validate.suppression`):
 
-| Kind                              | Layer      | Severity               | Meaning                                                                                                 |
-| --------------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `validate.rung-syntax`            | `validate` | error                  | Rung text that does not parse                                                                           |
-| `validate.reference`              | `validate` | error                  | A tag, member, module or alias target that is not there                                                 |
-| `validate.arity`                  | `validate` | error                  | An instruction given too many or too few operands                                                       |
-| `validate.operand-type`           | `validate` | error                  | An operand or part of an expression of a type the instruction does not take, or a write into a constant |
-| `validate.expression`             | `validate` | error                  | A CPT, CMP, FAL or FSC expression Studio cannot read, or an operator it refuses                         |
-| `validate.jsr-target`             | `validate` | error                  | A JSR or FOR to a routine its program lacks, or a JSR to its main routine                               |
-| `validate.label`                  | `validate` | error                  | A JMP to a label its routine lacks, a label declared twice, or an LBL not first                         |
-| `validate.sfc-target`             | `validate` | error                  | An SFR or SFP naming a routine that is not there or is not SFC                                          |
-| `validate.duplicate-tag`          | `validate` | error                  | Two tags of one name in one scope                                                                       |
-| `validate.data-type-layout`       | `validate` | error                  | A data type's hidden BOOL host out of place                                                             |
-| `validate.language`               | `validate` | error                  | An instruction a rung cannot hold, only structured text or function block                               |
-| `validate.renamed-mnemonic`       | `validate` | error                  | A mnemonic Logix renamed, in a project Studio refuses it in                                             |
-| `validate.consumed-producer`      | `validate` | error                  | A consumed tag whose producer module is not in the project                                              |
-| `validate.module-type`            | `validate` | error                  | A declaration of a module-defined type no module of the project defines                                 |
-| `validate.stored-data`            | `validate` | error                  | Stored data Studio would drop on import, such as a member missing or misordered                         |
-| `validate.structured-text-syntax` | `validate` | error                  | A structured-text statement Studio refuses, such as a missing `THEN` or an `EXIT` outside a loop        |
-| `validate.structured-text-type`   | `validate` | error                  | A structured-text type Studio refuses, such as `IF Count THEN` or a number assigned to a string         |
-| `validate.duplicate-writer`       | `validate` | warning                | A bit two or more OTEs write                                                                            |
-| `validate.suppression`            | `validate` | warning                | A rung comment's `logicly: allow`, or a suppression in the file, that suppresses nothing                |
-| `changes.rung`                    | `changes`  | info                   | A rung added, removed or modified, with its text before and after                                       |
-| `changes.routine`                 | `changes`  | info                   | A structured text, function block or SFC routine that changed                                           |
-| `changes.tag`                     | `changes`  | info                   | A tag a changed rung reads or writes, with every use of it                                              |
-| `rules.<rule>`                    | `rules`    | the standard's         | A finding of one of logicly's rules: see [Rules](#rules)                                                |
-| `rules.own.<rule>`                | `rules`    | the standard's         | A finding of a rule the standard defines, saying what its `says` says                                   |
-| `test.case`                       | `test`     | info, warning or error | A case's verdict: a pass informs, a case not run warns, any other fails                                 |
-| `test.spec`                       | `test`     | error                  | A spec that does not validate, so no case ran                                                           |
-| `test.load`                       | `test`     | error                  | The target's last load is of another tree, or none is recorded, so no case ran                          |
+| Kind                        | Layer      | Severity      | Meaning                                                                                                                   |
+| --------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `validate.<rule>`           | `validate` | error         | Any static validation error (17 rules; full list in [What validation checks](Validate-and-export#what-validation-checks)) |
+| `validate.duplicate-writer` | `validate` | warning       | A bit written by two or more OTEs                                                                                         |
+| `validate.suppression`      | `validate` | warning       | Invalid, expired, or unmatched rung-comment or file suppression                                                           |
+| `changes.rung`              | `changes`  | info          | Ladder rung added, removed, or modified                                                                                   |
+| `changes.routine`           | `changes`  | info          | Structured text, FBD, or SFC routine modified                                                                             |
+| `changes.tag`               | `changes`  | info          | Tag read/written by changed rungs                                                                                         |
+| `rules.<rule>`              | `rules`    | per standard  | Built-in rule finding ([Rules](#rules))                                                                                   |
+| `rules.own.<rule>`          | `rules`    | per standard  | Custom rule finding defined in the project's standard                                                                     |
+| `test.case`                 | `test`     | info/warn/err | Case verdict (`pass` = info, `not-run` = warning, others = error)                                                         |
+| `test.spec`                 | `test`     | error         | Spec failed validation; no cases ran                                                                                      |
+| `test.load`                 | `test`     | error         | Target's last recorded load does not match this tree; no cases ran                                                        |

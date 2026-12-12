@@ -27,10 +27,10 @@ logicly history [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name   | Description                                                        |
-| ------ | ------------------------------------------------------------------ |
-| `list` | List recorded history, newest first                                |
-| `show` | Read one recorded report by its id or a prefix only it starts with |
+| Name                    | Description                                                        |
+| ----------------------- | ------------------------------------------------------------------ |
+| [`list`](#history-list) | List recorded history, newest first                                |
+| [`show`](#history-show) | Read one recorded report by its id or a prefix only it starts with |
 
 ## history list
 

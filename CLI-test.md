@@ -16,44 +16,33 @@ logicly test trace <run-id> --tag Motor.Sts.Running --from 2s --to 5s
 
 ## What to know
 
-A path is one YAML spec, a directory searched recursively, or `-` for standard input. Directories run in alphabetical path order.
+- **Paths:** Pass one YAML spec, a directory (searched recursively in alphabetical path order), or `-` for stdin. Case names normalize paths with `/` on all platforms (`tests/specs/tank-fill.yaml[n=2]`).
+- **Running (`run`, `follow`, `cancel`):** `run` validates the project and every spec before touching a target (findings exit `2`). `--fail-fast` stops on the first non-passing case (marking remaining cases `not-run`). `--failed-from` re-reads current files and reruns only non-passing cases. A harness with `start` starts from its recorded snapshot unless `--from` or `--as-found` is passed; see [Start every run from a start state](Run-tests#start-every-run-from-a-start-state). Multi-controller harnesses use `--target <controller>=<target>`.
+- **Interrupts:** Ctrl+C during `run` cancels and waits for cleanup; Ctrl+C during `follow` only detaches. `cancel` returns once accepted, before cleanup finishes.
+- **Offline history (`runs`, `show`, `diff`, `trace`):** Read saved history with no daemon; IDs accept unique prefixes. `diff` exits `1` on regressions, `0` otherwise.
 
-Reports, history and case names give a spec by its path from the workspace root with `/` on every platform, such as `tests/specs/tank-fill.yaml[n=2]`, so a run reads the same on Windows and Linux. A path typed with `\` is the same spec. A spec outside the workspace is named by its full path.
+### Trace JSON
 
-`run` checks the whole project and every spec before reaching the target. Findings here exit `2` because nothing ran. `--fail-fast` stops execution after the first non-passing case, including within an `each` spec. Unreached cases are recorded as `not-run`.
+`trace` exits `2` when a trace cannot be read (missing, damaged, or missing a requested `--tag`) and `0` even for cut, stopped, or unclosed traces (reporting that in `ended` and `cut`). Values appear directly, as `{value, quality, reason}` on read issues, or `{nonFinite}` (`nan`, `inf`, `-inf`). If all cases passed and no case is named, `--json` returns `{run, case: null, running, cases}`. Otherwise:
 
-`--failed-from` reruns only non-passing cases. It rereads the current files and reports removed or unrecoverable cases.
+| Field                 | What                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run`, `case`, `turn` | The case read                                                                                                                                |
+| `verdict`             | Its verdict, or `null` when unrecorded (`unrecorded` explains why)                                                                           |
+| `passedOver`          | When no case is named: earlier non-passing cases lacking a trace (`{case, verdict}`)                                                         |
+| `clock`               | `lockstep` or `wall`                                                                                                                         |
+| `world`               | `{version, identity}`, `{said}` if unreadable, or `null`                                                                                     |
+| `traced`              | Every tag recorded by the trace                                                                                                              |
+| `tags`                | Tags requested via `--tag`                                                                                                                   |
+| `ticks`               | Total ticks captured (including trimmed ticks)                                                                                               |
+| `firstMs`, `lastMs`   | First and last tick timestamps, or `null`                                                                                                    |
+| `fromMs`, `toMs`      | Requested span (`toMs` omitted without `--to`)                                                                                               |
+| `cut`                 | `{fromMs, toMs, ticks}` trimmed from the middle, or `null`                                                                                   |
+| `ended`               | `{kind}`: `closed`, `stopped` (`atMs`, `why`), `writing`, or `unclosed` (`lastMs`)                                                           |
+| `lines`               | Time-ordered `{tMs, values}`, `{tMs, step}`, `{tMs, stepUnread}`, or `{cut}` entries                                                         |
+| `before`              | With `--before`: the preceding case in the same run (or preceding segment in the same session): `lines`, span, `ended`, and `case`/`segment` |
 
-A harness that declares a `start` starts every run from its start state, the snapshot `logicly harness start record` saved, and refuses the run before holding anything when that snapshot is not on the Echo box as it was saved, the target was loaded since it was recorded, or the reset fragment has changed since. `--from` starts from another saved Echo snapshot instead, and `--as-found` from whatever the controllers hold. The report's `Start` line says which. See [Start every run from a start state](Run-tests#start-every-run-from-a-start-state).
-
-A harness's system of controllers binds each controller with `--target <controller>=<target>`, and each one left unbound runs on the registered target of its own name. See [Test a system of controllers](Run-tests#test-a-system-of-controllers).
-
-`runs`, `show`, `diff` and `trace` read saved history, and need no daemon. IDs can be unique prefixes. `diff` exits `1` for regressions and `0` otherwise.
-
-`trace` reads a case's trace: see [Read a case's trace](Results-and-history#read-a-cases-trace). It exits `2` where the trace cannot be read, saying why: not traced, let go, missing, damaged or of another format, or a `--tag` it did not read, naming those it did. A trace that is cut, stopped or never closed is read and exits `0`, saying so in its last line, in `ended` and in `cut`. A value in its `--json` is the value, or `{value, quality, reason}` where it did not read whole, or `{nonFinite}` for a REAL that is `nan`, `inf` or `-inf`. With `--json` it prints one object:
-
-| Field                 | What                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `run`, `case`, `turn` | The case read                                                                                          |
-| `verdict`             | Its verdict, or null where it has no record yet, `unrecorded` saying why                               |
-| `passedOver`          | With no case named: each earlier case that did not pass, with no trace to read, as `{case, verdict}`   |
-| `clock`               | `lockstep` or `wall`                                                                                   |
-| `world`               | `{version, identity}` its worlds stepped under, `{said}` where its identity does not read, or null     |
-| `traced`              | Every tag the trace read                                                                               |
-| `tags`                | The tags asked with `--tag`                                                                            |
-| `ticks`               | Ticks it held, those cut among them                                                                    |
-| `firstMs`, `lastMs`   | Its first and last tick's time, or null with none                                                      |
-| `fromMs`, `toMs`      | The span read; no `toMs` without `--to`                                                                |
-| `cut`                 | `{fromMs, toMs, ticks}`: the middle let go, after `fromMs` and before `toMs`; or null                  |
-| `ended`               | `{kind}`: `closed`, `stopped` (with `atMs` and `why`), `writing` or `unclosed` (with `lastMs`)         |
-| `lines`               | Each `{tMs, values}`, `{tMs, step}` (the step's record), `{tMs, stepUnread}` or `{cut}`, in time order |
-| `before`              | With `--before`: the earlier one's `lines`, span and `ended`, and its `case` or `segment`              |
-
-Where every case recorded passed and none is named, it prints `{run, case: null, running, cases}` instead, `running` saying whether the run is still under way.
-
-Ctrl+C during `run` cancels it and waits for cleanup. Ctrl+C during `follow` only stops following. `cancel` returns when cancellation is accepted, before cleanup finishes.
-
-See [Run tests](Run-tests), [Test spec reference](Test-spec-reference) and [Results and history](Results-and-history).
+See [Run tests](Run-tests), [Test spec reference](Test-spec-reference), and [Results and history](Results-and-history).
 
 ## test
 
@@ -63,16 +52,16 @@ logicly test [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name       | Description                                                                                                                                                                                                                                                                                  |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate` | Check specs offline: versions 1 and 2, base symbols against the project                                                                                                                                                                                                                      |
-| `run`      | Run specs against a live target: pass 0, fail 1, setup-failed or error 2                                                                                                                                                                                                                     |
-| `follow`   | Follow a run another client started, or read a finished one back, as test run prints it                                                                                                                                                                                                      |
-| `runs`     | Every run recorded in this workspace, newest first (read from the journal)                                                                                                                                                                                                                   |
-| `show`     | One run's report, rebuilt from what it recorded                                                                                                                                                                                                                                              |
-| `diff`     | Two runs compared case by case, from the journal: regressions, fixes, new and gone cases, the first step where each changed case parted, where each case's world parted, before its steps or in them, and how long each run waited for them where that differed. 0 none regressed, 1 one did |
-| `trace`    | A case's trace, read from its file: the named tags where any changed, every one's value on each line, the steps where they settled, and where its middle was let go                                                                                                                          |
-| `cancel`   | Request cancellation of a daemon-owned run, including one another client started                                                                                                                                                                                                             |
+| Name                         | Description                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| [`validate`](#test-validate) | Check specs offline: versions 1 and 2, base symbols against the project                 |
+| [`run`](#test-run)           | Run specs against a live target: pass 0, fail 1, setup-failed or error 2                |
+| [`follow`](#test-follow)     | Follow a run another client started, or read a finished one back, as test run prints it |
+| [`runs`](#test-runs)         | Every run recorded in this workspace, newest first (read from the journal)              |
+| [`show`](#test-show)         | One run's report, rebuilt from what it recorded                                         |
+| [`diff`](#test-diff)         | Two runs compared case by case, from the journal                                        |
+| [`trace`](#test-trace)       | A case's trace, read from its file                                                      |
+| [`cancel`](#test-cancel)     | Request cancellation of a daemon-owned run, including one another client started        |
 
 ## test validate
 

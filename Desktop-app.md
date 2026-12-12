@@ -1,17 +1,15 @@
 # Desktop app
 
-The desktop app opens the same viewer that you can use in a browser.
-Both connect to Logicly's background service, called the **daemon**.
+The desktop app runs the same viewer available in a browser. Both connect to Logicly's background service, the **daemon**.
 
 ## Start and stop
 
-- Opening Logicly starts the bundled daemon or reuses one already running.
-- Closing the window leaves Logicly in the menu bar or tray, with the daemon and its controller sessions running. **Settings > General** can make closing quit instead.
-- The menu-bar or tray icon shows status and has **Open Logicly**, **Settings** and **Check for updates**. **Open Logicly** starts the daemon again if it was stopped.
-- **Quit Logicly** stops the daemon and quits. If the daemon holds controllers, has armed targets or has engine work running, it asks first: **Stop and Quit** or **Cancel**, where Return and Esc answer **Cancel**. On macOS, Cmd+Q and the Dock's **Quit** do the same; logging out, restarting or shutting down quits without asking.
-- **Help > Restart** in the viewer stops the daemon and opens Logicly again, which starts it. Where work is in hand it asks first, as **Quit** does: **Stop and Restart** or **Cancel**.
-- While Logicly is starting the daemon, checking for updates or asking one of these questions, the icon's actions, closing the window when that quits, and **Update** and **Restart** do nothing and say another Logicly action is under way. Try again once it ends.
-- A daemon started from a terminal with the app's `logicly start` brings up the menu-bar or tray icon too, without opening the window. Over ssh there is no desktop to show it on, so `logicly start` says so and the daemon runs without it.
+- Opening Logicly starts its bundled daemon or reuses one already running.
+- Closing the window leaves Logicly running in the menu bar or system tray (keeping controller sessions alive). Change this in **Settings > General**.
+- The menu-bar or tray icon shows daemon status and opens **Open Logicly**, **Settings**, and **Check for updates**.
+- **Quit Logicly** (or `Cmd+Q` / Dock **Quit** on macOS) stops the daemon and quits. If runs, holds, armed targets, or engine jobs are active, Logicly asks before stopping (**Cancel** is the default on Return/Esc; OS logout/shutdown quits without prompting).
+- **Help > Restart** stops and restarts the daemon and app, asking first if active work is running.
+- Starting the app's `logicly start` from a terminal shows the tray/menu-bar icon without opening the window (skipped over SSH with no desktop session).
 
 Terminal equivalents:
 
@@ -23,78 +21,59 @@ logicly stop
 
 ## The window
 
-The window has no title bar of its own: the viewer's header is it.
-
-- Drag the header to move the window, and double-click it to maximise or restore it.
-- On macOS the window's buttons sit at the header's left end. In full screen they hide, and the header uses the room.
-- On Windows and Linux, **Minimise**, **Maximise** and **Close** sit at the header's right end. On Windows 11, rest the pointer on **Maximise** for Snap Layouts.
+The viewer's header doubles as the native window title bar (supporting standard window drag, double-click maximise, and Windows 11 Snap Layouts).
 
 ![The Linux desktop app, its header holding Minimise, Maximise and Close at the right end](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/desktop-window.png)
 
 ## Terminal
 
-The desktop app has a terminal: your own shell on this computer, drawn in the window. On Windows it
-is PowerShell (`pwsh` where it is installed); on macOS and Linux it is your login shell, with its
-own prompt and colours. Nerd Font icons in a prompt or a tool draw without installing a Nerd Font.
+The desktop app includes a built-in terminal running your local shell (PowerShell/`pwsh` on Windows, login shell on macOS and Linux) with built-in Nerd Font glyph rendering. A browser viewer has no terminal.
 
-- Press **Ctrl+`**, or **Terminal** in the header, to show or hide the shelf along the bottom of the page, under the panes. Showing it with no terminal in it opens one in the workspace's folder (your home folder outside a workspace).
-- In the shelf's top right corner, **+** opens another terminal and the bin kills the one shown. With more than one, they are listed down the shelf's right side: click one to show it, and drag the list's left edge to widen or narrow it.
-- Drag a terminal into a project's panes to make it a tab: by its row in the list, or by the grip in the corner when it is alone. Drop it on a tab strip or on a pane's edge to split, as with any tab. Its tab's menu has **Move to Shelf** to put it back.
-- Closing a terminal's tab ends its shell. Hiding the shelf, switching tabs or reloading the window keeps it running, with what it printed.
-- A shell that exits with an error stays on screen with its exit code until you close it.
-- Drag the shelf's top edge to make it taller or shorter.
-- Copy and paste are Ctrl+Shift+C and Ctrl+Shift+V on Windows and Linux (Ctrl+C copies a selection and Ctrl+V pastes on Windows), and Cmd+C and Cmd+V on macOS.
-
-Quitting Logicly ends every terminal. A browser viewer has none.
+- Press ``Ctrl+` `` (or **Terminal** in the header) to toggle the bottom shelf; the first terminal opens in the workspace folder (or your home folder outside a workspace).
+- Use **+** to open more terminals and the bin icon to close one. Drag a terminal into the panes to dock it as a tab or split, and use **Move to Shelf** from its tab menu to return it.
+- Hiding the shelf, switching tabs, or reloading the window keeps shells running. Closing a terminal's tab or quitting Logicly ends its shell. Shells that exit nonzero stay visible with their exit code until closed.
+- Copy and paste use `Ctrl+Shift+C` / `Ctrl+Shift+V` on Windows and Linux (`Ctrl+C` copies a selection and `Ctrl+V` pastes on Windows), and `Cmd+C` / `Cmd+V` on macOS.
 
 ![Two terminals in the shelf under the Conveyor ladder, one showing logicly search LineRunning](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/terminal.png)
 
 ## General settings
 
-**Settings > General** in the desktop app (Windows and Linux say tray where macOS says menu bar):
+**Settings > General** in the desktop app (Windows and Linux show "tray" instead of "menu bar"):
 
-| Setting                            | Off                                                   |
-| ---------------------------------- | ----------------------------------------------------- |
-| Open at login                      | Logicly starts when you open it (the default)         |
-| Show the window (at login)         | A login starts Logicly in the menu bar only           |
-| Close to the menu bar              | Closing the window quits Logicly and stops the daemon |
-| Reachable from other computers     | Only this computer reaches the daemon the app starts  |
-| Tell me when a long job finishes … | No notifications (the default)                        |
+| Setting                            | When off                                                            |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Open at login                      | Logicly starts only when you open it (default)                      |
+| Show the window (at login)         | Login launches Logicly in the menu bar/tray only                    |
+| Close to the menu bar              | Closing the window quits Logicly and stops the daemon               |
+| Reachable from other computers     | Daemon listens on loopback only (off blocks remote Windows engines) |
+| Tell me when a long job finishes … | Notifications disabled (default)                                    |
 
-**Open at login** and notifications start off; the rest start on. **Show the window** is for a login launch alone: opening Logicly yourself always shows the window, and `logicly start` brings up the icon alone. **Reachable from other computers** applies the next time the app starts the daemon; Windows engines need it on. A browser's **Settings > General** has the notifications switch and updates alone.
+**Open at login** and notifications start off; the rest start on. **Reachable from other computers** takes effect on the next daemon start. A browser's **Settings > General** shows only notifications and updates.
 
-Stopping cancels active tests, ends sessions and drops interactive arms.
-Allow controller work to finish before stopping or replacing an installation.
+Stopping the daemon cancels active tests, ends sessions, and drops interactive arms. Let controller work finish before stopping or upgrading.
 
 ## Open the browser viewer
 
-Run `logicly start` and open the printed URL.
-The browser and desktop app see the same project files, pins, targets and results.
-Each viewer keeps its own selection, open views and online target.
+Run `logicly start` and open the printed URL. Browser and desktop viewers share workspace files, pins, targets, and history, while keeping separate selections, open tabs, and online targets.
 
 ## Notifications
 
-Open **Settings > General** and enable **Tell me when a long job finishes**.
-Notifications cover verifications, test runs, imports and downloads started in that window.
-Click a notification to open the result.
-
-The desktop app uses system notifications. Browsers need site permission and a secure origin.
+Enable **Tell me when a long job finishes** in **Settings > General** to get OS notifications when verifications, test runs, imports, or downloads finish. See [Settings and shortcuts](Settings-and-shortcuts#notifications).
 
 ## Updates
 
-Choose **Check for updates** in the menu-bar or tray menu, or in **Settings > General**.
-When a newer release is available, choose **Update** in the **Update available** card or in **Settings > General**. The update starts at once. The card says **Downloading update**, then **Installing update**, with a bar and the percentage downloaded; on **Settings > General** the page shows the same bar instead of the card.
-Logicly verifies the release, stops an idle daemon and replaces the installed app, keeping your PATH setting and scripting. The app closes while it installs and opens again once the daemon is back. On Linux the installation asks you to authenticate.
-Nothing is installed without your choosing **Update**, unless you turn on **Install automatically** under **Check automatically** in **Settings > General**: the app then installs the release a check found as you quit, when nothing is running, and stays closed. Active runs, holds and armed targets refuse an update. If the update stops before it installs, the card and Settings say why, and **Update** tries again; an install as you quit that cannot download or verify the release says why in a dialog, then Logicly quits, and the next quit tries again.
+Choose **Check for updates** from the tray/menu-bar icon or **Settings > General**, then click **Update** to download, verify, and install in place (preserving your PATH and scripting; Linux prompts for authentication).
 
-The `logicly` on your PATH is the app's own, so it updates with the app.
+To install found updates automatically on quit when idle, turn on **Install automatically** under **Check automatically** in **Settings > General**. Active runs, holds, and armed targets block updates until they finish; if a quit-time update fails, Logicly explains why and retries on the next quit.
+
+The `logicly` command on your PATH belongs to the desktop app and updates with it. See [Install and update](Install-and-update#update-logicly) for carrying remote Windows engines and CLI upgrades.
 
 ## Uninstall
 
-- **Windows:** in **Settings > Apps > Installed apps**, choose **Logicly**, then **Uninstall**. Quit Logicly from its tray icon first. If the daemon has work running, you are asked before it stops.
-- **macOS:** quit Logicly, move it from its folder (Applications, or the one `LOGICLY_APPLICATIONS` named) to the Trash, and delete `~/.local/bin/logicly`.
-- **Linux:** quit Logicly, then run `sudo apt-get remove logicly`.
+- **Windows:** Quit Logicly from the tray icon, then uninstall **Logicly** from **Settings > Apps > Installed apps**.
+- **macOS:** Quit Logicly, move the app (from `/Applications` or `LOGICLY_APPLICATIONS`) to Trash, and delete `~/.local/bin/logicly`.
+- **Linux:** Quit Logicly, then run `sudo apt-get remove logicly`.
 
-Uninstalling keeps your projects, the daemon's configuration and the app's settings, all in `~/.logicly` on macOS and Linux and in `%APPDATA%\logicly` on Windows; see [Files and configuration](Files-and-configuration#per-user-locations). To uninstall a CLI installed alone, see [Install and update](Install-and-update#install-the-command-line-tool-alone).
+Uninstalling keeps your projects, configuration, and settings (`~/.logicly` on macOS/Linux, `%APPDATA%\logicly` on Windows; see [Per-user locations](Files-and-configuration#per-user-locations)). For standalone CLI installs, see [Install and update](Install-and-update#install-the-command-line-tool-alone).
 
 [Install and update](Install-and-update) · [Settings and shortcuts](Settings-and-shortcuts)

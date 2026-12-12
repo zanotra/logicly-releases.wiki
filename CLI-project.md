@@ -17,23 +17,11 @@ logicly project remove ConveyorSim
 
 ## What to know
 
-`list` reads the register without a daemon. It lists each source project with the projects derived from it indented beneath it, marked `derived`, then each `--generated-by` label as a row of kind `generated` with the projects it generated beneath it, then the other derived projects. `--sources` lists the source projects alone. `--json` gives `registry` and `derivedRegistry`, the two register files, and every project in the same order, each with `derived` and, where known, `parent`, `group` (the label it is listed under) or `simulation`; it refuses `--sources`. See [Projects built from others](Workspaces-and-projects#projects-built-from-others).
-
-`new` has Studio make a project for the controller named, at the `--processor` catalog and the `--revision` major (default: the newest Studio the engine has), then explodes the L5X Studio saved as [`explode`](CLI-explode) does: into a directory named after the controller unless `--dest`, registered with `<name>.L5X` as its source, and committed as the first commit of a workspace no repository holds unless `--no-git`. It prints `explode`'s lines with `Processor` and `Revision` in place of `Source`; `--json` gives `processor` and `revision`. It needs an engine session that can drive Studio and is refused `capability_absent` without one. Studio judges the catalog and the revision, and refuses one it does not take in its own words, adding nothing. `--standard` writes the project to a [standard](Standards) the workspace carries, on its entry in `.logicly/projects.json`. A name already registered, one Logix does not take for a controller, or a standard the workspace does not carry is refused before Studio is asked. See [Start a new project](Workspaces-and-projects#start-a-new-project).
-
-`processors` lists the catalogs `new` takes, one a line: what Studio lists at `--revision`, or at the newest it has, in its order. `--json` gives `revision` and `processors`, each with its `catalog`. It needs the same engine session as `new`.
-
-`add` registers a tree already exploded, as a script that generated or converted it does, and explodes nothing. The tree must hold the controller named. Without `--source`, the source is the `.L5X` beside the tree and named after it. `--from` or `--generated-by`, or a tree inside `.logicly/` or in a folder Git ignores, registers it as derived, in `.logicly/derived/projects.json`; otherwise it is a source project, in `.logicly/projects.json`. The output names the register file. The same tree added again replaces its own entry (`replaced` in JSON); a project of that name at another tree is refused. See [Register a tree a script generates](Workspaces-and-projects#register-a-tree-a-script-generates).
-
-A command that reads the register warns on stderr of each derived project registered in `.logicly/projects.json`, naming the `project add` or `project sim` command that registers it where it belongs.
-
-`sim` registers the simulation in `.logicly/derived/projects.json`, which stays on your machine, with everything the build was asked for. Naming the simulation instead of its parent rebuilds it as it was last built. Naming the project `logicly.yaml`'s `harness.project` names, before this machine has built it, builds it as [`harness.build`](Files-and-configuration#build-the-harness-project) says.
-
-`sim` creates or rebuilds `.logicly/derived/<name>` and its L5X. It removes physical I/O modules and redirects supported module references to generated controller tags. Derivation and validation refusals preserve the previous build. A post-install error can leave the new build in place; read the reported paths and recovery message.
-
-`--link` keeps a remote controller module, so two simulation projects on Echo exchange produced and consumed tags. A safety controller keeps its safety logic: a test writes each safety input through a standard tag, and the copy clears the parent's safety lock and signature and says so (`unsealed` in JSON output). A copy at revision 36 or later gets the current spelling of every instruction Logix renamed, and says how many (`renamed_instructions`, `renamed_rungs`). A GSV or SSV of a removed module reads or writes a `SIM_<module>_<attribute>` tag a model can drive. Model files need scripting. Retargeting supports CompactLogix 5380 and ControlLogix 5580 families. Safety logic, motion tags, redundancy and module-bound tasks cannot be retargeted. See [Simulation projects](Simulation-projects).
-
-`remove` unregisters the project from whichever register file holds it, names that file, and clears its pins. Files remain unless `--delete-tree` is supplied. `--force` permits deletion of files Git cannot recover. History remains. Active downloads block removal.
+- **`list` (offline):** Lists source projects with derived projects beneath each, then `--generated-by` groups. `--sources` hides derived projects; `--json` outputs `registry`, `derivedRegistry`, and `projects` (with `derived`, `parent`, `group`, `simulation`) and refuses `--sources`. Commands reading the register warn on stderr if a derived project is still in committed `.logicly/projects.json`.
+- **`new` & `processors`:** Require a Studio-capable engine (otherwise `capability_absent`). `processors` lists valid catalogs for `--revision` (default: newest Studio on the engine). `new` creates and explodes the controller project (defaulting to the controller folder unless `--dest`, initializing Git unless `--no-git`, optionally assigning a carried `--standard`). See [Start a new project](Workspaces-and-projects#start-a-new-project).
+- **`add`:** Registers an already-exploded tree without running explode. Uses `.logicly/derived/projects.json` when `--from`, `--generated-by`, `.logicly/`, or a gitignored folder is given, otherwise `.logicly/projects.json`. Re-running for the same tree replaces its entry (`replaced` in JSON); a conflicting tree for the same name is refused.
+- **`sim`:** Creates or rebuilds a derived Echo simulation under `.logicly/derived/<name>` (recorded in `.logicly/derived/projects.json`). Pass the simulation's own name to rebuild with saved options, or pass `harness.project` on a fresh clone to build from [`harness.build`](Files-and-configuration#build-the-harness-project). JSON includes `unsealed` (safety copies) and `renamed_instructions`/`renamed_rungs` (rev 36+). Derivation/validation refusals keep the previous build; read post-install errors before relying on the copy. See [Simulation projects](Simulation-projects).
+- **`remove`:** Unregisters the project and clears its pins while keeping files and history. Pass `--delete-tree` to remove files (`--force` to remove files Git cannot recover). Refused during active downloads.
 
 ## project
 
@@ -43,14 +31,14 @@ logicly project [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name         | Description                                                                                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list`       | List the registered projects: each source project, with those derived from it beneath it, then each script's generated projects under its label |
-| `add`        | Register a tree a script generated or converted, exploding nothing                                                                              |
-| `new`        | Have Studio make a new project for a controller, and explode it into the workspace                                                              |
-| `processors` | List the controllers Studio can make a new project for at a revision                                                                            |
-| `remove`     | Take a project out of the register, which is what undoes an explode. Its tree stays                                                             |
-| `sim`        | Rebuild a generated Echo simulation project from its registered parent                                                                          |
+| Name                                | Description                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| [`list`](#project-list)             | List the registered projects                                                       |
+| [`add`](#project-add)               | Register a tree a script generated or converted, exploding nothing                 |
+| [`new`](#project-new)               | Have Studio make a new project for a controller, and explode it into the workspace |
+| [`processors`](#project-processors) | List the controllers Studio can make a new project for at a revision               |
+| [`remove`](#project-remove)         | Take a project out of the register, which is what undoes an explode                |
+| [`sim`](#project-sim)               | Rebuild a generated Echo simulation project from its registered parent             |
 
 ## project list
 

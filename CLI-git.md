@@ -24,12 +24,12 @@ logicly git [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name            | Description                                                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `clean`         | The clean filter git runs on an ACD it adds: exports it through Studio, writes the tree beside it, and gives git the ACD to store |
-| `textconv`      | The diff driver's text conversion: a routine fragment as text ladder                                                              |
-| `install-hooks` | Set this repository up to commit ACDs: .gitattributes, the filter and diff driver in its config, and the pre-commit hook          |
-| `pre-commit`    | What the pre-commit hook runs: stages the tree beside each staged ACD and refuses a commit whose tree is not what the ACD exports |
+| Name                                  | Description                                                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [`clean`](#git-clean)                 | The clean filter git runs on an ACD it adds: exports it through Studio, writes the tree beside it, and gives git the ACD to store |
+| [`textconv`](#git-textconv)           | The diff driver's text conversion: a routine fragment as text ladder                                                              |
+| [`install-hooks`](#git-install-hooks) | Set this repository up to commit ACDs: .gitattributes, the filter and diff driver in its config, and the pre-commit hook          |
+| [`pre-commit`](#git-pre-commit)       | What the pre-commit hook runs: stages the tree beside each staged ACD and refuses a commit whose tree is not what the ACD exports |
 
 ## git clean
 

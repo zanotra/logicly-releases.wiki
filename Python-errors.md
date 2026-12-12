@@ -1,7 +1,6 @@
 # Python errors
 
 All SDK exceptions below are in `logicly.errors` and derive from `logicly.errors.LogiclyError`.
-See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate scripts written for 0.8.1.
 Ordinary invalid Python arguments can also raise `ValueError` or `TypeError`.
 Do not turn an exception into a successful test or assume that every failed operation changed nothing.
 

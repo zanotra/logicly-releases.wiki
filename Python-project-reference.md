@@ -2,7 +2,6 @@
 
 All operations and types on this page are in `logicly.project`.
 Functions take the resource first; resource handles expose readable fields, not editing methods.
-See [Python automation](Python-automation#migrate-from-the-081-sdk) to migrate scripts written for 0.8.1.
 Paths name exploded project trees, not L5X files or workspace roots.
 
 ## transform and Tree

@@ -52,6 +52,9 @@
           "$ref": "#/definitions/doStep"
         },
         {
+          "$ref": "#/definitions/plantStep"
+        },
+        {
           "$ref": "#/definitions/useStep"
         }
       ]
@@ -676,6 +679,126 @@
       },
       "required": [
         "do"
+      ],
+      "additionalProperties": false
+    },
+    "plantStep": {
+      "description": "Applies a direct simulator-side manipulation to a layout-backed plant line: spawn, remove, clear, force, or release. Its effects land before the next step. Version 2.",
+      "type": "object",
+      "properties": {
+        "plant": {
+          "description": "One direct command on a layout-backed plant line: spawn an item on a part, remove an item by id, clear all items or one part, force a simulator-side part/device signal, or release an override.",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "spawn": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "string"
+                },
+                "at_mm": {
+                  "type": "number"
+                },
+                "across_mm": {
+                  "type": "number"
+                },
+                "layout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "spawn",
+                "on"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "remove": {
+                  "type": "number"
+                },
+                "layout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "remove"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "clear": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "layout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "clear"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "force": {
+                  "type": "string",
+                  "pattern": "^[^.\\s]+\\.[^.\\s]+$"
+                },
+                "value": {
+                  "type": "boolean"
+                },
+                "layout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "force",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "release": {
+                  "type": "string",
+                  "pattern": "^[^.\\s]+(\\.[^.\\s]+)?$"
+                },
+                "layout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "release"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/stepName"
+            }
+          ]
+        }
+      },
+      "required": [
+        "plant"
       ],
       "additionalProperties": false
     },

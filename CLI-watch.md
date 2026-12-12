@@ -24,13 +24,13 @@ logicly watch [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                            |
-| -------- | ------------------------------------------------------ |
-| `list`   | List the workspace's persisted watch list              |
-| `clear`  | Clear the workspace's persisted watch list             |
-| `add`    | Add tags to the workspace's persisted watch list       |
-| `remove` | Remove tags from the workspace's persisted watch list  |
-| `set`    | Set the workspace's persisted watch list to these tags |
+| Name                      | Description                                            |
+| ------------------------- | ------------------------------------------------------ |
+| [`list`](#watch-list)     | List the workspace's persisted watch list              |
+| [`clear`](#watch-clear)   | Clear the workspace's persisted watch list             |
+| [`add`](#watch-add)       | Add tags to the workspace's persisted watch list       |
+| [`remove`](#watch-remove) | Remove tags from the workspace's persisted watch list  |
+| [`set`](#watch-set)       | Set the workspace's persisted watch list to these tags |
 
 ## watch list
 

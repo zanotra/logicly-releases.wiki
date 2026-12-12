@@ -9,27 +9,29 @@ Import a project, review its ladder, check changes and test behavior on an emula
 
 ## Start here
 
-| I want to...                            | Read                                                                         |
-| --------------------------------------- | ---------------------------------------------------------------------------- |
-| Install Logicly or update it            | [Install and update](Install-and-update)                                     |
-| Try a small example                     | [First project](First-project)                                               |
-| Learn the screen                        | [Viewer tour](Viewer-tour)                                                   |
-| Ask an AI agent to change logic         | [Work with an AI agent](AI-agent)                                            |
-| Review and export a change              | [Review changes](Review-changes), [Validate and export](Validate-and-export) |
-| Check a CCW or Design Workbench project | [Micro800 projects](Micro800-projects)                                       |
+| I want to...                            | Read                                                               |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| Install Logicly or update it            | [Install and update](Install-and-update)                           |
+| Try a small example                     | [First project](First-project)                                     |
+| Learn the screen                        | [Viewer tour](Viewer-tour)                                         |
+| Ask an AI agent to change logic         | [Work with an AI agent](AI-agent)                                  |
+| Inspect a diff or get a pass/fail check | [Review changes](Review-changes), [Check a change](Check-a-change) |
+| Validate and export L5X or ACD          | [Validate and export](Validate-and-export)                         |
+| Check a CCW or Design Workbench project | [Micro800 projects](Micro800-projects)                             |
 
-## Connect and test
+## Connect, simulate and test
 
-| I want to...                           | Read                                                                                               |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Connect a controller or emulator       | [Targets](Targets), [Live tags](Live-tags)                                                         |
-| Use Studio or Echo on another computer | [Windows engine](Windows-engine)                                                                   |
-| Verify or download a project           | [Studio operations](Studio-operations)                                                             |
-| Create an Echo controller              | [Echo controllers](Echo-controllers)                                                               |
-| Test a project without physical I/O    | [Simulation projects](Simulation-projects), [Plant models](Plant-models), [Plant view](Plant-view) |
-| Check behavior with repeatable tests   | [Run tests](Run-tests), [Results and history](Results-and-history)                                 |
-| Test how the program meets a fault     | [Break a plant with an action](Break-a-plant-with-an-action)                                       |
-| Run specs on Echo from CI              | [Run specs in CI](Run-specs-in-CI)                                                                 |
+| I want to...                                    | Read                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Connect a controller or emulator                | [Targets](Targets), [Live tags](Live-tags)                                                             |
+| Use Studio or Echo on another computer          | [Windows engine](Windows-engine), [Studio operations](Studio-operations)                               |
+| Create an Echo controller                       | [Echo controllers](Echo-controllers)                                                                   |
+| Play an existing plant interactively (sessions) | [Plant view](Plant-view#sessions), [Plant models](Plant-models#play-the-plant-in-a-session)            |
+| Build a simulation and plant model from scratch | [Simulation projects](Simulation-projects), [Build a plant from a layout](Build-a-plant-from-a-layout) |
+| Inject a fault or jam into a plant              | [Break a plant with an action](Break-a-plant-with-an-action)                                           |
+| Check behavior with repeatable test specs       | [Run tests](Run-tests), [Results and history](Results-and-history)                                     |
+| Run offline checks in GitHub Actions            | [Check in GitHub Actions](Check-in-GitHub-Actions)                                                     |
+| Run Echo test specs from CI                     | [Run specs in CI](Run-specs-in-CI)                                                                     |
 
 ## Reference
 
@@ -57,8 +59,7 @@ Import a project, review its ladder, check changes and test behavior on an emula
 You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
 Logicly does not include Rockwell software or licenses.
 
-This guide covers **Logicly 0.22.0**. Screenshots show that release running generic examples.
-Python scripts written for 0.8.1 need [migrating to the 0.9.0 SDK](Python-automation#migrate-from-the-081-sdk).
+This guide covers **Logicly 0.23.0**. Screenshots show that release running generic examples.
 Use `logicly --version` to check your installation.
 
 [Download Logicly](https://github.com/zanotra/logicly-releases/releases/latest) · [Report a problem](https://github.com/zanotra/logicly-releases/issues)

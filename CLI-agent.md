@@ -13,45 +13,35 @@ logicly agent status
 
 ## What to know
 
-`add` prints a one-time token and a ready-to-use install command. Save that command privately. Removing the agent revokes its access.
+### Daemon-side commands (`add`, `list`, `remove`, `upgrade`)
 
-Run `add`, `list`, `remove` and `upgrade` beside the running daemon, or with `LOGICLY_DAEMON` naming it.
+Run beside the daemon (or with `LOGICLY_DAEMON` set). See [Windows engine](Windows-engine) for full setup and upgrade workflows.
 
-`list` says where each agent stands. An agent on another release than the daemon is routed nothing, and `list` says which side is older and the one command that brings them level:
+- **`add` / `remove`:** `add` prints a one-time token and ready-to-run install command; save it privately. `remove` revokes the token and closes the socket.
+- **Version skew (`list` / `upgrade`):** An engine on a different release than the daemon reports `state: "mismatch"` (`held` in local `agent status` on Windows) and receives no work. `list` reports `skew` and the command to align them: upgrade the daemon (`logicly upgrade --version <release>`) if the engine is newer, or run `logicly agent upgrade <name>` if the engine is older (legacy agents that cannot self-upgrade need `logicly upgrade --version <daemon-release>` then `logicly agent install` on the Windows host).
+- **`upgrade`:** Offers the daemon's release to the agent and follows progress on stderr until it reconnects (printing `upgraded <name> to Logicly <release>`). Refused if disconnected or busy with active work. Downgrades a newer agent to the daemon's release if invoked directly.
 
-- An agent newer than the daemon: upgrade the daemon to the agent's release, on the daemon's machine, with `logicly upgrade --version <release>`.
-- An agent older than the daemon that can take an upgrade from it: `logicly agent upgrade <name>`.
-- An agent from before the daemon could upgrade agents: on its box, `logicly upgrade --version <the daemon's release>`, then `logicly agent install`.
+`list --json` and `upgrade --json` expose these fields per agent:
 
-An Echo controller a connected agent holds back after a restart is listed under it as `<controller> held back: <reason>`, and in `--json` as `echoHeld`, each with `controller`, `reason` and `stuck`. See [Echo controllers](Echo-controllers#after-the-echo-engine-restarts).
+| Field            | Meaning                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `state`          | `connecting`, `connected`, `disconnected`, or `mismatch` (connected on a different release)               |
+| `upgradable`     | Whether the daemon can push an upgrade to this agent                                                      |
+| `upgradeBlocked` | `null`, or `{ "notConnected": bool, "work": [...] }` listing blocking work (`kind`, `workspace`, `since`) |
+| `upgrade`        | Last offered upgrade (`stage`, `bytes`, `total`, `error`); clears once the agent matches                  |
+| `skew`, `level`  | Present on version mismatch: `newer`, `older`, or `other`, plus the command to align them                 |
+| `echoHeld`       | Echo controllers held back after restart (`controller`, `reason`, `stuck`)                                |
 
-`status` and a command routed to that agent say the same. While an agent upgrades, `list` shows how far it has got, and a failed upgrade is shown with why until the agent is back on the daemon's release. A failed upgrade is no longer shown once the agent connects on the release it was for, however that release got there. `--json` gives each agent's `upgradable`, `upgradeBlocked` (what keeps it from taking an upgrade now, `null` where nothing does: `notConnected`, or the `work` it has in hand), `upgrade` (the last one the daemon offered it, with its `stage`, `bytes`, `total` and `error`), and for an agent on another release `skew` (`newer`, `older`, or `other` where the releases do not compare) and `level` (what brings them level).
+Each `work` entry in `upgradeBlocked` has `kind`: `hold` (`by`: `run` | `session` | `command`, `holder`, `targets`), `arm` (`target`), or `operation` (`noun`, optional `project`).
 
-Each piece of `work` has a `kind`, its `workspace` and `since`:
+### Windows host commands (`install`, `status`, `uninstall`)
 
-| `kind`      | What it is                                                 | Also carries                                                |
-| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
-| `hold`      | Everything one run, session or command holds on the engine | `by` (`run`, `session` or `command`), `holder`, `targets`   |
-| `arm`       | An armed target                                            | `target`                                                    |
-| `operation` | A Studio job                                               | `noun` (such as `verification`), `project` where it has one |
+Run on Windows; `install` and `uninstall` require an elevated terminal.
 
-`upgrade` has the daemon offer the agent its own release, and follows the upgrade on stderr until the agent is back on that release, printing `upgraded <name> to Logicly <release>`, or fails saying why. The box fetches the release from the daemon, installs it and restarts its service or task. It is refused while the agent holds a target, is armed or runs a Studio job, naming that work, and for an agent that is not connected. An agent newer than the daemon is taken back to the daemon's release; to keep its release, upgrade the daemon instead. `--json` prints the agent as `list` gives it, once the upgrade is done.
-
-Run `install`, `status` and `uninstall` on Windows. Install and uninstall require an elevated terminal.
-
-`install` and `uninstall` ask the running engine first what its daemon has in hand through it, and
-are refused while it has a hold, an arm or a Studio operation there, or does not answer. See
-[Work the daemon has through the engine](Windows-engine#work-the-daemon-has-through-the-engine).
-
-`install` runs the engine as the `LogiclyEngineAgent` service by default. The service uses LocalSystem unless `--account` selects an account. Its password is requested interactively.
-
-With `--session`, `install` runs the engine as the `LogiclyEngineAgent` scheduled task instead, in your session or, with `--account`, another user's. The task starts the engine when that user signs in, and again within 5 minutes if it stops; the engine runs only while that user is signed in. No password is asked for. An installed service is kept, set to start only on demand, and `--service` moves the engine back to it and removes the task. `status` shows the task, its user and the service beside it.
-
-Running install again updates what runs the engine, the service or the task, whichever is installed. Omitted daemon, token and CA values are retained on reinstall; a first install needs `--daemon` and `--token`. The engine is started again only if it was running, if `--start` is given, or if `--session` or `--service` moves it. When it is started, the new engine has 90 seconds to report itself connected on the new release; otherwise the previous engine and settings are put back and started, and install fails saying why. The service directory keeps a copy of `logicly.exe` beside the engine. `install` run from that copy, which is the `logicly` a terminal finds where the service directory is on `PATH`, leaves the engine and the copy as they are and changes only the settings; `uninstall` run from that copy moves it beside the service directory first, where Windows deletes it at the next restart, and `--json` names where in `moved`. The daemon and engine must use matching releases. See [Connect a Windows engine](Windows-engine).
-
-The agent is `connecting`, `connected`, `disconnected` or `held`. `held` means the socket is open
-but the daemon is another release, so it routes nothing to this box; `logicly status` on the
-daemon's machine says which side is older and what brings them level.
+- **Active-work guard:** `install` and `uninstall` query the running engine first and refuse if the daemon has active holds, arms, or Studio jobs (or if an older engine cannot answer; see [Work the daemon has through the engine](Windows-engine#work-the-daemon-has-through-the-engine)).
+- **Service vs. `--session` task:** By default `install` runs the `LogiclyEngineAgent` Windows service (LocalSystem unless `--account` is given, prompting for its password). `--session` runs a scheduled task in the user's signed-in session instead (auto-restarts within 5 min; no password prompt; disables service auto-start). `--service` switches back and removes the task.
+- **Reinstall & rollback:** Re-running `install` updates whichever mode is installed and preserves omitted `--daemon`, `--token`, and CA settings. When restarted, the new engine must connect within 90 s or the previous binary and settings are restored automatically.
+- **Running from the service directory:** Running `install` from the service folder's own `logicly.exe` updates settings in place; `uninstall` stages the executable beside the directory for deletion on next reboot (`moved` in `--json`).
 
 ## agent
 
@@ -61,15 +51,15 @@ logicly agent [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name        | Description                                                                                                                   |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `add`       | Enrol an engine agent with the daemon and print its token, once                                                               |
-| `remove`    | Revoke an engine agent: its socket is cut and its token stops working                                                         |
-| `list`      | The enrolled engine agents and where each one stands                                                                          |
-| `upgrade`   | Upgrade an engine agent to the daemon's release, and follow it until it is back on that release or its upgrade fails          |
-| `install`   | Put the engine agent on this Windows box, as the service or a task in a user's session, and start it, or upgrade the one here |
-| `uninstall` | Stop and remove this box's engine agent service and task, and the files nothing else on it uses                               |
-| `status`    | What the SCM and Task Scheduler say about this box's engine agent, and what it last wrote                                     |
+| Name                            | Description                                                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`add`](#agent-add)             | Enrol an engine agent with the daemon and print its token, once                                                               |
+| [`remove`](#agent-remove)       | Revoke an engine agent: its socket is cut and its token stops working                                                         |
+| [`list`](#agent-list)           | The enrolled engine agents and where each one stands                                                                          |
+| [`upgrade`](#agent-upgrade)     | Upgrade an engine agent to the daemon's release, and follow it until it is back on that release or its upgrade fails          |
+| [`install`](#agent-install)     | Put the engine agent on this Windows box, as the service or a task in a user's session, and start it, or upgrade the one here |
+| [`uninstall`](#agent-uninstall) | Stop and remove this box's engine agent service and task, and the files nothing else on it uses                               |
+| [`status`](#agent-status)       | What the SCM and Task Scheduler say about this box's engine agent, and what it last wrote                                     |
 
 ## agent add
 

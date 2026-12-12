@@ -181,7 +181,7 @@ Each derived place is the table's: CV203 starts at the table's `10200,-300,800`,
 Each device's point is where the drawing draws it: lane B runs towards -y, so its right is -x, and M203's box is on its -x edge.
 A device on the wrong side checks clean, so this listing and the Plant view are where it shows.
 
-Then open the [Plant view](Plant-view): open a Logix project of the workspace and select **Plant** in the activity rail, or **Open in tab** for the project's `~plant` tab beside a routine.
+Then open the [Plant view](Plant-view): open a Logix project of the workspace and select **Plant** in the activity rail to open its `~plant` tab.
 It opens in **Plan**, and **Fit plant** frames the whole plant again.
 Hold it beside the drawing: each part where the drawing puts it, running the way its arrow points, each device on its side.
 A layout with findings shows **Did not read** and each finding instead.

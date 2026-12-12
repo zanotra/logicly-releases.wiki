@@ -99,16 +99,11 @@ Set these environment variables before running the install command when needed:
 3. Install the update.
 4. Refresh your agent's instructions in **Settings > Agents**, or with `logicly skills install --user` (or `logicly skills install` in a repository that keeps its own).
 
-**Desktop:** choose **Update** in the **Update available** card or **Settings > General**, or **Check for updates** in the tray or menu-bar menu, then **Update**. The card shows the download as a bar with its percentage, as does Settings, and the app replaces itself and opens again. Running the install command again also updates it. See [Desktop app](Desktop-app#updates).
+**Desktop app:** Choose **Update** in the update card or **Settings > General** (see [Desktop app](Desktop-app#updates)), or re-run the install command.
 
-**Browser:** in **Settings > General**, choose **Check for updates**, then **Update**. The server installs the release, restarts with the same options and every viewer reconnects. If the update does not install, Settings says why and names the log on the server.
+**Browser / server:** In **Settings > General**, click **Check for updates**, then **Update**; the server upgrades and restarts with the same options while viewers reconnect automatically.
 
-**Windows engines with the server:** where a Windows engine is enrolled, the viewer's **Update** first lists what the update covers: the server, then each engine.
-A connected engine is checked, and is updated to the same release once the server is back; uncheck it to leave that box as it is.
-An engine busy with a run, an arm or a Studio operation starts unchecked, with a line for each thing to end first and since when, such as **Held by run 20261026-213339-ab12 in plant since 26 Oct, 21:33**. One not connected cannot be included; update it from its target once it is back.
-After you confirm, the dialog shows a row for the server and each engine, with a bar while each downloads. It says **Server restarting, reconnecting** while the server is away and picks the rows up again from the server once it answers, including after a page reload.
-Closing the dialog leaves the update running; the update card sums it up in a line and links back to it.
-In the desktop app the app's own update follows the list, and the engines' rows resume when the window opens again.
+**Carrying enrolled Windows engines:** When Windows engines are enrolled, clicking **Update** lists the server plus every engine (idle connected engines are pre-selected; busy engines start unchecked listing blocking work; disconnected engines are excluded and do not update automatically on reconnect, so update them from **Targets** or **Settings > Engines** once back). Closing the progress dialog leaves the upgrade running.
 
 **Standalone CLI:**
 
@@ -116,15 +111,10 @@ In the desktop app the app's own update follows the list, and the engines' rows 
 logicly upgrade
 ```
 
-An upgrade refuses to interrupt active work. It restarts a daemon that it stopped.
+- Upgrades refuse to interrupt active work and restart a daemon they stopped (when upgrading from pre-0.22 to 0.22+ on macOS/Linux, stop the old daemon first; see [Per-user locations](Files-and-configuration#per-user-locations)).
+- Keep the server, CLI, and Windows engines on the same release: use **Update to** in [Targets](Targets#an-engine-on-another-release) or **Settings > Engines**, or run `logicly agent upgrade <name>` / `logicly upgrade --carry <name>`. Running `logicly upgrade` on a Windows engine box updates only its CLI; the engine service takes updates from its server.
 
-On macOS and Linux, an upgrade from a release before 0.22 to 0.22 or later is the exception: it stops the daemon and does not start it again, since 0.22 keeps its files in `~/.logicly` ([Files and configuration](Files-and-configuration)). The first `logicly start` after it refuses once and prints the command that starts the daemon with its earlier options; run that command.
-Keep the server, its CLI and Windows engines on the same release.
-A Windows engine on another release than the server offers **Update to** the server's release on the [Targets](Targets#an-engine-on-another-release) page and in **Settings > Engines**; from the CLI, `logicly agent upgrade <name>` does the same, and `logicly upgrade --carry <name>` updates the server and then that engine.
-`logicly agent list` and `logicly status` say which side is older and what brings them level.
-`logicly upgrade` on a Windows engine's computer leaves its service on the release it is on: the engine takes its server's release from that server.
-
-Automatic checks are optional. Automatic installs, which wait on them, are off until you turn them on in **Settings > General** or with `logicly updates install on`. A server that restarts itself then installs a newer release once nothing has run for five minutes; the desktop app installs it as you quit, when nothing is running.
+**Automatic checks and installs** (off by default; servers install after 5 minutes idle, desktop apps install on quit when idle):
 
 ```sh
 logicly updates check
@@ -132,7 +122,6 @@ logicly updates automatic on
 logicly updates install on
 ```
 
-Logicly prepares scripting again for the new release when it starts.
-To return to an earlier release, stop Logicly and install that release. Configuration and history are not rolled back.
+Logicly re-prepares scripting automatically on first start after upgrading. To downgrade, stop Logicly and install the target release (configuration and history are not rolled back).
 
 **Next:** [Open your first project](First-project) · [Upgrade options](CLI-upgrade)

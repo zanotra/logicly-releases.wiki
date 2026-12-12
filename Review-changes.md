@@ -22,34 +22,24 @@ Click **Review** on the activity rail. The page opens as a tab.
 | Unchecked instructions | Each instruction validation does not know, with its uses. Click one for them                       |
 | Specs                  | Each spec case, its verdict and the run that ran it                                                |
 
-Validate, Changes and Rules are read again whenever the tree or the baseline changes.
-Specs run only when you click **Run check**, or when `logicly check` runs in a terminal; the open page shows that check's specs without a reload.
-A spec, or a fragment one uses, edited since that check leaves the Specs step **Not run for these specs** until the next.
-While a check runs, each step waits, spins while its layer works, then shows its mark: pass, warn, fail or not run. The Specs step counts its cases as they settle; click it to watch the run.
-Specs check this tree only on a target whose last load logicly recorded is of it. Where the target was last loaded with another tree, or none is recorded, as for a target loaded from Studio, no case runs: the Specs step fails, says **Not this tree**, and the line under it names the load and the `logicly download` that fixes it.
+Validate, Changes, and Rules refresh automatically when the tree or baseline changes. Specs run only when you click **Run check** (or run `logicly check` in a terminal, which updates the open page live). Editing a spec or fragment leaves Specs showing **Not run for these specs** until the next check; if the target's last recorded load does not match this tree, Specs fails with **Not this tree** and shows the `logicly download` command to fix it (see [Check a change](Check-a-change#run-a-check)).
 
 ![A check under way: Validate clean, Changes running and Specs waiting](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-steps.png)
-What each layer did not check is in the report `logicly check` prints and writes, not on the page.
-The page always compares against the baseline you pick, even where `check.baseline` in [logicly.yaml](Files-and-configuration#check) names another for `logicly check`.
+
+Full `not checked` coverage lives in `logicly check`'s output and JSON report. The Review page always compares against the baseline you select in the viewer, overriding `check.baseline` in `logicly.yaml`.
 
 ## Read a change
 
-Click a row to see its rung changes and every result on them. Its icon says what it is: a routine, a routine of an Add-On Instruction, a tag or a program. A routine's program is named beside it.
-Click a tag's name to open its references. A program tag is named `Program:Tag` and opens in that program's scope; a controller tag has its bare name.
-Its validation warnings stay on the scoped row. A bare tag suppression appears on every changed scope whose tag it matches.
-Click a result to open where it is: its rung or instruction, the line's structured-text routine, or the file of one on no rung, such as a duplicate tag.
-Every finding in the project is on the page, so **Review** on the activity rail carries their count. See [Validate and export](Validate-and-export#read-findings).
-A routine's **Change** is `+` added, `~` modified and `−` removed rungs; a tag's is how many uses write and read it. A use that reads and writes counts in both.
+Click any row to inspect its rung changes and findings (routines show `+` added, `~` modified, and `−` removed rungs; tags show read/write counts, with program tags labeled `Program:Tag`). Click a tag to open its references, or click any finding to jump to its rung, structured-text line, or file.
 
 ![A rung that writes an undeclared tag: Validate fails, and Specs are not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-finding.png)
 
-A validation finding fails the change and leaves Rules and Specs **Not run**: fix it first. One [Studio accepted](Validate-and-export#findings-studio-accepted) is marked **Accepted**, counted apart in the Validate column, and blocks nothing.
-
-A rule's finding sits on the row of the tag or routine it is about, in the Rules column, and says what the rule found. One the baseline already had is a note, so an older project shows its findings without failing the change; one the change brought in counts at the severity the [standard](Standards) gives it. See [Rules](Check-a-change#rules).
+- **Validate:** Errors fail the change and leave Rules and Specs **Not run**; [Studio-accepted](Validate-and-export#findings-studio-accepted) findings show as **Accepted** and block nothing.
+- **Rules:** Pre-existing baseline findings show as notes; newly introduced findings count at your [standard's](Standards) severity ([Rules](Check-a-change#rules)).
 
 ![A latch the change added that nothing unlatches: Rules warns on the tag's row](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-rule.png)
 
-Specs run on the tab's target. With none, the page says so; click **Targets** to register or pick one.
+Specs run against the tab's target; if none is registered, click **Targets** to add or select one.
 
 ![Specs not run because no target is registered](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/review-no-target.png)
 
@@ -99,11 +89,9 @@ Baseline rungs are historical pictures and have no live values.
 
 ## Choose what to compare
 
-On a branch, the page shows everything the branch changed since it left the base branch, as a pull request would: commits and uncommitted edits alike.
+On a feature branch, Review defaults to **Changes since main** (commits plus uncommitted edits). On the base branch itself there is no branch diff, so every finding counts at full severity; click **Show uncommitted changes** to inspect only uncommitted edits.
 
-On the base branch itself there is no change to measure, so **Changed** says why, and every finding counts, as `logicly check` counts it there. Click **Show uncommitted changes** beside it to compare what is not committed yet. The project tree and a routine's ladder still mark your uncommitted edits: they show what differs from the last commit, while the page's report counts what a change introduced, and on the base branch there is none until you ask for uncommitted changes.
-
-To show something else, click **Changes since main** beside the branch on the Review page, or the arrow beside the branch in the status bar.
+Click the baseline picker beside the branch (or in the status bar) to switch:
 
 | Choice                     | Shows                                                          |
 | -------------------------- | -------------------------------------------------------------- |

@@ -24,11 +24,11 @@ logicly certificate [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                |
-| --------- | -------------------------------------------------------------------------- |
-| `show`    | What the daemon serves, and its CA's SHA-256 for agent install --ca        |
-| `install` | Serve a site's certificate in place of the daemon's own, without a restart |
-| `remove`  | Go back to serving the daemon's own certificate                            |
+| Name                              | Description                                                                |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| [`show`](#certificate-show)       | What the daemon serves, and its CA's SHA-256 for agent install --ca        |
+| [`install`](#certificate-install) | Serve a site's certificate in place of the daemon's own, without a restart |
+| [`remove`](#certificate-remove)   | Go back to serving the daemon's own certificate                            |
 
 ## certificate show
 

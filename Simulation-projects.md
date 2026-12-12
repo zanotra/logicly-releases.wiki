@@ -52,6 +52,8 @@ Only a controller module on one of the local controller's Ethernet ports can be 
 A link works with `--processor` and `--revision` too, so a parent Echo cannot run as it is, such as one at revision 30, can still be linked: a linked module on an Ethernet port the new controller lacks moves to its first one.
 The copy refuses a safety tag consumed through a link.
 
+## Retargeting, GSV/SSV and Studio rules
+
 Supported retargeting families are CompactLogix 5380 and ControlLogix 5580.
 A family keeps the parent's own catalog when Echo emulates it, so the copy has the memory the parent was sized for; a parent from another family gets the largest catalog, `5069-L3100ERM` or `1756-L85E`.
 Name a catalog, such as `--processor 5069-L340ER`, to choose one.

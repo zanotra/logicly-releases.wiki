@@ -37,9 +37,10 @@ If the workspace is not at the top of the repository, name its folder:
 
 ## Check a push
 
-On an event other than a pull request there is no base to compare against, so the action measures against the workspace's baseline. A runner's checkout of a push holds the pushed branch alone, so on a push to `main` there is nothing to measure against, since `main` is the base branch, and on a push to any other branch no base branch is found. Either way `changes` is not run and every finding counts, so the check reads warn at best, and fails on whatever finding the profile fails.
+On a `push` event (unlike a pull request), a check returns **warn** at best (or **fail** on any rule/warning failing your profile) because `changes` is skipped and every finding counts at full severity:
 
-To check a push to another branch against `main`, as a pull request would, name it:
+- On a push to `main`, `main` is the base branch itself so there is no diff to compare against.
+- On a push to another branch, GitHub's checkout fetches only that branch unless you specify `base`:
 
 ```yaml
 - uses: zanotra/logicly-action@vX.Y.Z

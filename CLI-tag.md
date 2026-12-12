@@ -34,13 +34,13 @@ logicly tag [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name      | Description                                                                                                                                                                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `declare` | Declare a tag in the project's tree, as a fragment of its own, through the project transform                                                                                                   |
-| `list`    | List what a target holds, with the shape each tag is in (the controller's word). A tag shown as DINT[7] is seven values: a read answers each, and a write or a watch takes one element: Tag[0] |
-| `read`    | Read tags off a live target and print what they hold: a structure or an array as each of its members or elements, by path                                                                      |
-| `write`   | Set tags on a live target: emulators take writes, hardware has to be armed                                                                                                                     |
-| `watch`   | Poll tags and print each change, with its time, until stopped                                                                                                                                  |
+| Name                      | Description                                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`declare`](#tag-declare) | Declare a tag in the project's tree, as a fragment of its own, through the project transform                              |
+| [`list`](#tag-list)       | List what a target holds, with the shape each tag is in (the controller's word)                                           |
+| [`read`](#tag-read)       | Read tags off a live target and print what they hold: a structure or an array as each of its members or elements, by path |
+| [`write`](#tag-write)     | Set tags on a live target: emulators take writes, hardware has to be armed                                                |
+| [`watch`](#tag-watch)     | Poll tags and print each change, with its time, until stopped                                                             |
 
 ## tag declare
 

@@ -39,18 +39,19 @@ Time is controller time, stepped on supported Echo runs and wall time elsewhere.
 
 Every entry has exactly one action:
 
-| Action         | Example                                   | Meaning                                                                                                         |
-| -------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `set`          | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                                                          |
-| `expect`       | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                                                                     |
-| `wait`         | `wait: 500ms`                             | Delay                                                                                                           |
-| `capture`, v2  | `capture: { before: Count }`              | Read values once for later use as `$before`                                                                     |
-| `do`, v2       | `do: jam`                                 | Run an action of the harness's models; optional `with` gives its arguments. See [Run an action](#run-an-action) |
-| `use`, v2      | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters                                              |
-| `ask`, v2      | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person)                                       |
-| `mode`, v2     | `mode: program`                           | Turn the key to Run or Program. Echo only, see [Restart an Echo controller](#restart-an-echo-controller)        |
-| `power`, v2    | `power: cycle`                            | Turn the controller off and on. Echo only                                                                       |
-| `download`, v2 | `download: Line`                          | Load a registered project. Echo only                                                                            |
+| Action         | Example                                   | Meaning                                                                                                                                                                          |
+| -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `set`          | `set: { Motor.Cmd.Start: 1 }`             | Write values sequentially in map order                                                                                                                                           |
+| `expect`       | `expect: { Motor.Sts.Running: 1 }`        | Check all conditions in one sampling window                                                                                                                                      |
+| `wait`         | `wait: 500ms`                             | Delay                                                                                                                                                                            |
+| `capture`, v2  | `capture: { before: Count }`              | Read values once for later use as `$before`                                                                                                                                      |
+| `do`, v2       | `do: jam`                                 | Run an action of the harness's models; optional `with` gives its arguments. See [Run an action](#run-an-action)                                                                  |
+| `plant`, v2    | `plant: { spawn: BOX, on: CV101 }`        | Direct simulator-side manipulation on a layout-backed line (`spawn`, `remove`, `clear`, `force`, `release`). See [Manipulate the plant directly](#manipulate-the-plant-directly) |
+| `use`, v2      | `use: tests/fragments/motor-stopped.yaml` | Insert a fragment's steps; optional `with` supplies its parameters                                                                                                               |
+| `ask`, v2      | `ask: Press Start on the HMI`             | Wait for a person, in an attended spec. See [Ask a person](#ask-a-person)                                                                                                        |
+| `mode`, v2     | `mode: program`                           | Turn the key to Run or Program. Echo only, see [Restart an Echo controller](#restart-an-echo-controller)                                                                         |
+| `power`, v2    | `power: cycle`                            | Turn the controller off and on. Echo only                                                                                                                                        |
+| `download`, v2 | `download: Line`                          | Load a registered project. Echo only                                                                                                                                             |
 
 `preconditions` accepts the same step grammar as `steps`.
 A violated assertion in preconditions is `setup-failed`; one in steps is `fail`.
@@ -344,6 +345,31 @@ steps:
 
 The report shows the step as `do jam (station=4)`.
 
+## Manipulate the plant directly
+
+A `plant` step acts directly on a layout-backed `logicly.plant.Line` without requiring custom model `@action` methods. Overrides stay simulator-side (they feed the physics world and model-owned input signals without writing PLC outputs) and clear on segment Reset or Stop.
+
+```yaml
+steps:
+  - plant: { spawn: BOX, on: CV101, at_mm: 500, across_mm: 0 }
+  - wait: 2s
+  - plant: { force: CV101.jam, value: true }
+  - expect: { Line.Sts.Jammed: 1 }
+    within: 2s
+  - plant: { release: CV101.jam }
+  - plant: { force: PE1.dead, value: true }
+  - plant: { release: PE1.dead }
+  - plant: { remove: 1 }
+  - plant: { clear: true }
+```
+
+- `spawn` places an item of the named layout kind on carrying part `on` (optional `at_mm` and `across_mm` in mm; on an elevator, loads its carrier). Refused if there is no room.
+- `remove` removes a live item by its numeric id.
+- `clear` removes all items (`clear: true`) or every item resting on one part (`clear: CV101`).
+- `force` holds `<part-or-device>.<signal>` at `value: true` or `false` (`jam`, `stuck`, `dead`, `press`, `trip`, `off`, `not_ready`, `no_feedback`, `allow`).
+- `release` returns `<part-or-device>.<signal>` (or all overrides on `<part-or-device>` when `.signal` is omitted) to normal model and wired control.
+- Any `plant` command accepts an optional `layout: <path>` field to target one layout explicitly when a harness hosts multiple layouts (required for `remove` or repeated part/device names across layouts).
+
 ## Restore
 
 `restore: true` is the default, including on a failed or cancelled case.
@@ -381,63 +407,14 @@ the program and every value back afterwards, so such a spec cannot say `restore:
 
 ### A plant across a restart
 
-A `power: cycle` or a download takes none of the case's time. The plant stands still while the
-controller restarts and resumes where it stood, and the next step moves plant and controller
-together again, so two runs stay comparable tick for tick. A `mode` step is stepped through the
-case's pauses, and the models tick through it as through a `wait`.
-
-The controller itself runs unstepped across a cycle, on inputs that do not change: logic that
-times a sensor or a feedback may fault in those seconds. Over fifty cycles of one case on the Echo
-box, most came back in about 4 s (2.2 s to 4.8 s) with every tag as it was, and 7 took about 14 s
-and came back with every tag read, the program's as well as the plant's, as at the case's start:
-whether from the run's snapshot or the project's own values, the tags read cannot tell, and which
-way a cycle goes is Echo's: the same case, run alike, took either. It comes back on the PC's clock. After the run's snapshot restore the controller's
-clock is the snapshot's, so that jump is the wall time since the snapshot was recorded, hours or
-days. The case's times leave the jump out: its waits and windows, the time each step took, the
-case's `took` line and a model's `timeSeconds` go on from where they stood. The controller's own
-clock, as its logic reads it, is on the PC's time after the restart, so it no longer matches the
-case's.
-
-The controller may come back without what the plant wrote: a download resets every tag to the
-project's, and a power cycle can too. So once the controller answers from any `mode`, `power` or
-`download` step, and before the next step moves it, each model writes again what it owns (every
-word its wiring writes, and each tag it declares), at the value it last wrote. The step answers only
-once those writes have landed, so an `expect` straight after it reads the plant's words as they
-stood, and what the program makes of them after its next scan. The controller is then read again,
-so an action before the next tick reads every model's words back.
-
-The rewrite puts back what the models own, and nothing else: neither the program's own tags (a
-count, a latch, a value its logic worked out) nor what an earlier `set` of the spec wrote. After a
-power cycle, expect only what a model owns, or what the program works out again from it. A spec
-that reads the program's own state after a cycle may pass one run and fail the next. A tag a model writes but does not
-own, such as a button the logic clears, is not written again unless the model's `restarted` does it,
-and a tag an attended spec `drives` is left to the person: see
-[Restarts](Python-model-reference#restarts). A `set` of a tag a model owns lasts only until the next
-restart, which writes the model's value again; set it through one of the model's actions (`do`) to
-keep it. A model that cannot write its words again (one that raises, a refused or unconfirmed write, a turn
-past its deadline, a host that has ended) makes the case `error`, naming the restart:
-`model tank threw: in its restart turn after the power cycle: ...`. So does a read of the
-controller after the restart that fails: `the models' tags could not be read after the power cycle:
-...`.
-
-The run checks a download's project before it starts: one that is not registered or that the iron
-rule refuses stops the run with nothing changed. The download goes through an engine that can
-download to the target, under the run's hold. `logicly test validate` finds a `download` the
-controller would meet in Run and names the `mode: program` step to put before it.
+- **Case clock vs. controller clock:** `power: cycle` and `download` add no case time (the plant stands still while Echo restarts; `mode` steps tick models normally during key-turn pauses). After a restart, the controller's internal clock runs on PC wall time rather than the case clock.
+- **What survives a `power: cycle`:** Echo runs unstepped on static inputs while restarting, and does **not** guarantee program tag retention: in testing (50 cycles on Echo), most cycles returned in ~2 to 5 s keeping tag values, while ~14% took ~14 s and reverted all tags to starting values. After a power cycle, assert only model-owned tags or values the program recomputes from them.
+- **Model-owned rewrites:** After `mode`, `power`, or `download`, each model automatically rewrites its owned tags (and runs any `restarted` hook) before the step completes; non-owned tags, program state, and earlier spec `set`s are not restored (use a model `@action` to persist state across restarts). Attended `drives` tags are left to the operator. Any failed restart read or rewrite ends the case as `error`. See [Restarts](Python-model-reference#restarts).
+- **Download checks:** The run verifies the download project before starting (validating it and refusing unregistered projects); `logicly test validate` flags a `download` missing a preceding `mode: program`.
 
 ## Echo only
 
-An expect with `every: millisecond`, and a `mode`, `power` or `download` step, need one Echo
-controller the run steps. Against hardware, an emulator no engine steps, or a
-[system of controllers](#address-a-system-of-controllers), the run is refused before it holds
-anything, naming the case, the step and the reason:
-
-```
-case tests/specs/recipe.yaml steps[0] says power: cycle, which only an Echo controller the run steps can do, and Line answers as hardware (1756-L83E/B). Nothing was started
-```
-
-A system's specs get a validation finding for each instead, and so does a spec that says
-`restore: false` beside one, since the case's restore is what puts the controller back.
+`every: millisecond`, `mode`, `power`, and `download` require a single Echo controller stepped by the run and cannot be combined with `restore: false`. Against hardware, unstepped emulators, or a [system of controllers](#address-a-system-of-controllers), validation or startup refuses the run before holding anything.
 
 ## Shared fragments
 
@@ -462,33 +439,23 @@ preconditions:
     with: { motor: Motor }
 ```
 
-| Fragment field | Required | Meaning                                                  |
-| -------------- | -------- | -------------------------------------------------------- |
-| `version`      | Yes      | `2`                                                      |
-| `description`  | No       | Sequence purpose                                         |
-| `params`       | No       | Names supplied by each `use`                             |
-| `steps`        | Yes      | One or more `set`, `expect`, `wait`, `do` or `use` steps |
+| Fragment field | Required | Meaning                                                            |
+| -------------- | -------- | ------------------------------------------------------------------ |
+| `version`      | Yes      | `2`                                                                |
+| `description`  | No       | Sequence purpose                                                   |
+| `params`       | No       | Names supplied by each `use`                                       |
+| `steps`        | Yes      | One or more `set`, `expect`, `wait`, `do`, `plant`, or `use` steps |
 
-A fragment has no `each`, `capture`, `require`, `restore`, `defaults` or preconditions.
-It may `use` another fragment, passing its own parameters on, but never itself, directly or through another. A fragment puts at most 1000 steps in a spec, the steps of the fragments it uses counted.
-It has no independent verdict.
-
-The `use` path starts at the workspace root and must contain only named relative path components, with no leading `/`, `.` or `..`.
-`with` must supply every declared parameter and no extra ones.
-A spec's `each` names can be passed through `with`; a capture can supply a value but cannot become an address.
-
-Expanded steps inherit their phase, restore policy and default window from the spec.
-Reports name the fragment source alongside the compiled step index, with the fragment step's name where it has one.
-A fragment inside a spec root is refused because the Tests view would otherwise list it as a test.
+- Fragments have no `each`, `capture`, `require`, `restore`, `defaults`, preconditions, or independent verdict, and must live outside spec roots.
+- Nested `use` is allowed (non-recursive, up to 1,000 expanded steps per fragment including its nested uses). `use` paths are workspace-relative without leading `/`, `.`, or `..`. `with` must supply all declared parameters and no extras (accepting `each` values; captures work as values, not addresses).
+- Expanded steps inherit phase, restore policy, and default windows from the calling spec and report both fragment source and step index.
 
 ## What validation proves
 
-`logicly test validate` checks shape, version, names, fragments and every referenced controller base symbol, in its controller's project.
-Where the harness names [layouts](Plant-layouts), it checks each layout and the models' wiring against it, and refuses a `set`, in a step, a precondition, a fragment or the harness's [start state](Files-and-configuration#start-state) reset, that writes a word a model's wiring writes, or a bit of one: the model writes that word whole every turn it changes, so drive the device through its control instead.
-The wiring check loads the models, so it needs scripting; without it, the coverage statement says the wiring went unchecked. A run, whose models need scripting, checks it before it holds anything.
-It checks each `do` step's action and arguments against what the harness's models declare, at the step's line, and at the `use` for a fragment's step. That too loads the models; without scripting, or where they did not load, the coverage statement says the actions went unchecked.
-It checks known comparator types for captures and live tag operands.
-It does not fully resolve member paths, array bounds or all literal values against tag types.
-Only execution checks whether the controller can answer those addresses and meet the conditions in time.
+`logicly test validate` checks offline before reaching any target:
+
+- Schema shape, version, names, fragments, comparator types, and referenced controller base symbols in each project.
+- Harness [layouts](Plant-layouts), model wiring, and `@action` calls (when scripting is prepared; otherwise noted as unchecked in coverage), refusing any `set` in a spec, fragment, or start reset that writes a model-owned word.
+- Static validation does not prove deep member paths, array bounds, or runtime timing; only running on the target verifies live controller responses.
 
 [Download complete specs](Examples) · [Run tests](Run-tests) · [Test commands](CLI-test)

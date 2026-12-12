@@ -1,9 +1,10 @@
 # Plant layouts
 
-A layout describes a line: each part, where it sits and what it feeds, each device on a part, and the items a model puts on it.
-A [plant model](Plant-models) names its layout and wires its signals to tags, and `logicly.plant` moves the items along it.
-Download the [layout schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/layout.schema.json) for editor completion.
-A workspace that [defines its own parts](Define-your-own-parts#check-it) writes its own with `logicly harness schema`.
+A layout describes a line in YAML: its parts, placement and feeds, devices, items, and visual lamps/pairs. A [plant model](Plant-models) binds to a layout and wires signals to PLC tags so `logicly.plant` simulates item motion automatically.
+
+Download the [layout schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/layout.schema.json) for editor completion (or generate a workspace schema with `logicly harness schema` if you [define your own parts](Define-your-own-parts#check-it)).
+
+Jump to: [Harness setup](#name-it-in-the-harness) · [Write one](#write-one) · [Placement](#how-a-part-is-placed) · [Guides & friction](#guides-ends-and-friction) · [Repeats](#repeat-a-block) · [Lamps & pairs](#lamps-and-pairs) · [Wire a model](#wire-a-model) · [Check it](#check-it)
 
 ## Name it in the harness
 
@@ -15,13 +16,11 @@ harness:
   layouts: [tests/layouts/stacking.layout.yaml]
 ```
 
-Layout paths are from the workspace root, and a layout may not sit under a spec root.
-`logicly harness check`, `logicly test validate` and every run read each layout and check it before anything is held.
-To build one from a drawing or a station table, see [Build a plant from a layout](Build-a-plant-from-a-layout).
+Layout paths are relative to the workspace root and must not sit inside a spec root. `logicly harness check`, `logicly test validate`, and every run validate all listed layouts before holding a target. For a step-by-step authoring walkthrough, see [Build a plant from a layout](Build-a-plant-from-a-layout).
 
 ## Write one
 
-Lengths are mm, speeds mm/s, times ms, and headings degrees counterclockwise from +x.
+Units: lengths in **mm**, speeds in **mm/s**, times in **ms**, headings in **degrees counterclockwise from +x**.
 
 ```yaml
 version: 2
@@ -43,46 +42,38 @@ devices:
   PE101: { photo_eye: { height_mm: 50 }, on: CV101, at_mm: 2900, side: left }
 ```
 
-A part with `at` and `heading` sits there: `at` is the upstream end of its centreline on its conveying surface.
-A part without them is placed through a feed that joins it to a placed part, so one part with an `at` places every part joined to it; CV102 above starts where CV101 ends.
-A part with no `feeds` holds its items at its end.
-A kind the table lacks, such as a turntable, is one the workspace defines in a file its harness names: see [Define your own parts](Define-your-own-parts).
+Give one anchor part `at` (upstream end of its centreline on the conveying surface) and `heading`; connected parts without `at` place automatically from their feeds (`CV102` above starts where `CV101` ends). A part with no `feeds` holds items at its end. For custom machine kinds, see [Define your own parts](Define-your-own-parts).
 
-| Part       | Dimensions                                                              | Use                                               |
-| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
-| `belt`     | `length_mm`, `width_mm`, `speed_mms`, optional `rise_mm`                | A belt; `rise_mm` makes an incline or a decline   |
-| `roller`   | `length_mm`, `width_mm`, `speed_mms`                                    | A roller bed with one drive: an accumulation zone |
-| `chain`    | `length_mm`, `width_mm`, `speed_mms`                                    | A chain                                           |
-| `merge`    | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers another part feeds from a side            |
-| `divert`   | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers whose pusher sends an item out of a side  |
-| `transfer` | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers whose lift carries an item out of a side  |
-| `curve`    | `radius_mm`, `angle_deg`, `width_mm`, `speed_mms`                       | A turn round an arc, positive to the left         |
-| `elevator` | `loop_mm`, `speed_mms`, `release_mm`, `reach_mm`, `rise_mm`, `width_mm` | A carrier that drops its item into what it feeds  |
-| `panel`    | `length_mm`, `width_mm`                                                 | Holds the devices with no place along a path      |
+### Stock parts
 
-A curve's `radius_mm` is its centreline's, and its length is its centreline's, which is what a device's `at_mm` and an item's place are measured along.
-A turn in a line is a curve between two straight parts.
-A curve's radius is more than half its width, so its inside edge runs round the arc's centre.
-An elevator releases `reach_mm` ahead of where it is loaded and `rise_mm` above it, and the part it feeds starts there; `width_mm` is its carrier's, which releases between the guides of the part it feeds, so it is no wider than that part.
-Its carrier is `reach_mm` long; `loop_mm` is how far the carrier travels round its loop, from loading back to loading, which `release_mm` and the `at_mm` of a prox on it are measured along.
+| Part       | Dimensions                                                              | Use                                                                                          |
+| ---------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `belt`     | `length_mm`, `width_mm`, `speed_mms`, optional `rise_mm`                | Belt conveyor (`rise_mm` makes an incline/decline)                                           |
+| `roller`   | `length_mm`, `width_mm`, `speed_mms`                                    | Driven roller bed / accumulation zone                                                        |
+| `chain`    | `length_mm`, `width_mm`, `speed_mms`                                    | Chain conveyor                                                                               |
+| `merge`    | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers fed from a side                                                                      |
+| `divert`   | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers with a pusher discharging out a side                                                 |
+| `transfer` | `length_mm`, `width_mm`, `speed_mms`                                    | Rollers with a lift discharging out a side                                                   |
+| `curve`    | `radius_mm`, `angle_deg`, `width_mm`, `speed_mms`                       | Arc turn (`angle_deg > 0` turns left; `radius_mm > width_mm/2`, measured on centreline)      |
+| `elevator` | `loop_mm`, `speed_mms`, `release_mm`, `reach_mm`, `rise_mm`, `width_mm` | Carrier loop releasing `reach_mm` ahead and `rise_mm` above loading (`width_mm <=` fed part) |
+| `panel`    | `length_mm`, `width_mm`                                                 | Cabinet holding non-path devices                                                             |
 
-`feeds` is a part's name, into its start; `{part, side, at_mm}`, into a merge's side; `{part, from, at_mm}`, out of a divert's or transfer's side; or `{exit: INTERFACE}`, off the line through an interface device on the part.
+`feeds` accepts:
+
+- A part name (into its start), e.g. `CV102`
+- Into a merge's side: `{ part, side, at_mm }`
+- Out of a divert or transfer side: `{ part, from, at_mm }`
+- Off the line through an interface device: `{ exit: INTERFACE }`
 
 ### How a part is placed
 
-Each part has **ports**, where items come in and go out: its start and its end, and a point on a side, `at_mm` along it and half its width out, where a side feed comes in or goes out.
-A feed joins this part's out port to the next part's in port, and places whichever of the two has no `at`:
+A feed joins one part's out port to the next part's in port, placing whichever lacks `at` (forward from a placed feeder, or backward from a placed downstream part such as a merge). Optional join offsets in version 2 default to `0`:
 
-- A part a placed part feeds starts at that part's port, on the heading items leave it on.
-- A part that feeds a placed part ends at that part's start, or at the side point it comes in at, so a spur is placed back from the merge it feeds.
-
-A feed's long form says how the join leads from one port to the next, each 0 without it:
-
-| Field       | Meaning                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `gap_mm`    | How far further along the next part starts                                                 |
-| `offset_mm` | How far to the left it sits, negative to the right: two widths aligned on an edge          |
-| `step_mm`   | How far lower it starts: a drop. A part that climbs states its own `rise_mm`, never a step |
+| Field       | Meaning                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `gap_mm`    | Longitudinal gap before the next part starts                                              |
+| `offset_mm` | Lateral shift (positive left, negative right)                                             |
+| `step_mm`   | Vertical drop down to the next part (climbing parts use `rise_mm`, never a negative step) |
 
 ```yaml
 CV301:
@@ -92,81 +83,45 @@ CV301:
   }
 ```
 
-The reader places parts in one order: the parts with an `at` first, in the file's order, then each part as it is placed; through each, every part it joins that has no place yet, its own `feeds` in order and then the feeds into it in the order their parts are written.
-The first join to reach a part places it.
-Every other join, into a part with an `at` or closing a loop, is a **meet**, held in place and in direction:
+- **Meets:** Any join connecting two already-placed parts (or closing a loop) must meet within **1 mm** and **0.01 degrees** end-to-start (side joins must cross inward/outward). Side joins default square to the side; state explicit `at` and `heading` for angled spurs (30 or 45 degrees).
+- **Version 1 compatibility:** `version: 1` requires explicit `at`/`heading` on every part, has a 10 mm meet tolerance, and does not support `curve`, `repeats`, shared `motor`, `guides`/`end`/`friction`, or custom parts. Neither version accepts `gap_mm` on a `chain` or `drop_ms` on an `elevator`.
 
-- Its two ports are within 1 mm.
-- End to start, the next part takes items in the heading they were handed on in, within 0.01 degrees: two headings written to two decimals.
-- Into a side, items cross it inward, and out of a side outward, at any angle short of along it.
+### Stock devices and signals
 
-A join places a side's part square to the side, so a spur that meets a merge at another angle, 30 or 45 degrees, states its own `at` and `heading`.
-Places are worked out in software arithmetic, so a layout places every part at the same numbers on every platform.
+Each device sits `on` a part at `at_mm` along its path (except on a `panel`).
 
-A layout of `version: 1` states every part's `at` and `heading`, has no curve and no long-form `gap_mm`, `offset_mm` or `step_mm`, and meets within 10 mm.
-A chain has no `gap_mm` in either version: the world keeps a chain's items apart by contact alone, queued touching as on a real chain, and validate refuses one at its line.
-An elevator has no `drop_ms` in either version: the world drops an item under gravity and it lands when it lands, and validate refuses one at its line.
+| Device            | Options                                               | Signals it writes  | Signals it reads                  |
+| ----------------- | ----------------------------------------------------- | ------------------ | --------------------------------- |
+| `photo_eye`       | `height_mm`                                           | `blocked`          | `dead`                            |
+| `prox`            | `window_mm`                                           | `made`             | `dead`                            |
+| `motor`           | `start_ms`, `speed_mms` (for lift chains)             | `running`, `ready` | `run`, `no_feedback`, `not_ready` |
+| `valve`           |                                                       |                    | `on`                              |
+| `stop`            | `travel_mm`, `out_ms`, `back_ms`, `valve`, `switches` |                    | `stuck`                           |
+| `pusher`          | as `stop`, plus `into: exit` to discharge off-line    | `pushed`           | `stuck`                           |
+| `lift`            | as `stop`, plus `motor`                               |                    | `stuck`                           |
+| `station`         | `window_mm`                                           | `occupied`         | `dead`                            |
+| `button`          | `normally_closed`                                     | `pressed`          | `press`                           |
+| `relay`           | `stops` (motors it cuts)                              | `healthy`          | `trip`                            |
+| `pressure_switch` | `supplies` (actuators on its air)                     | `ok`               | `off`                             |
+| `interface`       |                                                       | `ready`            | `allow`                           |
+| `horn`, `beacon`  |                                                       |                    | `on`                              |
+| `stack_light`     | `colors`                                              |                    | each colour                       |
 
-Each device sits `on` a part, `at_mm` along it, except on a panel.
+Signal & sensing behavior:
 
-| Device            | Options                                                | Signals it writes  | Signals it reads                  |
-| ----------------- | ------------------------------------------------------ | ------------------ | --------------------------------- |
-| `photo_eye`       | `height_mm`                                            | `blocked`          | `dead`                            |
-| `prox`            | `window_mm`                                            | `made`             | `dead`                            |
-| `motor`           | `start_ms`, `speed_mms` for a lift's chains            | `running`, `ready` | `run`, `no_feedback`, `not_ready` |
-| `valve`           |                                                        |                    | `on`                              |
-| `stop`            | `travel_mm`, `out_ms`, `back_ms`, `valve`, `switches`  |                    | `stuck`                           |
-| `pusher`          | as a stop, and `into: exit` to take items off the line | `pushed`           | `stuck`                           |
-| `lift`            | as a stop, and `motor`                                 |                    | `stuck`                           |
-| `station`         | `window_mm`                                            | `occupied`         | `dead`                            |
-| `button`          | `normally_closed`                                      | `pressed`          | `press`                           |
-| `relay`           | `stops`, the motors it cuts                            | `healthy`          | `trip`                            |
-| `pressure_switch` | `supplies`, the actuators on its air                   | `ok`               | `off`                             |
-| `interface`       |                                                        | `ready`            | `allow`                           |
-| `horn`, `beacon`  |                                                        |                    | `on`                              |
-| `stack_light`     | `colors`                                               |                    | each colour                       |
+- **Beam & pulse timing:** A `photo_eye` casts across its own part at `height_mm` (ignoring taller/adjacent parts); a `prox` detects items within `window_mm`. A 300 mm carton at 400 mm/s past a 50 mm window stays visible for 1 s; models tick at most every 100 ms and can miss shorter pulses.
+- **Part signals:** Carrying parts write `count` and `entered` and read `jam`; elevators write `loaded`. Custom parts/devices expose the signals matching their capabilities ([Define your own parts](Define-your-own-parts#wire-it)).
+- **Visit counting:** `entered` and `pushed` count an item once per visit (rocking back over a seam does not double-count; a loop needs at least three parts to recount each lap). A pusher's `pushed` counts items entering the side discharge (or exiting with `into: exit`), not cylinder strokes.
+- **Unwired defaults:** Every unwired input signal defaults to off, except an `interface`'s `allow`, which defaults to on.
 
-A photo-eye's beam is `height_mm` above its part, across it from edge to edge, and sees only an item taller than that on its own part, never one on the part beside it or pushed wholly off its side; a prox sees any item within its `window_mm`.
-An item passing on its part is seen for its length and the window either side at the part's speed, so 300 mm at 400 mm/s past a 50 mm window is seen for 1 s; a model ticks at most every 100 ms, and can miss a shorter pass.
-A part writes `count` and `entered` and reads `jam`; an elevator writes `loaded`.
-A kind a workspace defines has the signals of what it does: a part that carries along its path writes `count` and `entered` and reads `jam`, one that carries round a loop writes `loaded`, and one that strokes reads `stuck`; a device that senses writes its eye's or near's word and reads `dead`, one that strokes reads `stuck`, and one that takes items off the line writes `pushed`.
-`entered` and `pushed` count an item onto a part once a visit: an item rocked or dragged back over the seam it just crossed, and on again, counts on neither side until it has been on a third part. So two parts that feed each other count an item's first lap only; a loop of three or more counts every lap.
-A pusher's `pushed` counts items, not strokes: each item that comes onto the part its divert feeds from its side, counted as it comes onto it, before the stroke makes its out switch and whether or not it ever does; with `into: exit`, each item it takes off the line.
-A signal a part reads but the wiring leaves out reads off, except an interface's `allow`, which reads on.
+### Multi-controller parts and shared motors
 
-In a harness of several controllers a part may name the one that runs it, which the [Plant view](Plant-view) says on its card:
-
-```yaml
-parts:
-  CV101:
-    belt: { length_mm: 3000, width_mm: 600, speed_mms: 500 }
-    at: [0, 0, 800]
-    heading: 0
-    controller: infeed
-```
-
-Which controller a signal is read from or written to is the wiring's alone.
-
-A part runs while the motor on it runs.
-In version 2, a part with no motor of its own names the motor on another part that drives it, such as a short stretch at a spur's end that runs with the merge it feeds:
-
-```yaml
-parts:
-  CV105B:
-    belt: { length_mm: 600, width_mm: 600, speed_mms: 1000 }
-    motor: M106
-```
-
-It runs and stands with that motor, at its own `speed_mms`, after the motor's `start_ms`.
-
-- A belt, roller, chain, merge, divert, transfer or curve names one; an elevator or a panel does not.
-- The motor is any motor on another part, a lift's chain drive among them.
-- A part has one drive: one motor on it, or one it names, and not both.
+- **Controller label:** In a multi-controller harness, add `controller: <name>` to a part so the [Plant view](Plant-view) labels its card (signal routing still comes solely from `wiring`).
+- **Shared motor (version 2):** A carrying part (`belt`, `roller`, `chain`, `merge`, `divert`, `transfer`, `curve`) with no motor of its own can name `motor: M106` to run with a motor on another part at its own `speed_mms` after that motor's `start_ms`. A part may have at most one drive (its own motor or a named one, not both).
 
 ### Guides, ends and friction
 
-A version 2 layout also says what its parts and items are made of.
-Each field left out takes its default, and a layout that writes every default out is the same plant as one that leaves them all out.
+Version 2 layouts can tune physical properties; omitted fields use these defaults:
 
 ```yaml
 items:
@@ -213,31 +168,13 @@ parts:
 | `wall_mm` | 120                                   | Where the part feeds nothing: how high the wall across its end stands          |
 | `drop_mm` | 500 mm below the layout's lowest part | Where it feeds an exit: how far below its end an item falling from it has left |
 
-A version 1 layout refuses each of these fields by name, as `version`.
-Each is refused, as `world`, where the numbers alone make it certain the plant cannot do what the layout says:
-
-| The layout states                              | Refused when                                                                                                                                                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A prox on an elevator                          | The carrier passes its `window_mm` either side in less than the 100 ms a model ticks at its fastest                                                                                                     |
-| A part that carries items                      | Climbing over a slope longer than any item kind, no item kind holds on it; level, it and every item kind have a friction of 0                                                                           |
-| A pusher's `paddle_mm` or a lift's `chains_mm` | It reaches past an end of its part, further than the join's gap, into the part joined there by a join with no offset or step                                                                            |
-| A lift's `chains_mm`                           | It, or the stock length it takes where it is left out, is no longer than the chains' two rounded ends, 9 mm each                                                                                        |
-| `guides`                                       | On an elevator or a panel; with an opening on a side with no guide or ending past the part's end; with `sides: none` and a `height_mm` or `friction`                                                    |
-| `funnel`                                       | On a curve or with `sides: none`; ending past the part's end; not narrower than the part; narrower than every item kind's smaller side where both sides' guides reach it unbroken from the part's start |
-| `end`                                          | Empty; a `wall_mm` where the end feeds something; a `drop_mm` where it feeds no exit, or reaching below the world's floor, 500 mm under the lowest part                                                 |
-
-Each finding says what to change, as `make window_mm at least 50` or `take wall_mm out`; a number it gives, written back, is one the same check accepts.
-Where even the shortest paddle or chains a device may have reach into the next part, it says where along its part the device fits with its own length, or how short to make it and where to place it, or to leave a gap at the join.
-An opening or a funnel whose `to_mm` is not past its `from_mm` is refused as `shape`.
+`logicly harness check` refuses physically impossible settings as `world` findings (such as zero friction on both bed and items, an elevator prox too narrow to catch a 100 ms tick, a pusher paddle extending into the next part, or a funnel narrower than all items) and tells you the exact minimum or change required.
 
 ## Repeat a block
 
-A run of like stations or zones is written once, as a repeat, in a layout of `version: 2`.
-`n` lists the copies: `n: [8, 7, 6, 5, 4, 3, 2, 1]` writes the block eight times, with `$n` standing for 8 in the first copy and 1 in the last, and `n: 4` is the list 1 to 4.
-Write the list in the order the drawing numbers the copies, against the flow or with it.
+In `version: 2`, `repeats` generates repeated stations or zones using `$n` (`n: 4` expands 1..4; `n: [8, 7, ..., 1]` expands in the exact order listed).
 
-Devices along a part: `on` names the part, and copy k, counting from 0 in the order of `n`, sits at `from_mm + k * pitch_mm`, each `at_mm` in the block measured from there and 0 without it.
-A negative `pitch_mm` runs the copies back along the part.
+**Devices along a part** (`from_mm + k * pitch_mm`, negative `pitch_mm` runs upstream):
 
 ```yaml
 repeats:
@@ -258,9 +195,7 @@ repeats:
       PROX$n: { prox: { window_mm: 25 }, at_mm: -50 }
 ```
 
-Parts in line: the block's parts run in line, each feeding the next as written, and the copies chain in the order of `n`, each copy's last part feeding the next copy's first.
-The repeat's `feeds` is what the last copy feeds, and the part before the repeat feeds the first copy by its name written out.
-A part in the block has no `at`, `heading` or `feeds`, and the form has no `on`, `from_mm` or `pitch_mm`: each copy is placed through its join to the one before.
+**Parts in line** (chained in `n` order; omit `at`, `heading`, `feeds` on parts inside the block):
 
 ```yaml
 parts:
@@ -279,41 +214,16 @@ repeats:
       PE$n: { photo_eye: { height_mm: 50 }, on: ZONE$n, at_mm: 1400, side: left }
 ```
 
-`$n` is part of a name, not an expression:
+`$n` rules:
 
-- Every name of a part or device in the block holds it, so each copy writes its own.
-- It goes in the block's fields that name a part or device too: `on`, `valve`, `motor`, `switches`, `stops` and `supplies`.
-- A repeat's own `on` and `feeds`, and a part's `controller`, name one thing for every copy, and refuse it.
-- It can sit anywhere after the name's first letter: `PE$nA` writes PE3A, and `ST$n0` writes ST30.
-- It is always those two characters: `ST$nn` writes ST3n.
-- Elsewhere, in a `side`, a colour or a measure, or outside a repeat, it is refused, and so is any other `$`.
-- An entry is a whole number from 1 to 999999, written as its digits: no padding is implied, so zones numbered 01 to 09 are written out.
-- A list holds at least one entry and each entry once, up to 1000; a count is from 1 to 1000.
-
-Lamps and pairs are written out, since each reads its own tag.
-
-The reader writes every repeat out before it checks anything, so every check reads the layout as if it were written out.
-Each repeat's copies follow the entries written in the same list: parts after the written parts, devices after the written devices, repeats in file order, and copies in the order of `n`.
-That order is part of what a world is built from, so a plant written with a repeat and the same plant written out in another order are two worlds that behave alike but do not hash alike.
-Placement goes by joins, and the order decides only which of two joins that reach one part places it: the first found places it, and the other is a meet, held within 1 mm.
-So two orders place each part the same within what its meets allow, and a meet near its limit can pass in one order and miss in the other.
-A fault in writing a repeat out (a name two copies share, a name no copy gives, copies off their part) is found before any other check, all of them together and each once at the block; each says that the layout's other checks run once its repeats can be written out.
-`harness layout` lists each copy as it is written out, with the join that placed it:
-
-```text
-tests/layouts/zones.layout.yaml: 6 parts, 4 devices, 0 items, 0 lamps, 0 pairs
-  CV300  belt from (0, 0, 800) to (2000, 0, 800), heading 0
-  CV310  belt from (8000, 0, 800) to (10000, 0, 800), heading 0, placed from ZONE4's end
-  ZONE1  roller from (2000, 0, 800) to (3500, 0, 800), heading 0, placed from CV300's end
-  ZONE2  roller from (3500, 0, 800) to (5000, 0, 800), heading 0, placed from ZONE1's end
-  ...
-```
+- Every part and device name in the block must contain `$n` (after the first letter; `ST$nn` becomes `ST3n`).
+- `$n` is also expanded in reference fields: `on`, `valve`, `motor`, `switches`, `stops` and `supplies`. It is refused in a repeat's own `on`/`feeds`, a part's `controller`, or numeric/enum fields.
+- Entries are unique integers `1..999999` (unpadded), up to 1,000 copies. Lamps and pairs are written out explicitly.
+- **Expansion order & world hashes:** Repeats expand after hand-written entries in file order, then `n` order. Because entity order is part of a world's hash, rewriting a repeated plant in a different order changes its world hash even if physics behave identically.
 
 ## Lamps and pairs
 
-Lamps and pairs draw what the PLC holds on the plant, in the [Plant view](Plant-view).
-A lamp shows a tag's values as a few states: a status word, a phase or an alarm.
-A pair shows the plant's truth beside what the PLC believes of it, and is marked where the two part.
+Lamps show a tag's value as named states in the [Plant view](Plant-view); pairs show plant truth beside PLC belief and highlight **Parted** when they disagree.
 
 ```yaml
 lamps:
@@ -330,27 +240,19 @@ pairs:
   COUNT: { on: CHAIN, at_mm: 9200, truth: SIM_TrueOnChain, belief: ItemCount.ACC, says: Items }
 ```
 
-| Field    | Lamp or pair | Meaning                                                                                   |
-| -------- | ------------ | ----------------------------------------------------------------------------------------- |
-| `on`     | Both         | The part or device it draws on                                                            |
-| `at_mm`  | Both         | Where along its part it draws; its middle without it. Not on a device or a panel          |
-| `tag`    | Lamp         | The tag whose value it shows: a bit, an integer or a REAL                                 |
-| `states` | Lamp         | Each value `is`, an integer or `true`/`false`, with its word `says` and its `tone`        |
-| `else`   | Lamp         | The look of any other value: a word, or `{says, tone}`. Without it, the value as a number |
-| `truth`  | Pair         | The tag the model writes the plant's truth to                                             |
-| `belief` | Pair         | The tag that holds what the PLC believes of the same thing                                |
-| `says`   | Pair         | What the two are, in a word or a few: `Item here`, `Items`                                |
+| Field                     | Lamp / pair | Meaning                                                                              |
+| ------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `on`                      | Both        | Host part or device (`at_mm` optional on parts, defaults to midpoint)                |
+| `tag`                     | Lamp        | Single bit, integer, or REAL tag                                                     |
+| `states`                  | Lamp        | Value mappings (`is`, `says`, optional `tone`: `off`, `ok`, `busy`, `warn`, `fault`) |
+| `else`                    | Lamp        | Fallback label or `{ says, tone }` (defaults to raw number)                          |
+| `truth`, `belief`, `says` | Pair        | Two distinct tags (model truth vs. PLC belief) and short display label               |
 
-A `tone` is `off`, `ok`, `busy`, `warn` or `fault`, and `off` where it is left out.
-Each value has one state, and a pair's `truth` and `belief` are two tags.
-In a harness of several controllers each tag starts with its controller, `sort/Lane.Status`.
-Every tick of a run or a session reads every tag the lamps and pairs name, so the lamps and pairs of all the harness's layouts together may read at most 256 distinct tags.
-Each tag is checked against the project: it names one bit, integer or REAL, such as `Stn01.Status`, `Fill[2]` or `Count.3`.
-A tag whose type the project does not state, such as an alias of a module's data, is left to the run, as a spec's is.
+All layouts in a harness combined may read at most **256 distinct tags** for lamps and pairs (prefix with `<controller>/` in multi-controller systems).
 
 ## Wire a model
 
-A model's `wiring` maps `NAME.signal` to a tag address, a bit of a word such as `Card.Data.3`, or a whole tag:
+Map `NAME.signal` to a tag or bit in your model's `wiring` dictionary:
 
 ```python
 wiring = {
@@ -361,11 +263,8 @@ wiring = {
 }
 ```
 
-A count is wired to a whole tag.
-A word a wire writes a bit of is the model's whole: it writes every bit it does not wire as 0, and a spec, or the harness's start state reset, that writes the word or a bit of it is refused.
-The line writes each word as its tag's type holds those bits, so a SINT with only bit 7 on is -128.
-In a harness of several controllers each address starts with its controller, `infeed/SIM_JamZone1`.
-See [Python model reference](Python-model-reference#lines) for the line's API and its frame.
+- **Whole-word ownership:** Any word a wire writes a bit of belongs wholly to the model (unwired bits write `0`; specs and start resets are refused if they write that word). Words write using the tag's native integer type (so bit 7 alone on a `SINT` is `-128`).
+- Prefix addresses with `<controller>/` in multi-controller harnesses. See [Python model reference](Python-model-reference#lines).
 
 ## Check it
 
@@ -374,84 +273,28 @@ logicly harness check
 logicly harness layout --json
 ```
 
-`harness check` reports each problem at its line, and says what to change; `test validate` reports the same beside the specs, and refuses them while any is there:
+`logicly harness check` (and `logicly test validate`) checks layouts, custom definitions, overlays, and model wiring before any target is held, reporting each issue at its exact file, line, and suggested fix:
 
-| Rule         | Finding                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shape`      | A field missing, unknown, of the wrong type or out of its range, such as an `n` of 0, or a block name holds no `$n`                                                                                                                                                                                                                                                                       |
-| `name`       | Two parts, devices, items, lamps or pairs share a name, case aside, or a repeat writes a name another copy or the file writes                                                                                                                                                                                                                                                             |
-| `reference`  | A feed, `on`, a device or a part's `motor` names something the layout lacks, such as a name no copy of a repeat writes, a part's `controller` is no controller of the harness, or a definition file the harness names is missing or under a spec root                                                                                                                                     |
-| `connection` | A join misses its meet in place or direction, naming the chain of joins that placed each side, or a kind and its feeds disagree, a carrier is wider than what it feeds, or a part feeds out of a side its turned surface does not carry to                                                                                                                                                |
-| `placement`  | A part's place or its path's end is past the 10 km from the origin a plant is held within, a part has no chain of joins to a part with an `at`, a device or a repeat's copy sits where its part has no room for it, a lamp's or pair's `at_mm` is past its part or on a device or a panel, or a version 1 layout places a kind only version 2 has (a curve, or one the workspace defines) |
-| `device`     | An actuator's valve, switches or motor are not its own, it names a back valve or a switch its stroke lacks, a part lacks the actuator its kind needs, a part's drive is not one motor, or a motor gives a number outside what a workspace's definition takes                                                                                                                              |
-| `wiring`     | A wire names what the layout lacks or a tag its controller's project lacks, a word the line reads or writes is not one it can, a spec writes a word a model's wiring writes, or two models build their lines from one layout                                                                                                                                                              |
-| `overlay`    | A lamp's or pair's tag is not one value of the project, two states have one value, a pair's truth and belief are one tag, or the lamps and pairs read past 256 tags                                                                                                                                                                                                                       |
-| `version`    | A version 1 layout states a repeat, a part's `motor`, or a field of [guides, ends and friction](#guides-ends-and-friction)                                                                                                                                                                                                                                                                |
-| `world`      | A number the plant cannot act on, as [guides, ends and friction](#guides-ends-and-friction) says                                                                                                                                                                                                                                                                                          |
-| `definition` | A workspace's definition that cannot be built, at its line, as [Define your own parts](Define-your-own-parts#check-it) says                                                                                                                                                                                                                                                               |
+| Rule                                   | What it checks                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `shape`, `version`, `name`             | Field types/ranges, v1 restrictions, duplicate names across parts/devices/repeats         |
+| `reference`, `placement`, `connection` | Missing targets, 10 km world bound, device bounds, join meet tolerances (1 mm / 0.01 deg) |
+| `device`, `world`, `definition`        | Motor/valve/switch assignments, physical constraints, workspace custom part definitions   |
+| `wiring`, `overlay`                    | Missing or mistyped PLC tags, model-owned word conflicts, 256-tag overlay limit           |
 
-An `overlay` finding about a tag says what is wrong and what to write:
+Written words whose type the project does not declare (such as raw module addresses like `Local:1:I.Data`) are refused at runtime: wire the simulation's `SIM_` tag instead.
 
-| The tag names                    | It says                                                             |
-| -------------------------------- | ------------------------------------------------------------------- |
-| A tag the project lacks          | Name a controller tag of the project                                |
-| A member its type lacks          | `Motor is MotorCmd, which has no member Speed`                      |
-| A member of a bit or a number    | `Count is DINT, which has no members: name Count itself`            |
-| A whole array                    | `Fill is a whole array of DINT: name one element of it, as Fill[0]` |
-| A bit of a bit or of a REAL      | `LineRunning is a BOOL, which has no bits of its own`               |
-| A subscript on a tag of no array | `Count is DINT, no array: leave out [1]`                            |
-| A bit past its word              | `Count is DINT, whose bits are 0 to 31`                             |
-| An element past its array        | `Fill holds 3 elements there, so 3 is past its end`                 |
-| A STRING or a structure          | Name one of its members                                             |
-
-A `wiring` finding about a word the line reads or writes names the tag and its type:
-
-| The word is                           | It says                                                                          |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| An integer, and the bit is past it    | `Small is a SINT, whose bits are 0 to 7: wire one of those`                      |
-| A BOOL, and a bit of it is wired      | `Done is a BOOL, which has no bits of its own: wire Done itself`                 |
-| A REAL or a structure, a bit of it    | `Speed is a REAL, which has no bits: wire a bit of an integer`                   |
-| A REAL or a structure, a bit's signal | `Speed is a REAL, and the line reads a bit: wire a BOOL, or a bit of an integer` |
-| Not an integer, a count               | `Done is a BOOL, and the line writes a count: wire an integer`                   |
-
-A read wire's finding says the line reads, a written one's that it writes.
-A program's tag, written `Program:MainProgram.Tag`, has the type its program declares and is held to it the same way.
-A written word whose type the project does not state, such as a module's `Local:1:I.Data` or an alias of it, is left unchecked at validate, and a run or a session refuses it, since the line could not write it: wire the `SIM_` tag the simulation maps it to.
-A read one is left unchecked.
-
-A layout's findings are at its file and line, `tests/layouts/line.layout.yaml:23 parts.CV105.feeds`; a wiring's at the model's file and entry, `tests/models/line.py wiring["M101.run"]`.
-A name the file lacks is offered the nearest it has, `did you mean CV106?`.
-A finding in a repeat's copy is at the line in the repeat that wrote it, and names the copy; one that every copy or several copies share is one finding, and a part of the next copy or the one before is said from the copy, `the next copy's ZONE$n`:
-
-```text
-tests/layouts/line.layout.yaml:130 repeats[0].devices.PE10$n.at_mm: error placement: in every copy, PE10$n is at 1600 mm on CV10$n, which is 1500 mm long: at_mm is from 0 to 1500, from its upstream end, or the device is on another part
-tests/layouts/zones.layout.yaml:17 repeats[1]: error placement: in the copy for n = 3, devices fall off CHAIN, which is 4000 mm long: PX3 at 4500 mm. Copy k, from 0 in the order of n, is at from_mm 500 + k * pitch_mm 2000, and each device at its at_mm from there, so change from_mm, pitch_mm or n. The layout's other checks run once its repeats can be written out
-```
-
-A session is refused on the same findings, in the same words, before it starts, and so is one whose models build their lines from one layout.
-
-`logicly harness layout` lists each layout's items, each part from end to end with the join that placed it where the reader derived its place and the motor that drives it where that motor is on another part, each device's place in plan, and its lamps and pairs, and exits 1 on a layout with findings; `--json` gives the checked layout as a model's line is built from it, each derived part's `placed_by` naming its join.
-
-```text
-  CV105     belt from (8400, 4300, 2000) to (8400, 900, 800), heading 270, placed back from CV105B's start
-  CV105B    belt from (8400, 900, 800) to (8400, 300, 800), heading 270, placed back from CV106's left side at 900 mm, driven by M106
-```
-
-An elevator is listed at where it is loaded and where it releases, a version 1 elevator too, whose release is where the part it feeds starts; and a curve with the heading it starts on and the one it ends on:
-
-```text
-  ELEV   elevator at (-600, 0, 0), releasing at (0, 0, 1000), heading 0
-  TURN   curve from (2000, 0, 1000) to (3000, 1000, 1000), heading 0 to 90, placed from CHAIN's end
-```
-
-A meet that misses names both chains, so any part on either can be the one to correct. Here, in a line of CV101, CV102 and CV103 written out, CV103 states an `at` 50 mm past where CV102 hands on:
+Example diagnostics (`harness check` shows exact join chains when a meet misses):
 
 ```text
 tests/layouts/conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on at (4500, 0, 800) and CV103's start is at (4550, 0, 800), 50 mm apart, where a join meets within 1 mm. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So leave out CV103's at and heading, which a join gives, or correct a length, a curve or a feed's gap_mm, offset_mm or step_mm in either chain
 ```
 
-A part stated where a join meets it, but on another heading, is refused the same way, naming both headings. Here CV103 states its `at` where CV102 hands on, and `heading: 90`:
+`logicly harness layout` prints resolved start/end coordinates, headings, derived joins (`placed_by` in `--json`), and shared motors (exiting `1` on findings):
 
 ```text
-tests/layouts/conveyors.layout.yaml:10 parts.CV102.feeds: error connection: CV102 does not meet CV103's start: it hands on heading 0 and CV103's start takes items in heading 90, 90 degrees apart, where a join meets within 0.01 degrees. CV102 is placed from CV101's at through CV101 (3000 mm) and CV102 (1500 mm); CV103 by its own at. So correct CV103's heading to 0, or leave out CV103's at and heading, which a join gives
+  CV105     belt from (8400, 4300, 2000) to (8400, 900, 800), heading 270, placed back from CV105B's start
+  CV105B    belt from (8400, 900, 800) to (8400, 300, 800), heading 270, placed back from CV106's left side at 900 mm, driven by M106
+  ELEV      elevator at (-600, 0, 0), releasing at (0, 0, 1000), heading 0
+  TURN      curve from (2000, 0, 1000) to (3000, 1000, 1000), heading 0 to 90, placed from CHAIN's end
 ```

@@ -19,17 +19,13 @@ logicly echo start echo
 
 ## What to know
 
-These operations run on the Windows engine with FactoryTalk Logix Echo and its SDK. Replace the example address with a free address of that machine's network adapters, as `logicly echo list` shows them.
+Requires a Windows engine with FactoryTalk Logix Echo and its SDK. See [Echo controllers](Echo-controllers) for workflows and recovery details.
 
-`list` shows the Echo box's network adapter addresses and the controller holding each. A controller is made on a free one: `create` refuses any other, and a slot that is not free, naming the free ones. A controller made without `--netmask` takes its adapter's. `list` also shows each controller's mode and the project it holds. Its MODE column instead says what went wrong with the emulator where Echo reports something (`Closed outside Echo`, `Echo could not start it`), and adds `low fidelity` where the controller's continuous task falls behind its own clock.
-
-`create` registers the target too, through the Echo machine's engine, in `.logicly/state/targets.json`, which stays on this machine, so making and removing a controller leaves what Git tracks as it was. `--shared` registers it in `.logicly/targets.json` instead, for a controller the team shares, such as CI's. The JSON's `registry` names the file it wrote. Where that machine has no Studio and a connected engine has, the target lists that engine after it, for downloads, mode changes and **Correlate**. It pairs the target with the controller it made in each engine the target lists, in place of any controller the name was paired with, and says which. `remove` deletes the controller, unregisters its target, drops the target's pairing with the deleted controller and removes an empty chassis. A pairing with another controller is kept and named. It refuses active runs, sessions and downloads.
-
-Snapshots include logic, data, time and execution state. Saving restarts the controller and is refused while paused. Restore restarts it and puts its clock back on PC time. Multi-controller snapshots are refused. Save, restore and delete are refused under a test run or a session in lockstep.
-
-`clock` only reads time. `pause` stops execution but leaves tag access available. `step` requires a paused controller. `resume` synchronizes with PC time. A test run or a session in lockstep owns the clock and refuses manual changes.
-
-`stop` turns the controller off and `start` turns it back on, with the program and tag values it was turned off with; `start` returns once it answers. Echo can lose the program of a controller left off for minutes: it then starts in Remote Program with no tags to read, and a snapshot restore or a download puts it back. A controller that is off answers nothing, so `start` finds it by the controller its target is paired with. `key` turns the key switch to `run`, `program` or `remote`, and returns once Echo reports the mode it puts the controller in. Under `run` or `program` a mode change and a download are refused until the key is back in `remote`, which keeps that mode. `stop` and `key` are refused while the controller is paused, and `key` while it is off. All three are refused under a test run or a session in lockstep. See [Echo controllers](Echo-controllers).
+- **`list` & `create`:** `list` shows free adapter addresses, slots, controller modes (including emulator errors and `low fidelity`), and loaded projects. `create` requires a free adapter address and slot (inheriting the adapter's netmask unless `--netmask` is given), registers the target locally in `.logicly/state/targets.json` (use `--shared` for committed `.logicly/targets.json`; reported in JSON `registry`), appends a connected Studio engine to `via` if the Echo host lacks Studio, and pairs the target with the new controller.
+- **`remove`:** Deletes the controller, unregisters the target, drops its pairing for that controller (keeping any pairing to another controller), and removes empty chassis. Refused during active runs, sessions, or downloads.
+- **`snapshot`:** Saves/restores logic, data, time, and execution state for a single controller. Saving restarts the controller and is refused while paused; restore restarts it on PC time. Save, restore, and delete are refused during a test run or lockstep session.
+- **Clock (`clock`, `pause`, `step`, `resume`):** `clock` is read-only; `step` requires a paused controller; `resume` returns to PC time. Manual clock controls are refused during a test run or lockstep session.
+- **Power & key (`stop`, `start`, `key`):** `stop` and `key` are refused while paused, and `key` while off; all three are refused during a test run or lockstep session. A controller left off for minutes may lose its program in Echo (restore a snapshot or download again). Setting `key` to `run` or `program` blocks mode changes and downloads until returned to `remote`.
 
 ## echo
 
@@ -39,19 +35,19 @@ logicly echo [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name       | Description                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `create`   | Make an Echo controller and register the target it is named after                           |
-| `remove`   | Delete a target's Echo controller, the target, and its chassis once empty                   |
-| `list`     | List the Echo box's chassis, network addresses and controllers, and the target each one is  |
-| `clock`    | Where a target's Echo controller's clock stands: paused or running, and its controller time |
-| `pause`    | Stop a target's Echo controller's clock, so what plays on it stands still to look at        |
-| `step`     | Run a paused Echo controller forward by that much of its own time                           |
-| `resume`   | Put a target's Echo controller's time on the PC clock and let it run                        |
-| `start`    | Turn a target's Echo controller on                                                          |
-| `stop`     | Turn a target's Echo controller off                                                         |
-| `key`      | Turn the key switch of a target's Echo controller to run, program or remote                 |
-| `snapshot` | Save, restore, list and delete snapshots of a target's Echo controller                      |
+| Name                         | Description                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| [`create`](#echo-create)     | Make an Echo controller and register the target it is named after                           |
+| [`remove`](#echo-remove)     | Delete a target's Echo controller, the target, and its chassis once empty                   |
+| [`list`](#echo-list)         | List the Echo box's chassis, network addresses and controllers, and the target each one is  |
+| [`clock`](#echo-clock)       | Where a target's Echo controller's clock stands: paused or running, and its controller time |
+| [`pause`](#echo-pause)       | Stop a target's Echo controller's clock, so what plays on it stands still to look at        |
+| [`step`](#echo-step)         | Run a paused Echo controller forward by that much of its own time                           |
+| [`resume`](#echo-resume)     | Put a target's Echo controller's time on the PC clock and let it run                        |
+| [`start`](#echo-start)       | Turn a target's Echo controller on                                                          |
+| [`stop`](#echo-stop)         | Turn a target's Echo controller off                                                         |
+| [`key`](#echo-key)           | Turn the key switch of a target's Echo controller to run, program or remote                 |
+| [`snapshot`](#echo-snapshot) | Save, restore, list and delete snapshots of a target's Echo controller                      |
 
 ## echo create
 
@@ -218,12 +214,12 @@ Save, restore, list and delete snapshots of a target's Echo controller
 
 ### Commands
 
-| Name      | Description                                                              |
-| --------- | ------------------------------------------------------------------------ |
-| `save`    | Save the whole state of a target's Echo controller as a named snapshot   |
-| `restore` | Restore a snapshot onto a target's Echo controller, back on the PC clock |
-| `list`    | List the snapshots of a target's Echo controller                         |
-| `delete`  | Delete a snapshot of a target's Echo controller                          |
+| Name                                | Description                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| [`save`](#echo-snapshot-save)       | Save the whole state of a target's Echo controller as a named snapshot   |
+| [`restore`](#echo-snapshot-restore) | Restore a snapshot onto a target's Echo controller, back on the PC clock |
+| [`list`](#echo-snapshot-list)       | List the snapshots of a target's Echo controller                         |
+| [`delete`](#echo-snapshot-delete)   | Delete a snapshot of a target's Echo controller                          |
 
 ## echo snapshot save
 

@@ -118,14 +118,9 @@ The Review page's **Rules** step links to it.
 
 ![The Standard page: the standard the project is written to, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
 
-- Its head is the standard the project is written to and its version, or **No standard**.
-- **Standard** beside it picks the project's standard: one under **This workspace**, **None**, or one under **Bring in from the library**, which brings that standard into the workspace and writes the project to it. A project made from another follows that one's, so its picker is disabled.
-- **In this workspace** lists each standard the workspace carries, with the projects written to it, or **No project**. Where your library holds a later version, it shows **Library** and that version, and **Update to** opens what the update changes, the conventions' lines among it, before you take it up. **Save to library** saves it, and **Remove** takes it out of the workspace, disabled while a project is written to it.
-- Then the rules, as [above](#what-a-check-holds-a-project-to); **Cited**, the documents in its `ref/`; and the conventions.
+- **In the viewer:** The header shows the active standard (derived projects follow their parent, so the picker is disabled). Pick a workspace standard, **None**, or **Bring in from the library**. **In this workspace** shows each carried standard, any newer library version (**Update to** previews the diff before applying), **Save to library**, and **Remove**. Below sit the effective rules, **Cited** documents (`ref/`), and conventions. (In the desktop app, cited PDFs/text/images open in their default app; macro-capable files like `.doc`/`.xls`/`.ppt`/CSV open in your file manager instead.)
 
-A document under **Cited** opens in the desktop app in the app your computer opens its kind with. Any other kind, such as an older Office file (`.doc`, `.xls`, `.ppt`), RTF or CSV, whose macros or formulas could run code, the desktop app shows in its folder for you to open yourself. A browser shows a PDF, text or a picture in a tab of its own and saves any other kind.
-
-The viewer changes which standard a project follows and which the workspace carries. A standard's rules and conventions are its files: edit them, or ask your agent, and commit the change.
+The viewer selects which standard a project uses; edit `rules.yaml` and `conventions.md` in your editor or with your agent and commit the change.
 
 ## Write a standard
 
@@ -176,17 +171,10 @@ Logicly refuses a mistake with the line it is on. The standard's name is its fol
 
 ### Built-in rules
 
-`logicly check` runs every rule below. A rule the standard does not name runs at its default; `tag-name` and `rung-comment` need what the standard says, so they run only where it names them. See [Rules](Check-a-change#rules) for what each finds.
+`logicly check` runs five built-in defect/drift rules by default on Logix (`latch-without-unlatch`, `storage-reused`, `written-by-several-tasks`, `unused-tag`, `differs-between-projects`) and four on Micro800 (which has no multi-task schedule, so `written-by-several-tasks` does not apply); `tag-name` and `rung-comment` run only when named by a standard. See [Check a change](Check-a-change#rules) for defaults and definitions. Set any rule to `error`, `warning`, `info`, or `off`. Two rules take options when enabled:
 
-| Rule                       | Default              | Options                                                                                             |
-| -------------------------- | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `latch-without-unlatch`    | warning              | none                                                                                                |
-| `storage-reused`           | warning              | none                                                                                                |
-| `written-by-several-tasks` | warning              | none                                                                                                |
-| `unused-tag`               | info                 | none                                                                                                |
-| `tag-name`                 | warning, where named | `pattern`: a regular expression the whole name matches, such as `'[A-Z][A-Za-z0-9]*'`. Required     |
-| `rung-comment`             | warning, where named | `rungs`: `all`, the default, or `writing-shared`, each rung that writes a tag another program reads |
-| `differs-between-projects` | warning              | none                                                                                                |
+- **`tag-name`:** `pattern` (required regex matching the whole tag name, e.g. `'[A-Z][A-Za-z0-9]*'`).
+- **`rung-comment`:** `rungs` (`all` default, or `writing-shared` for rungs writing a tag another program reads).
 
 ### Own rules
 

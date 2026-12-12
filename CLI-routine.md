@@ -20,9 +20,9 @@ logicly routine [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name    | Description                                                    |
-| ------- | -------------------------------------------------------------- |
-| `watch` | Readings of every readable operand of a routine as they change |
+| Name                      | Description                                                    |
+| ------------------------- | -------------------------------------------------------------- |
+| [`watch`](#routine-watch) | Readings of every readable operand of a routine as they change |
 
 ## routine watch
 

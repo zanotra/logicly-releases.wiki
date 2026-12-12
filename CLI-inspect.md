@@ -28,12 +28,12 @@ logicly inspect [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tag`    | Inspect a tag or Micro800 variable, a member of one or a module tag, and its referencing rungs                      |
-| `type`   | Inspect a user-defined data type, its members and what is declared of it                                            |
-| `aoi`    | Inspect an add-on instruction definition, or a Micro800 user-defined function block or function, and its references |
-| `module` | Inspect an I/O module, its configuration, connections and addressed references                                      |
+| Name                        | Description                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`tag`](#inspect-tag)       | Inspect a tag or Micro800 variable, a member of one or a module tag, and its referencing rungs                      |
+| [`type`](#inspect-type)     | Inspect a user-defined data type, its members and what is declared of it                                            |
+| [`aoi`](#inspect-aoi)       | Inspect an add-on instruction definition, or a Micro800 user-defined function block or function, and its references |
+| [`module`](#inspect-module) | Inspect an I/O module, its configuration, connections and addressed references                                      |
 
 ## inspect tag
 

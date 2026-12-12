@@ -24,11 +24,11 @@ logicly updates [OPTIONS] [COMMAND]
 
 ### Commands
 
-| Name        | Description                                                                                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check`     | Check once, including when automatic checks are off                                                                                                      |
-| `automatic` | Answer whether to check anonymously at daemon start and daily; until answered, checks are off                                                            |
-| `install`   | Install a release a check finds without being asked: once the daemon has been idle for five minutes, or as the desktop app quits; needs automatic checks |
+| Name                              | Description                                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`check`](#updates-check)         | Check once, including when automatic checks are off                                           |
+| [`automatic`](#updates-automatic) | Answer whether to check anonymously at daemon start and daily; until answered, checks are off |
+| [`install`](#updates-install)     | Install a release a check finds without being asked                                           |
 
 ## updates check
 

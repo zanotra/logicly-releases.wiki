@@ -19,74 +19,86 @@ logicly session trace <session-id> 2 --tag Motor.Sts.Running
 
 ## What to know
 
-A session plays on one of two clocks, and its first line says which. Where an engine steps the target, an [Echo controller](Echo-controllers), it plays in lockstep: the controller and the models tick together, paced to the wall at the speed asked, and it starts from the harness's [start state](Run-tests#start-every-run-from-a-start-state) unless `--as-found`. On any other emulator it plays on the wall clock, at 1x, from what the controller holds, so where the harness declares a start state it needs `--as-found`; `speed`, `pause`, `resume` and `reset` need lockstep and are refused by name, and `record` is refused saying it records only in lockstep from the start state. Hardware is refused before anything is held.
+Jump to: [Clocks and startup](#clocks-and-startup) · [Prompt and scripts](#prompt-and-scripts) · [Holds and stopping](#holds-and-stopping) · [Recording and drafting](#recording-and-drafting) · [Exit codes](#exit-codes) · [JSON output](#json-output) · [Command reference](#session-1)
 
-On the wall clock the models tick on the controller's polls, so a controller that stops answering, or answers but does not run its logic (its key in Program, or faulted), stands them still: the session says when it stopped and why, `session list` shows it as `running; <controller> not answering` or `running; <controller> not running its logic` until it answers and runs again, and the segment's record keeps each while it stood them still. The daemon looks again 1 s after it stopped answering, then every 5 s for a minute and every 30 s after, so the models can stand still up to 5 s after a controller back within the minute, and up to 30 s after one back later. Where the models read no tags, a controller that stops answering is noticed after three unanswered probes, about 17 s. A controller that answers but fails every read stands them still as one not answering. When it answers or reads again, or its key turns to Run or Program, each model gets a [restart turn](Python-model-reference#restarts), reading what the controller holds even in Program, that writes again what it owns, undoing your `tag write`, or the session's own `set`, of a tag a model owns. A network gap gives that turn as a power cycle does. The mode is read one poll in ten, so a key turned to Program and back between two mode reads is never heard; see [the wall clock's limits](Python-model-reference#restarts).
+### Clocks and startup
 
-At a speed the controller and the plant cannot keep, the session plays as fast as they can and says the speed it reached, `Reached 1.2x of 4x`, and `Back at 4x` once it keeps the speed asked again. A step that stalls the clock, such as an `expect`'s polls, is forgiven rather than caught up in a burst.
+A session holds its target(s) and plays the harness's models interactively; its first line prints which clock it uses. Hardware targets are refused before anything is held. For multi-controller bindings (`--target <controller>=<target>`), see [Play a system in a session](Plant-models#play-a-system-in-a-session).
 
-Once the session says it is ready, the prompt takes one step a line: an action of the models (`do <action>` for one named like a step, such as `do reset`), `use <fragment>`, `set`, `expect`, `wait`, `watch`, `mark`, and in lockstep `speed`, `pause`, `resume`, `reset`, `record [path]` and `record stop`. `reset` ends the segment and starts a new one from the start state, with the plant built fresh and unpaused. Input that is not a terminal is read as a script, a line once the one before has settled, and the session stops at its end. In lockstep the case clock holds still between a script's lines, as a pause holds it, for up to 5 s, so a script lands at the same case times at any speed; a hold that runs out is said as `the script's next line did not come within 5 s, so the clock went on` (kind `hold out` in `--json`) and the clock goes on, and the session holds nothing more for that script. A line that lands while another client's step runs holds nothing. Lines typed at a terminal and `session send` hold nothing. At a terminal the next line is read while a step runs, so `pause`, `speed`, `reset` and `quit` act on a long `wait` at once; a step typed meanwhile waits its turn, and a `reset` or `quit` typed after it drops it, as the session drops what it has queued. `quit`, the end of a script and Ctrl+C stop the session. However the prompt ends, the session it started stops with it.
+| Target / mode                                                                        | Clock                                                                                                      | Starting state                                                                        | Supported controls                                                                                                 |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Echo (default in CLI)                                                                | Lockstep                                                                                                   | Harness [start state](Run-tests#start-every-run-from-a-start-state) (or `--as-found`) | `speed`, `pause`, `resume`, `reset`; `record` and `record stop` (from start state only; refused with `--as-found`) |
+| Echo with `--wall-clock` (default **Free-run** in [Plant view](Plant-view#sessions)) | Wall clock (`--tick-ms` 20 to 1000 ms; default: fastest declared model interval down to 20 ms, else 50 ms) | Start state (or `--as-found`)                                                         | `reset` (from start state only; refused with `--as-found`); refuses `speed`, `pause`, `resume`, `record`           |
+| Other emulators                                                                      | Wall clock (1x)                                                                                            | As found (`--as-found` required if harness declares a start state)                    | Refuses `speed`, `pause`, `resume`, `reset`, `record`                                                              |
 
-The prompt, a script and `send` exit alike:
+- **Lockstep pacing:** If the controller and plant cannot keep the requested speed, the session runs as fast as possible and prints `Reached <x> of <asked>`, then `Back at <asked>` when caught up. A stalling step (such as `expect` polling) is forgiven rather than caught up in a burst.
+- **Wall-clock pauses and recovery:** If a controller stops answering or leaves Run mode (Program/faulted), models stand still and `session list` shows `running; <controller> not answering` or `not running its logic`. The segment record keeps the **latest 8 pauses** (plus a dropped count). After contact loss, the daemon retries at 1 s, then every 5 s for one minute, then every 30 s (if models read no tags, loss is detected after 3 unanswered probes, ~17 s). When contact or Run mode returns, each model gets a [restart turn](Python-model-reference#restarts) that rewrites its owned tags. Controller mode is checked every 10 polls.
+- **Wall-clock startup fault:** If the first controller produces no poll within 10 s (or models never tick because it is not running), the session faults before becoming ready.
 
-| Exit  | When                                                                                                                                                                                                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0`   | Every step came out ok, or was cut or dropped by a `reset` or `quit` typed at a terminal, or by Ctrl+C                                                                                                                                                                                                 |
-| `1`   | An `expect` was not met                                                                                                                                                                                                                                                                                |
-| `2`   | A step was refused or errored, or was cut or dropped by another client; a draft was not written; the session faulted                                                                                                                                                                                   |
-| `130` | Ctrl+C while `session start` waited, which stops the session, or a second Ctrl+C at the prompt or in `session start`, which leaves without waiting for the stop and says whether the session may still play, or that the daemon still stops it and `logicly session follow <id>` follows it to its end |
-| `141` | `session start`'s stdout closed before its id was printed, which stops the session                                                                                                                                                                                                                     |
+### Prompt and scripts
 
-The last line on stderr names the lines of each.
+Once ready, the prompt accepts one step per line:
 
-A [system of controllers](Files-and-configuration#a-system-of-controllers) binds each controller as `--target <controller>=<target>` and plays them all on one clock; see [Play a system in a session](Plant-models#play-a-system-in-a-session).
+- **Plant & tag steps:** model actions (`do <action>` if the name collides with a built-in step such as `reset`), direct controls (`plant spawn <kind> on=<part> [at_mm=N] [across_mm=N]`, `plant remove <item>`, `plant clear [<part>]`, `plant force <target>.<signal>=<value>`, `plant release <target>[.<signal>]`), `use <fragment>`, `set`, `expect`, `wait`, `watch`, `mark`.
+- **Session controls:** `reset` (ends the segment and restarts cleanly: in lockstep from the session's starting snapshot, or on Echo wall-clock from the harness start state; refused with `--as-found` on wall clock), `speed`, `pause`, `resume` (lockstep only), `record [path]`, `record stop` (lockstep from start state only; refused with `--as-found`), and `quit`.
+- **Terminal vs. piped scripts:** At a terminal, control commands (`pause`, `speed`, `reset`, `quit`) act immediately on a running `wait`; other typed steps queue and are dropped if `reset` or `quit` follows. Piped/non-terminal input runs one line after the previous settles and stops the session at EOF. In lockstep, the case clock pauses up to 5 s between piped lines (timing out with `hold out` and letting the clock resume); interactive lines and `session send` do not hold the clock.
+- **Normal exit vs. force-kill:** `quit`, script EOF, or Ctrl+C at the prompt stops the session. A session started by `session start`, the [Plant view](Plant-view#sessions), or a force-killed CLI continues running in the daemon until stopped.
 
-The session holds its targets: your `logicly tag write` and the viewer's writes pass, while a run or another session is refused, naming the holder, as is a download and, in lockstep, a mode change or an Echo command. In lockstep the session sends your write itself, as a `set` step of source `outside`, at its next tick (within a poll, inside a running `wait` too) with the clock still, so it lands on a known tick, and the write answers as ever. A session starting, resetting or stopping refuses it, saying so. `start` leaves the session playing for an agent and prints its id once it is ready, and stops it where the id cannot be printed or its frames cannot be read, naming it on stderr. A session on the wall clock faults before it is ready where its first controller's watch gives no poll within 10 s, or the models are held all that while because a controller is not running, saying the models never ticked and why; `send` gives it one step, taking `--json` before or after the step's words. `session stop` of an id no session in the workspace has is refused. From a stop until the session ends, `session list` shows it `stopping; waits for <what>`, such as `Echo to finish restoring snapshot <name> onto <target>, then to end the session there`, and `session stop` waits as long as the daemon may take: 10 s for the step under way, 2 minutes for the engine to answer a cancel, and 2 minutes for each controller's end on Echo. A session is the daemon's: one started from the [Plant view](Plant-view#sessions) or by a killed CLI plays on until stopped. A stop in lockstep waits for the step or poll under way, and one the engine does not answer within 10 s cancels the segment's run and ends the session faulted, naming the targets and the request it waited for, such as `testRunPause` or `testRunWrite`. A start or restore under way is cancelled, and the stop waits for the engine to answer the cancel; one it does not answer ends the session faulted, naming the request. Each target is then ended on Echo, once Echo has finished what the cancelled request asked of it, such as restoring a snapshot, and the controller it restarted answers again. Where Echo is still at it 75 s on, the session ends with `left` saying so: the engine ends the run on Echo itself once Echo has finished, and until then a run or session started on that controller is refused `controller_busy`, naming what Echo is doing. A restore Echo has not finished within a minute is followed for ten, after which the engine lets the controller go. Where the engine's link went before it answered, `ended`'s `left` says so and who ends the run on Echo later: the engine agent, or the next engine started on that box; where the end takes past the link's two minutes, `left` says the engine goes on with it. A session whose engine link ends, as when the engine restarts, has lost its hold and ends faulted, saying so. `logicly stop` ends it at once and records it, faulted because the daemon stopped, even while a stop of yours waits; a daemon that dies ends it without a record of its last segment, see [Troubleshooting](Troubleshooting#a-session-ended-when-the-daemon-died).
+### Holds and stopping
 
-Each segment is recorded with every step against case time from the segment's start; `logicly history list --kind session` lists them. See [Plant models](Plant-models#play-the-plant-in-a-session).
+- **Active holds:** Interactive `logicly tag write` and viewer writes are allowed (in lockstep the session dispatches them on the next tick as outside `set` steps; writes during start, reset, or stop are refused). Test runs, other sessions, downloads, and (in lockstep) mode changes or Echo commands are refused while held.
+- **Automation (`start` / `send` / `stop`):** `session start` prints the session ID once ready and leaves it running (stopping it if stdout closes before printing). `session send` accepts `--json` before or after the step words.
+- **Stop timeouts & cleanup:** `session stop` waits for the daemon to finish cleanup (up to 10 s for an active step, 2 min for engine cancel, 2 min per Echo target; if Echo is still restoring after 75 s, the session ends with `left` populated and the controller stays `controller_busy` until Echo finishes, up to 10 min). Losing the engine link or running `logicly stop` ends the session faulted and records the segment; a daemon crash drops the active segment (see [Troubleshooting](Troubleshooting#a-session-ended-when-the-daemon-died)).
 
-`record` drafts the segment into a spec, written at `record stop` or wherever the segment ends; see [Record a session into a spec](Plant-models#record-a-session-into-a-spec). `record stop`'s record has `draft`: `path`, `expects` and `notes`, `asked` where a file that came there put it beside, or `unwritten` saying why and `again` saying what writes it, and `running`, the step still under way as the recording ended, and `by` where the session ended the recording: `reset`, `stop`, `daemon` or `fault` where the segment's end did, `bound` where the segment's record had no room for more. `record`'s own record holds its path in `step`. A `reset` sent with `session send`, and `session stop`, print the `record stop` their end added after their own line, with where the draft went or why it was not written; with `--json`, `send` prints it as a second line and `stop` as `recordStop`. One whose draft was not written exits 2, `session stop` included. `session draft` writes a segment's draft again from the journal, as `record stop` would, once the segment has ended, with or without a daemon: from the segment's start to the end of its latest recording, or the one that drafted to `--to`, or the whole segment where it recorded none. A `--to` that is none of several recordings' paths is refused, naming them. A draft it writes for a recording is journaled as that recording's, so the session's view says where it went, and an open Plant view within 5 seconds; a second `session draft` of it to the same path is refused, as the file is there. Where the journal refuses that, it warns that the session's record still says the draft was not written, and exits 0, as the draft is there. With `--json` it prints the `draft` object a written `record stop` holds: `path`, `expects`, `notes` and `asked`. A watch's, a mark's or a write from outside's record has `rounded`, naming each tag whose LINT or ULINT value past 2^53 the record rounds. A mark, or a write from outside, taken inside a running `use`, action or `expect` has `inside` (the step's `kind` and the case time it began, `atMs`), and the prompt says under it that a draft holds it as a comment.
+### Recording and drafting
 
-With `--json`, the prompt and `follow` print one object a line, its `event` saying which:
+- `record` drafts the current segment from its start into a v2 spec when `record stop`, `reset`, `stop`, or a fault ends recording; see [Record a session into a spec](Plant-models#record-a-session-into-a-spec).
+- `session send <id> reset` and `session stop` print the resulting `record stop` line (second JSON line for `send`; `recordStop` field for `stop`) and exit `2` if the draft was not written.
+- `session draft` regenerates a draft from the journal offline once the segment ends (using the latest recording, the recording matching `--to`, or the full segment if none was recorded). It refuses to overwrite an existing file and journals the written path back to the session record.
+- Values beyond 2^53 (`LINT`/`ULINT`) are flagged in `rounded`; marks or outside writes occurring inside a running `use`, action, or `expect` record `inside` (`kind`, `atMs`) and appear as comments in the draft.
 
-| `event`         | Fields                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `started`       | `id`, `target`, `controllers`, `models`, `clock`, `speed`, `start`                             |
-| `ready`         | `segment`, `from` (`start` or `reset`), `linksUnwaited`                                        |
-| `step`          | `record`: the step's record, as `session send --json` prints it                                |
-| `pace`          | `asked`, `reached`                                                                             |
-| `watched`       | `t`, `values`: each `{tag, value}`, or `{tag, unread}` where it would not read                 |
-| `log`           | `model`, `t`, `text`                                                                           |
-| `overrun`       | `model`, `t`, `ms`                                                                             |
-| `modelsWaiting` | `tick`, `models`, `waitedMs`                                                                   |
-| `still`         | `controller`, `since`, `t`, `cause`, `reason`: it stands the models still                      |
-| `moving`        | `controller`, `t`: it answers and runs again                                                   |
-| `stopping`      | `waiting`: what the stop waits for now, as it moves on                                         |
-| `segmentEnded`  | `segment`, `ended` (`reset`, `stopped` or `faulted`), `unrecorded`                             |
-| `traceLacks`    | `segment`, `lacks`: once its trace is closed, what it does not hold, or why it was not written |
-| `ended`         | `state`, `fault` (`model`, `message`, `stack`), `left`: what its end left undone               |
-| `dropped`       | `count`: frames let go past what a follower that fell behind is kept                           |
-| `historyError`  | `message`: a record of the journal that would not read                                         |
+### Exit codes
 
-`session trace` reads a segment's trace as `test trace` reads a case's, with no daemon, and exits as it does: `2` where the trace cannot be read, `0` for one cut, stopped or never closed, which says so: see [Read a case's trace](Results-and-history#read-a-cases-trace). With `--json` it prints one object, as `test trace` does but naming `session`, `segment` and `segmentEnd` (null where the segment has no record yet, `unrecorded` saying why) in place of the run's case:
+The prompt, piped scripts, and `session send` share these exit codes (stderr's last line names the failing lines):
 
-| Field                | What                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `session`, `segment` | The segment read                                                                                       |
-| `segmentEnd`         | `reset`, `stopped` or `faulted`; null with no record yet, `unrecorded` saying why                      |
-| `clock`              | `lockstep` or `wall`                                                                                   |
-| `world`              | `{version, identity}` its worlds stepped under, `{said}` where its identity does not read, or null     |
-| `traced`             | Every tag the trace read                                                                               |
-| `tags`               | The tags asked with `--tag`                                                                            |
-| `ticks`              | Ticks it held, those cut among them                                                                    |
-| `firstMs`, `lastMs`  | Its first and last tick's time, or null with none                                                      |
-| `fromMs`, `toMs`     | The span read; no `toMs` without `--to`                                                                |
-| `cut`                | `{fromMs, toMs, ticks}`: the middle let go, after `fromMs` and before `toMs`; or null                  |
-| `ended`              | `{kind}`: `closed`, `stopped` (with `atMs` and `why`), `writing` or `unclosed` (with `lastMs`)         |
-| `lines`              | Each `{tMs, values}`, `{tMs, step}` (the step's record), `{tMs, stepUnread}` or `{cut}`, in time order |
-| `before`             | With `--before`: the earlier one's `lines`, span and `ended`, and its `case` or `segment`              |
+| Exit  | When                                                                                                              |
+| ----- | ----------------------------------------------------------------------------------------------------------------- |
+| `0`   | All steps succeeded, or remaining steps were cut/dropped by an interactive `reset`, `quit`, or Ctrl+C             |
+| `1`   | An `expect` was not met                                                                                           |
+| `2`   | A step failed or was refused/dropped by another client; a draft failed to write (including on `stop`); or faulted |
+| `130` | Ctrl+C during `session start` (stops the session), or a second Ctrl+C (exits without waiting; use `follow`)       |
+| `141` | `session start` stdout closed before the session ID was printed (stops the session)                               |
 
-`--plant` adds `world`, `poses`, `plant` and `tags`. `session start --json` prints `{"id", "clock"}` once the session is ready. `session list --json` is an object with `sessions` and `historyErrors`; a session that faulted has `fault`, as `ended` gives it, one whose end left something undone has `left`, one playing has `still`, as the event gives it, for each controller standing the models still now, and one stopping has `waiting`, what its stop waits for now. A `still` controller's `cause` is `notAnswering`, its `reason` saying why, or `notRunning`, its `reason` naming the mode it is in; `unknown` is a cause from a daemon newer than the CLI, which `session list` says as `still`.
+### JSON output
+
+With `--json`, the prompt and `follow` emit one NDJSON object per line keyed by `event`:
+
+| `event`         | Fields                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `started`       | `id`, `target`, `controllers`, `models`, `clock`, `speed`, `start`                                                               |
+| `ready`         | `segment`, `from` (`start` or `reset`), `linksUnwaited`                                                                          |
+| `step`          | `record` (same shape as `session send --json`)                                                                                   |
+| `pace`          | `asked`, `reached`                                                                                                               |
+| `watched`       | `t`, `values` (`{tag, value}` or `{tag, unread}`)                                                                                |
+| `log`           | `model`, `t`, `text`                                                                                                             |
+| `overrun`       | `model`, `t`, `ms`                                                                                                               |
+| `modelsWaiting` | `tick`, `models`, `waitedMs`                                                                                                     |
+| `still`         | `controller`, `since`, `t`, `cause` (`notAnswering`, `notRunning`, `unknown`), `reason`                                          |
+| `moving`        | `controller`, `t`                                                                                                                |
+| `stopping`      | `waiting`                                                                                                                        |
+| `segmentEnded`  | `segment`, `ended` (`reset`, `stopped`, `faulted`), `unrecorded`                                                                 |
+| `traceLacks`    | `segment`, `lacks`                                                                                                               |
+| `ended`         | `state`, `fault` (`model`, `message`, `stack`), `left`                                                                           |
+| `dropped`       | `count`                                                                                                                          |
+| `historyError`  | `message`                                                                                                                        |
+| `--plant` extra | `world`, `poses`, `plant`, `tags` (added when `--plant` is passed; see [Plant models](Plant-models#play-the-plant-in-a-session)) |
+
+Other subcommands with `--json`:
+
+- `session start --json`: prints `{"id", "clock"}` once ready.
+- `session list --json`: returns `{sessions, historyErrors}` with optional `fault`, `left`, `still`, and `waiting` fields per session.
+- `session draft --json`: prints the `draft` object (`path`, `expects`, `notes`, `asked`; `record stop` also carries `unwritten`, `again`, `running`, and `by`).
+- `session trace`: reads a segment trace offline with the same exit codes (`0` including cut/unclosed, `2` unreadable) and JSON fields as [`logicly test trace --json`](CLI-test#trace-json), replacing `run`/`case`/`turn`/`verdict` with `session`, `segment`, and `segmentEnd` (`reset`, `stopped`, `faulted`, or `null` with `unrecorded`).
 
 ## session
 
@@ -97,15 +109,15 @@ logicly session <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                                                                                            |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start`  | Start a session, wait until it is ready, print its id and leave it playing, for steps from session send                                                                |
-| `send`   | Give a playing session one step or control, as the prompt takes it, and print how it settled                                                                           |
-| `list`   | The workspace's sessions: each one playing, and those recorded, with how each ended                                                                                    |
-| `follow` | Follow a session another client started, printing its lines as the prompt does, until it ends                                                                          |
-| `stop`   | Stop a session, wherever it was started, once its hold has gone                                                                                                        |
-| `draft`  | Write a segment's draft again from its record, as record stop writes it                                                                                                |
-| `trace`  | A segment's trace, read from its file: the named tags where any changed, every one's value on each line, the steps where they settled, and where its middle was let go |
+| Name                        | Description                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`start`](#session-start)   | Start a session, wait until it is ready, print its id and leave it playing, for steps from session send |
+| [`send`](#session-send)     | Give a playing session one step or control, as the prompt takes it, and print how it settled            |
+| [`list`](#session-list)     | The workspace's sessions: each one playing, and those recorded, with how each ended                     |
+| [`follow`](#session-follow) | Follow a session another client started, printing its lines as the prompt does, until it ends           |
+| [`stop`](#session-stop)     | Stop a session, wherever it was started, once its hold has gone                                         |
+| [`draft`](#session-draft)   | Write a segment's draft again from its record, as record stop writes it                                 |
+| [`trace`](#session-trace)   | A segment's trace, read from its file                                                                   |
 
 ### Options
 
@@ -115,6 +127,8 @@ logicly session <COMMAND>
 | `--as-found`                     | Play from what the controllers hold rather than the harness's start state                                                                                                                                                                                     |
 | `--speed <FACTOR>`               | The speed the case clock is paced to in lockstep: 0.25x, 0.5x, 1x, 2x, 4x or 8x                                                                                                                                                                               |
 | `--trace <TAG>`                  | Have each segment's trace read this tag too, as a spec names it, beside the harness's trace.tags; once for each tag                                                                                                                                           |
+| `--wall-clock`                   | Run free on the wall clock even on an Echo controller (no co-simulation lockstep), so SCADA/HMI and Studio writes run unobstructed                                                                                                                            |
+| `--tick-ms <MS>`                 | Wall-clock model poll interval in milliseconds (20 to 1000; default: fastest declared model interval down to 20 ms, else 50 ms). Refused in lockstep                                                                                                          |
 | `--plant`                        | Say each model's plant as the Plant view would draw it: for each tick, a row for each model with its items, the parts that moved, those its model says jammed and how many items fell, then a row of the tags the tick carries for its lamps, pairs and wires |
 
 ## session start
@@ -133,6 +147,8 @@ Start a session, wait until it is ready, print its id and leave it playing, for 
 | `--as-found`                     | Play from what the controllers hold rather than the harness's start state                                                                                                      |
 | `--speed <FACTOR>`               | The speed the case clock is paced to in lockstep: 0.25x, 0.5x, 1x, 2x, 4x or 8x                                                                                                |
 | `--trace <TAG>`                  | Have each segment's trace read this tag too, as a spec names it, beside the harness's trace.tags; once for each tag                                                            |
+| `--wall-clock`                   | Run free on the wall clock even on an Echo controller (no co-simulation lockstep), so SCADA/HMI and Studio writes run unobstructed                                             |
+| `--tick-ms <MS>`                 | Wall-clock model poll interval in milliseconds (20 to 1000; default: fastest declared model interval down to 20 ms, else 50 ms). Refused in lockstep                           |
 
 ## session send
 

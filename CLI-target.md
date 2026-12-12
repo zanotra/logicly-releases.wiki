@@ -30,16 +30,16 @@ logicly target [OPTIONS] <COMMAND>
 
 ### Commands
 
-| Name     | Description                                                                                                                                                 |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list`   | List the registered targets (never their class, which only a live probe knows)                                                                              |
-| `add`    | Register a controller or emulator, so later commands can name it; adding over a name repoints it                                                            |
-| `remove` | Take a target out of the register (what undoes an add)                                                                                                      |
-| `probe`  | Ask a target what it is, and say whether that makes it an emulator or hardware                                                                              |
-| `mode`   | Read what mode a target is in, or with --set put it in run or program behind the arm                                                                        |
-| `arm`    | Arm a hardware target, so writes to it go through until it is disarmed or the engine session ends. Asks for the target's name, typed at a terminal          |
-| `disarm` | End an arm, so hardware writes are refused again                                                                                                            |
-| `repair` | Pair a target's name with the controller that answers now, where it was paired with another. Shows both and asks for the target's name, typed at a terminal |
+| Name                       | Description                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`list`](#target-list)     | List the registered targets (never their class, which only a live probe knows)                    |
+| [`add`](#target-add)       | Register a controller or emulator, so later commands can name it; adding over a name repoints it  |
+| [`remove`](#target-remove) | Take a target out of the register (what undoes an add)                                            |
+| [`probe`](#target-probe)   | Ask a target what it is, and say whether that makes it an emulator or hardware                    |
+| [`mode`](#target-mode)     | Read what mode a target is in, or with --set put it in run or program behind the arm              |
+| [`arm`](#target-arm)       | Arm a hardware target, so writes to it go through until it is disarmed or the engine session ends |
+| [`disarm`](#target-disarm) | End an arm, so hardware writes are refused again                                                  |
+| [`repair`](#target-repair) | Pair a target's name with the controller that answers now, where it was paired with another       |
 
 ## target list
 
