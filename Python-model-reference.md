@@ -298,6 +298,7 @@ assert logicly.bench.requireValue(bench, "SIM_MotorFeedback") is True
 | `advance(bench, seconds)`                     | Advance nonnegative time, executing every reached tick boundary                              |
 | `runUntil(bench, condition, timeoutSeconds)`  | Advance tick by tick until a no-argument predicate is true; otherwise raise `TimeoutError`   |
 | `act(bench, action, **args)`                  | Run the model's action between two ticks, its writes in the table before the next one        |
+| `plant_command(bench, command)`               | Apply a plant command between ticks and update the frame and wired values in the tag table   |
 | `restart(bench, lose=None, controllers=None)` | Restart the controller between two ticks: the table holds `lose`, then the restart turn runs |
 
 **Bench rules:**

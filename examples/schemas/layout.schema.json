@@ -13,6 +13,37 @@
       ],
       "description": "The layout file's version: 2, where a part may be placed through its feeds, or 1, where every part states its at and heading."
     },
+    "fluids": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+        "description": "Its name, unique in the layout, case aside."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "Hex RGB colour (#RRGGBB) drawn inside vessels and pipes."
+          },
+          "density_kg_l": {
+            "type": "number",
+            "description": "Density in kg/L. 1.0 without it.",
+            "exclusiveMinimum": 0
+          },
+          "heat_capacity_kj_kg_k": {
+            "type": "number",
+            "description": "Specific heat capacity in kJ/(kg*K). 4.18 without it.",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "description": "Physical properties and display colour of a named fluid or product."
+      },
+      "description": "Version 2 process: named fluids and products with colour, density and heat capacity. water is built in."
+    },
     "items": {
       "type": "object",
       "propertyNames": {
@@ -390,6 +421,296 @@
             "additionalProperties": false,
             "description": "A control panel: the devices with no place along a path sit on it."
           },
+          "tank": {
+            "type": "object",
+            "properties": {
+              "capacity_l": {
+                "type": "number",
+                "description": "Total vessel capacity, in litres.",
+                "exclusiveMinimum": 0
+              },
+              "diameter_mm": {
+                "type": "number",
+                "description": "Outer cylinder diameter, in mm.",
+                "exclusiveMinimum": 0
+              },
+              "height_mm": {
+                "type": "number",
+                "description": "Vessel shell height, in mm.",
+                "exclusiveMinimum": 0
+              },
+              "initial_level_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Starting fill level (0 to 100%). 0 without it.",
+                "maximum": 100
+              },
+              "initial_temp_c": {
+                "type": "number",
+                "description": "Starting fluid temperature, in degrees C. 20 without it."
+              },
+              "initial_fluid": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "Starting fluid name (water or an entry under fluids:)."
+              },
+              "ambient_temp_c": {
+                "type": "number",
+                "description": "Ambient temperature around the vessel, in degrees C. 20 without it."
+              },
+              "heater_kw": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Optional internal heater power rating, in kW. 0 without it."
+              }
+            },
+            "required": [
+              "capacity_l"
+            ],
+            "additionalProperties": false,
+            "description": "A process vessel, silo or hopper holding fluid with level, temperature and mixing."
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "pressure_kpa": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Supply pressure, in kPa. 200 without it."
+              },
+              "temp_c": {
+                "type": "number",
+                "description": "Supply fluid temperature, in degrees C. 20 without it."
+              },
+              "fluid": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "Supply fluid name (water or an entry under fluids:)."
+              },
+              "rated_flow_lpm": {
+                "type": "number",
+                "description": "Optional maximum supply flow rate, in L/min.",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false,
+            "description": "An infinite fluid supply at a stated pressure, temperature and product."
+          },
+          "drain": {
+            "type": "object",
+            "properties": {
+              "pressure_kpa": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Drain back-pressure, in kPa. 0 without it."
+              }
+            },
+            "additionalProperties": false,
+            "description": "An infinite fluid sink at a stated back-pressure."
+          },
+          "pump": {
+            "type": "object",
+            "properties": {
+              "rated_flow_lpm": {
+                "type": "number",
+                "description": "Rated volumetric flow at 100% speed, in L/min.",
+                "exclusiveMinimum": 0
+              },
+              "max_head_kpa": {
+                "type": "number",
+                "description": "Shutoff pressure head at 100% speed, in kPa. 300 without it.",
+                "exclusiveMinimum": 0
+              },
+              "start_ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Ramp-up time before full flow, in ms. 0 without it."
+              }
+            },
+            "required": [
+              "rated_flow_lpm"
+            ],
+            "additionalProperties": false,
+            "description": "A centrifugal or positive-displacement pump with rated flow, head, dry-run and deadhead states."
+          },
+          "control_valve": {
+            "type": "object",
+            "properties": {
+              "rated_flow_lpm": {
+                "type": "number",
+                "description": "Full-open flow rating at 100 kPa drop, in L/min. 100 without it.",
+                "exclusiveMinimum": 0
+              },
+              "stroke_ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Full-travel actuator stroke time, in ms. 1000 without it."
+              },
+              "fail_position_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Position when uncommanded (0 to 100%). 0 without it.",
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false,
+            "description": "A modulating or on/off process valve with stroke timing and fail position."
+          },
+          "heat_exchanger": {
+            "type": "object",
+            "properties": {
+              "duty_kw": {
+                "type": "number",
+                "description": "Thermal power at 100% command, in kW.",
+                "exclusiveMinimum": 0
+              },
+              "cooling": {
+                "type": "boolean",
+                "description": "True to cool the fluid instead of heating it. False without it."
+              },
+              "volume_l": {
+                "type": "number",
+                "description": "Internal holdup volume, in litres. 10 without it.",
+                "exclusiveMinimum": 0
+              },
+              "length_mm": {
+                "type": "number",
+                "description": "Shell length, in mm.",
+                "exclusiveMinimum": 0
+              },
+              "diameter_mm": {
+                "type": "number",
+                "description": "Shell diameter, in mm.",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "duty_kw"
+            ],
+            "additionalProperties": false,
+            "description": "An inline heater or cooler that transfers thermal duty into flowing fluid."
+          },
+          "header": {
+            "type": "object",
+            "properties": {
+              "length_mm": {
+                "type": "number",
+                "description": "Manifold length, in mm. 1500 without it.",
+                "exclusiveMinimum": 0
+              },
+              "diameter_mm": {
+                "type": "number",
+                "description": "Manifold diameter, in mm. 120 without it.",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false,
+            "description": "A manifold header splitting or combining multiple fluid lines."
+          },
+          "pipe": {
+            "type": "object",
+            "properties": {
+              "diameter_mm": {
+                "type": "number",
+                "description": "Inner pipe diameter, in mm. 50 without it.",
+                "exclusiveMinimum": 0
+              },
+              "length_mm": {
+                "type": "number",
+                "description": "Explicit hydraulic length, in mm. Routed length without it.",
+                "exclusiveMinimum": 0
+              },
+              "waypoints": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "description": "In mm."
+                  },
+                  "description": "A 3D pipe waypoint [x, y, z] in mm.",
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "description": "Optional explicit 3D pipe bend waypoints [x, y, z] in mm."
+              }
+            },
+            "additionalProperties": false,
+            "description": "A named process pipe segment with explicit diameter, length or 3D waypoints."
+          },
+          "filler": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "The carrying conveyor part this filler sits over."
+              },
+              "at_mm": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Position along the conveyor, in mm."
+              },
+              "target_l": {
+                "type": "number",
+                "description": "Target volume dispensed per container, in litres.",
+                "exclusiveMinimum": 0
+              },
+              "rated_flow_lpm": {
+                "type": "number",
+                "description": "Maximum dispensing flow rate, in L/min. 60 without it.",
+                "exclusiveMinimum": 0
+              },
+              "window_mm": {
+                "type": "number",
+                "description": "Half-window around at_mm where a container can be filled, in mm. 100 without it.",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "on",
+              "at_mm",
+              "target_l"
+            ],
+            "additionalProperties": false,
+            "description": "A hybrid bridge that fills discrete containers passing under a station on a conveyor."
+          },
+          "dumper": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "The carrying conveyor part this dumper sits on."
+              },
+              "at_mm": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Position along the conveyor, in mm."
+              },
+              "rated_flow_lpm": {
+                "type": "number",
+                "description": "Rate containers empty into the fluid outlet, in L/min. 120 without it.",
+                "exclusiveMinimum": 0
+              },
+              "window_mm": {
+                "type": "number",
+                "description": "Half-window around at_mm where a container empties, in mm. 100 without it.",
+                "exclusiveMinimum": 0
+              },
+              "fluid": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "description": "Default fluid for containers that carry none yet."
+              }
+            },
+            "required": [
+              "on",
+              "at_mm"
+            ],
+            "additionalProperties": false,
+            "description": "A hybrid bridge that empties discrete containers on a conveyor into a fluid outlet."
+          },
           "at": {
             "type": "array",
             "items": {
@@ -454,6 +775,40 @@
                         "type": "number",
                         "minimum": 0,
                         "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                      },
+                      "from_port": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                        "description": "Version 2 process: outlet nozzle name (for example bottom, out)."
+                      },
+                      "to_port": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                        "description": "Version 2 process: inlet nozzle name (for example top, in)."
+                      },
+                      "diameter_mm": {
+                        "type": "number",
+                        "description": "Version 2 process: connecting pipe diameter, in mm. 50 without it.",
+                        "exclusiveMinimum": 0
+                      },
+                      "length_mm": {
+                        "type": "number",
+                        "description": "Version 2 process: explicit pipe length, in mm. Routed length without it.",
+                        "exclusiveMinimum": 0
+                      },
+                      "waypoints": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "In mm."
+                          },
+                          "description": "A 3D pipe waypoint [x, y, z] in mm.",
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "description": "Optional explicit 3D pipe bend waypoints [x, y, z] in mm."
                       }
                     },
                     "additionalProperties": false,
@@ -516,6 +871,40 @@
                           "type": "number",
                           "minimum": 0,
                           "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                        },
+                        "from_port": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                          "description": "Version 2 process: outlet nozzle name (for example bottom, out)."
+                        },
+                        "to_port": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                          "description": "Version 2 process: inlet nozzle name (for example top, in)."
+                        },
+                        "diameter_mm": {
+                          "type": "number",
+                          "description": "Version 2 process: connecting pipe diameter, in mm. 50 without it.",
+                          "exclusiveMinimum": 0
+                        },
+                        "length_mm": {
+                          "type": "number",
+                          "description": "Version 2 process: explicit pipe length, in mm. Routed length without it.",
+                          "exclusiveMinimum": 0
+                        },
+                        "waypoints": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "In mm."
+                            },
+                            "description": "A 3D pipe waypoint [x, y, z] in mm.",
+                            "minItems": 3,
+                            "maxItems": 3
+                          },
+                          "description": "Optional explicit 3D pipe bend waypoints [x, y, z] in mm."
                         }
                       },
                       "additionalProperties": false,
@@ -1065,6 +1454,56 @@
             "additionalProperties": false,
             "description": "A stack light."
           },
+          "level_tx": {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "pattern": "^(pct|l)$",
+                "description": "Output unit: pct (0 to 100%) or l (litres). pct without it."
+              }
+            },
+            "additionalProperties": false,
+            "description": "An analog level transmitter mounted on a tank (writes level in % or L)."
+          },
+          "flow_tx": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "An analog volumetric flow transmitter (writes flow in L/min and total L)."
+          },
+          "pressure_tx": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "An analog pressure transmitter (writes pressure in kPa)."
+          },
+          "temp_tx": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "An analog temperature transmitter (writes fluid temperature in C)."
+          },
+          "level_switch": {
+            "type": "object",
+            "properties": {
+              "at_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Tank level threshold (0 to 100%) at which the switch trips.",
+                "maximum": 100
+              },
+              "normally_closed": {
+                "type": "boolean",
+                "description": "True for a normally-closed switch (true below at_pct). False without it."
+              }
+            },
+            "required": [
+              "at_pct"
+            ],
+            "additionalProperties": false,
+            "description": "A digital high or low level switch mounted on a tank at a stated % threshold."
+          },
           "on": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
@@ -1561,6 +2000,26 @@
                       "additionalProperties": false,
                       "description": "A stack light."
                     },
+                    "level_tx": {
+                      "not": {},
+                      "description": "a device in a repeat along a part is no level_tx: a level_tx sits on a process part without at_mm, so write it out"
+                    },
+                    "flow_tx": {
+                      "not": {},
+                      "description": "a device in a repeat along a part is no flow_tx: a flow_tx sits on a process part without at_mm, so write it out"
+                    },
+                    "pressure_tx": {
+                      "not": {},
+                      "description": "a device in a repeat along a part is no pressure_tx: a pressure_tx sits on a process part without at_mm, so write it out"
+                    },
+                    "temp_tx": {
+                      "not": {},
+                      "description": "a device in a repeat along a part is no temp_tx: a temp_tx sits on a process part without at_mm, so write it out"
+                    },
+                    "level_switch": {
+                      "not": {},
+                      "description": "a device in a repeat along a part is no level_switch: a level_switch sits on a process part without at_mm, so write it out"
+                    },
                     "at_mm": {
                       "type": "number",
                       "description": "Where along the repeat's part it is from its copy's place, in mm, negative upstream. 0 without it."
@@ -1878,6 +2337,46 @@
                     "panel": {
                       "not": {},
                       "description": "a part in a repeat in line is no panel: a panel has no path to run in line, so write it out"
+                    },
+                    "tank": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no tank: a tank is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "source": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no source: a source is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "drain": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no drain: a drain is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "pump": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no pump: a pump is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "control_valve": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no control_valve: a control_valve is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "heat_exchanger": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no heat_exchanger: a heat_exchanger is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "header": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no header: a header is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "pipe": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no pipe: a pipe is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "filler": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no filler: a filler is process equipment and cannot repeat in line, so write it out"
+                    },
+                    "dumper": {
+                      "not": {},
+                      "description": "a part in a repeat in line is no dumper: a dumper is process equipment and cannot repeat in line, so write it out"
                     },
                     "guides": {
                       "type": "object",
@@ -2415,6 +2914,56 @@
                       "additionalProperties": false,
                       "description": "A stack light."
                     },
+                    "level_tx": {
+                      "type": "object",
+                      "properties": {
+                        "unit": {
+                          "type": "string",
+                          "pattern": "^(pct|l)$",
+                          "description": "Output unit: pct (0 to 100%) or l (litres). pct without it."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "An analog level transmitter mounted on a tank (writes level in % or L)."
+                    },
+                    "flow_tx": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "An analog volumetric flow transmitter (writes flow in L/min and total L)."
+                    },
+                    "pressure_tx": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "An analog pressure transmitter (writes pressure in kPa)."
+                    },
+                    "temp_tx": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false,
+                      "description": "An analog temperature transmitter (writes fluid temperature in C)."
+                    },
+                    "level_switch": {
+                      "type": "object",
+                      "properties": {
+                        "at_pct": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Tank level threshold (0 to 100%) at which the switch trips.",
+                          "maximum": 100
+                        },
+                        "normally_closed": {
+                          "type": "boolean",
+                          "description": "True for a normally-closed switch (true below at_pct). False without it."
+                        }
+                      },
+                      "required": [
+                        "at_pct"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A digital high or low level switch mounted on a tank at a stated % threshold."
+                    },
                     "on": {
                       "type": "string",
                       "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\$n)*$",
@@ -2492,6 +3041,40 @@
                             "type": "number",
                             "minimum": 0,
                             "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                          },
+                          "from_port": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Version 2 process: outlet nozzle name (for example bottom, out)."
+                          },
+                          "to_port": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Version 2 process: inlet nozzle name (for example top, in)."
+                          },
+                          "diameter_mm": {
+                            "type": "number",
+                            "description": "Version 2 process: connecting pipe diameter, in mm. 50 without it.",
+                            "exclusiveMinimum": 0
+                          },
+                          "length_mm": {
+                            "type": "number",
+                            "description": "Version 2 process: explicit pipe length, in mm. Routed length without it.",
+                            "exclusiveMinimum": 0
+                          },
+                          "waypoints": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "description": "In mm."
+                              },
+                              "description": "A 3D pipe waypoint [x, y, z] in mm.",
+                              "minItems": 3,
+                              "maxItems": 3
+                            },
+                            "description": "Optional explicit 3D pipe bend waypoints [x, y, z] in mm."
                           }
                         },
                         "additionalProperties": false,
@@ -2554,6 +3137,40 @@
                               "type": "number",
                               "minimum": 0,
                               "description": "Version 2: how far the part it feeds starts below where this one hands on, in mm: a drop along the flow. 0 without it; never a rise."
+                            },
+                            "from_port": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "Version 2 process: outlet nozzle name (for example bottom, out)."
+                            },
+                            "to_port": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "Version 2 process: inlet nozzle name (for example top, in)."
+                            },
+                            "diameter_mm": {
+                              "type": "number",
+                              "description": "Version 2 process: connecting pipe diameter, in mm. 50 without it.",
+                              "exclusiveMinimum": 0
+                            },
+                            "length_mm": {
+                              "type": "number",
+                              "description": "Version 2 process: explicit pipe length, in mm. Routed length without it.",
+                              "exclusiveMinimum": 0
+                            },
+                            "waypoints": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "description": "In mm."
+                                },
+                                "description": "A 3D pipe waypoint [x, y, z] in mm.",
+                                "minItems": 3,
+                                "maxItems": 3
+                              },
+                              "description": "Optional explicit 3D pipe bend waypoints [x, y, z] in mm."
                             }
                           },
                           "additionalProperties": false,
@@ -2760,6 +3377,7 @@
       },
       "then": {
         "properties": {
+          "fluids": false,
           "items": {
             "additionalProperties": {
               "properties": {
@@ -2779,19 +3397,39 @@
                   "properties": {
                     "gap_mm": false,
                     "offset_mm": false,
-                    "step_mm": false
+                    "step_mm": false,
+                    "from_port": false,
+                    "to_port": false,
+                    "diameter_mm": false,
+                    "length_mm": false,
+                    "waypoints": false
                   },
                   "items": {
                     "properties": {
                       "gap_mm": false,
                       "offset_mm": false,
-                      "step_mm": false
+                      "step_mm": false,
+                      "from_port": false,
+                      "to_port": false,
+                      "diameter_mm": false,
+                      "length_mm": false,
+                      "waypoints": false
                     }
                   }
                 },
                 "guides": false,
                 "end": false,
                 "motor": false,
+                "tank": false,
+                "source": false,
+                "drain": false,
+                "pump": false,
+                "control_valve": false,
+                "heat_exchanger": false,
+                "header": false,
+                "pipe": false,
+                "filler": false,
+                "dumper": false,
                 "belt": {
                   "properties": {
                     "friction": false
@@ -2855,7 +3493,12 @@
                   "properties": {
                     "chains_mm": false
                   }
-                }
+                },
+                "level_tx": false,
+                "flow_tx": false,
+                "pressure_tx": false,
+                "temp_tx": false,
+                "level_switch": false
               }
             }
           },
@@ -2879,10 +3522,28 @@
           "parts": {
             "additionalProperties": {
               "dependencies": {
-                "at": [
-                  "heading"
+                "tank": [
+                  "at"
                 ],
-                "heading": [
+                "source": [
+                  "at"
+                ],
+                "drain": [
+                  "at"
+                ],
+                "pump": [
+                  "at"
+                ],
+                "control_valve": [
+                  "at"
+                ],
+                "heat_exchanger": [
+                  "at"
+                ],
+                "header": [
+                  "at"
+                ],
+                "pipe": [
                   "at"
                 ],
                 "panel": [
@@ -2905,7 +3566,103 @@
                     "drop_ms": false
                   }
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "tank"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "source"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "drain"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "pump"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "control_valve"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "heat_exchanger"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "header"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "pipe"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "filler"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "dumper"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "then": {
+                    "dependencies": {
+                      "at": [
+                        "heading"
+                      ],
+                      "heading": [
+                        "at"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "filler"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "at": false,
+                      "heading": false
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "dumper"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "at": false,
+                      "heading": false
+                    }
+                  }
+                }
+              ]
             }
           },
           "repeats": {
@@ -2914,10 +3671,28 @@
                 "parts": {
                   "additionalProperties": {
                     "dependencies": {
-                      "at": [
-                        "heading"
+                      "tank": [
+                        "at"
                       ],
-                      "heading": [
+                      "source": [
+                        "at"
+                      ],
+                      "drain": [
+                        "at"
+                      ],
+                      "pump": [
+                        "at"
+                      ],
+                      "control_valve": [
+                        "at"
+                      ],
+                      "heat_exchanger": [
+                        "at"
+                      ],
+                      "header": [
+                        "at"
+                      ],
+                      "pipe": [
                         "at"
                       ],
                       "panel": [
@@ -2940,7 +3715,103 @@
                           "drop_ms": false
                         }
                       }
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "tank"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "source"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "drain"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "pump"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "control_valve"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "heat_exchanger"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "header"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "pipe"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "filler"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "dumper"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "then": {
+                          "dependencies": {
+                            "at": [
+                              "heading"
+                            ],
+                            "heading": [
+                              "at"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "required": [
+                            "filler"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "at": false,
+                            "heading": false
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "required": [
+                            "dumper"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "at": false,
+                            "heading": false
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
               }

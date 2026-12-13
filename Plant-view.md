@@ -2,7 +2,7 @@
 
 The Plant view draws your harness's [layouts](Plant-layouts) in Plan and 3D: still when idle, and live while a test run or session plays. Lamps and pairs overlay PLC state directly on parts and devices.
 
-![The stacking chain in Plan while a run plays, each station's status over it](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/plant-run-plan.png)
+![The mixing tank and bottling conveyor in Plan, with their equipment in the sidebar](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/process-plan.png)
 
 ## Open it
 
@@ -17,7 +17,7 @@ Select **Plant** in the activity rail to open the project's full-width `~plant` 
 
 Plan opens first and frames the whole plant automatically (and whenever layouts change). Click **Fit plant** to reframe at any time.
 
-![The same run in 3D](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/plant-run-3d.png)
+![A mixing tank and bottling conveyor in 3D with level, flow, pressure and temperature readings](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/process-3d.png)
 
 ## What is drawn
 
@@ -26,6 +26,7 @@ Each part and device is drawn directly from the physics world's geometry (stock 
 - **Carrying parts:** Drawn by `look` (`belt` with drive drum, `rollers`, `chains`, or plain bed), with legs, guides, end walls, exit gates, and side-feed plates. Panels draw as cabinets.
 - **Actuators & loops:** Moving bodies (stop plates, lift chains, turntable decks, elevator carriers) animate to their world poses each tick; cycling bodies draw inside a frame bounding their loop.
 - **Sensors & controls:** Photo-eye beams and zones draw where cast; position switches and elevator proxes draw as lit cylinders when active; control devices (`motor`, `valve`, `button`, `relay`, `interface`, `stack_light`, etc.) draw as status markers beside their part (or on a panel's face).
+- **Process equipment & pipes:** Tanks render as translucent shells with rising, color-blended liquid columns; pumps, control valves, heat exchangers, headers, sources, drains, fillers, and dumpers show distinct silhouettes and fault/active states; routed 3D pipes color by live fluid and show flow direction collars while flowing. Process transmitters display live numeric callout badges (`%`, `L/min`, `kPa`, `C`) in both Plan and 3D.
 - **Fallen items:** Items that leave the line without an exit stay drawn in red where they fell (up to the latest 64; cleared on Reset, stop, or the next case).
 
 ## What plays
@@ -58,21 +59,24 @@ Below the header, the session bar starts and drives a [session](Plant-models#pla
 
 ## Outliner
 
-Select **Outliner** in the header to toggle the collapsible object tree on the left of the `~plant` tab (collapsed automatically below 900 px).
+Select **Plant** on the activity rail to open the `~plant` tab and its object tree in the left sidebar. Choose another sidebar view to keep the drawing open beside it. Select **Plant** again to return to the tree or fold it. **Alt+[** toggles the sidebar. On narrow screens the sidebar starts folded. In a split view, the tree follows the active drawing. Each drawing keeps its search, filters and collapsed branches.
 
-- Lists every layout's parts with nested devices and resting items, plus unattached or fallen items below.
+- Expand a layout to see its parts. Devices and resting items sit under their part. Unattached and fallen items appear below the parts. Use the arrow keys to move between rows and open or close branches.
 - Search by name, kind, state, or wired PLC tag, and filter with status chips (**Jammed**, **Faulted**, **Parted**, **Forced**, **Items**).
-- Row and canvas clicks sync selection and open the object's card. Double-click a row or click **Focus** to frame it smoothly in Plan or 3D without resetting your viewing angle.
-- During a session, rows expose inline buttons to spawn an item, toggle a jam or device override, or remove an item.
+- Row and canvas clicks sync selection and open the object's card. Double-click a row or click **Focus** to frame it smoothly in Plan or 3D without resetting your viewing angle. Press **Escape** to return focus to the row or drawing that opened the card.
+- During a session, hover over a row or focus it with the keyboard to show buttons to spawn an item, toggle a jam or device override, or remove an item.
 
 ## Direct plant controls
 
 During any layout-backed session, manipulate items, parts, and devices directly without writing custom `@action` methods:
 
 - **Select | Spawn:** Switch to **Spawn** in the header and click any carrying part to drop an item at that spot (with a ghost preview; press `Escape` to return to **Select**). **Clear items** removes all items from the line.
-- **Context menu & Selection Card:** Right-click any part, device, or item (or use its Selection Card) for **Spawn here**, **Clear items**, **Remove**, **Jam / Unjam**, and simulator-side device overrides (**Dead**, **Stuck**, **Press**, **Trip**, **Air off**, **Not ready**, **No feedback**, **Allow**).
+- **Context menu & Selection Card:** Right-click any part, device, or item (or use its Selection Card) for **Spawn here**, **Clear items**, **Remove**, **Jam / Unjam**, simulator-side boolean overrides (**Dead**, **Stuck**, **Fault**, **Press**, **Trip**, **Air off**, **Not ready**, **No feedback**, **Allow**), and simulator-side analog **Force / Release** inputs on process equipment and transmitters (for example forcing `V_WATER.command_pct` or `LT_MIX.value`).
+- **Outliner readouts:** Process tanks, valves, pumps, and transmitters display live numeric readouts beside their Outliner rows.
 - **Simulator-only boundary:** Manual overrides stay simulator-side (never writing PLC output tags), display a **Manual** badge, and clear on **Release**, **Reset**, or **Stop**.
 - Every direct control runs as a `plant` step, so lockstep recordings draft your interactive spawns, jams, and overrides directly into the generated test spec.
+
+![The water valve with a manual command of 15% while the PLC command remains at 80%](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/process-analog-force.png)
 
 ## Actions
 

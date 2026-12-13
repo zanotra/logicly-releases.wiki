@@ -1119,7 +1119,14 @@
                   "pattern": "^[^.\\s]+\\.[^.\\s]+$"
                 },
                 "value": {
-                  "type": "boolean"
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
                 },
                 "layout": {
                   "type": "string"

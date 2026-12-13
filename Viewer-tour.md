@@ -23,7 +23,7 @@ Hover any icon for its label. In narrow windows, **Verify**, **Implode**, and **
 
 ## The activity rail
 
-The left rail opens side-panel views (**Project**, **Files**, **Tests**, **Targets**) and full tabs (**Review**, **Standard**, [**Plant**](Plant-view) on Logix projects). Press an open side-panel icon or `Alt+[` to fold the panel, and use **Inspector** (`Alt+]`) to toggle the right panel.
+The left rail opens side-panel views (**Project**, **Files**, **Tests**, **Targets**) and full tabs (**Review**, **Standard**). On Logix projects, [**Plant**](Plant-view) opens the drawing in a tab and its object tree in the left sidebar. Press an open side-panel icon or `Alt+[` to fold the panel, and use **Inspector** (`Alt+]`) to toggle the right panel.
 
 | Icon    | Badge                                             |
 | ------- | ------------------------------------------------- |

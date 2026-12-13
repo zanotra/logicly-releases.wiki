@@ -4,7 +4,7 @@ A layout describes a line in YAML: its parts, placement and feeds, devices, item
 
 Download the [layout schema](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/schemas/layout.schema.json) for editor completion (or generate a workspace schema with `logicly harness schema` if you [define your own parts](Define-your-own-parts#check-it)).
 
-Jump to: [Harness setup](#name-it-in-the-harness) · [Write one](#write-one) · [Placement](#how-a-part-is-placed) · [Guides & friction](#guides-ends-and-friction) · [Repeats](#repeat-a-block) · [Lamps & pairs](#lamps-and-pairs) · [Wire a model](#wire-a-model) · [Check it](#check-it)
+Jump to: [Harness setup](#name-it-in-the-harness) · [Write one](#write-one) · [Placement](#how-a-part-is-placed) · [Process factories](#process-factories) · [Guides & friction](#guides-ends-and-friction) · [Repeats](#repeat-a-block) · [Lamps & pairs](#lamps-and-pairs) · [Wire a model](#wire-a-model) · [Check it](#check-it)
 
 ## Name it in the harness
 
@@ -118,6 +118,66 @@ Signal & sensing behavior:
 
 - **Controller label:** In a multi-controller harness, add `controller: <name>` to a part so the [Plant view](Plant-view) labels its card (signal routing still comes solely from `wiring`).
 - **Shared motor (version 2):** A carrying part (`belt`, `roller`, `chain`, `merge`, `divert`, `transfer`, `curve`) with no motor of its own can name `motor: M106` to run with a motor on another part at its own `speed_mms` after that motor's `start_ms`. A part may have at most one drive (its own motor or a named one, not both).
+
+## Process factories
+
+Version 2 layouts can combine continuous fluid networks with discrete conveyors in the same file. Define optional named `fluids` (`color`, `density_kg_l`, `heat_capacity_kj_kg_k`; default `water`), place standalone process parts with explicit `at` coordinates (hybrid `filler` and `dumper` bridges place on their host conveyor via `on` and `at_mm` instead of `at`), connect ports with `feeds`, and mount process instruments under `devices`:
+
+```yaml
+version: 2
+
+fluids:
+  syrup: { color: '#D97706', density_kg_l: 1.25, heat_capacity_kj_kg_k: 3.4 }
+
+parts:
+  SRC_WATER:
+    source: { pressure_kpa: 220, temp_c: 20, rated_flow_lpm: 300 }
+    at: [0, 3200, 1800]
+    feeds: V_WATER
+  V_WATER:
+    control_valve: { rated_flow_lpm: 240, stroke_ms: 400 }
+    at: [1400, 3200, 1800]
+    feeds: { part: MIX_TANK, to_port: top }
+  MIX_TANK:
+    tank: { capacity_l: 100, height_mm: 1600, diameter_mm: 1100, initial_level_pct: 25 }
+    at: [3000, 2600, 0]
+    feeds: { part: P_TRANS, from_port: bottom }
+  P_TRANS:
+    pump: { rated_flow_lpm: 180, max_head_kpa: 250, start_ms: 300 }
+    at: [4500, 2600, 200]
+
+devices:
+  LT_MIX: { level_tx: { unit: pct }, on: MIX_TANK }
+  LSH_MIX: { level_switch: { at_pct: 85 }, on: MIX_TANK }
+  PT_DISCH: { pressure_tx: {}, on: P_TRANS }
+```
+
+### Process equipment and instruments
+
+| Part             | Key options                                                                                                                     | Signals it writes                                             | Signals it reads                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| `tank`           | `capacity_l`, `height_mm`, `diameter_mm`, `initial_level_pct`, `initial_temp_c`, `initial_fluid`, `ambient_temp_c`, `heater_kw` | `level_pct`, `volume_l`, `temp_c`, `overflow`, `empty`        | `heater_pct`                     |
+| `source`         | `fluid`, `pressure_kpa`, `temp_c`, `rated_flow_lpm`                                                                             | `flow_lpm`, `pressure_kpa`                                    | `enable` (defaults on)           |
+| `drain`          | `pressure_kpa`                                                                                                                  | `flow_lpm`, `total_l`                                         |                                  |
+| `pump`           | `rated_flow_lpm`, `max_head_kpa`, `start_ms`                                                                                    | `running`, `flow_lpm`, `discharge_kpa`, `dry_run`, `deadhead` | `run`, `speed_pct`, `fault`      |
+| `control_valve`  | `rated_flow_lpm`, `stroke_ms`, `fail_position_pct`                                                                              | `position_pct`, `opened`, `closed`, `flow_lpm`                | `command_pct`, `open`, `stuck`   |
+| `heat_exchanger` | `duty_kw`, `cooling`, `volume_l`, `length_mm`, `diameter_mm`                                                                    | `outlet_temp_c`, `flow_lpm`                                   | `command_pct`, `enable`, `fault` |
+| `header`         | `length_mm`, `diameter_mm`                                                                                                      | `pressure_kpa`, `temp_c`                                      |                                  |
+| `pipe`           | `diameter_mm`, `length_mm`, `waypoints`                                                                                         | `flow_lpm`, `pressure_kpa`, `temp_c`, `filled`                |                                  |
+| `filler`         | `on`, `at_mm`, `target_l`, `rated_flow_lpm`, `window_mm`                                                                        | `present`, `filling`, `full`, `fill_pct`, `flow_lpm`          | `open`, `command_pct`            |
+| `dumper`         | `on`, `at_mm`, `rated_flow_lpm`, `window_mm`, `fluid`                                                                           | `present`, `dumping`, `empty`, `flow_lpm`                     | `enable`                         |
+
+| Instrument     | Options                     | Signals it writes  | Signals it reads |
+| -------------- | --------------------------- | ------------------ | ---------------- |
+| `level_tx`     | `unit: pct` or `unit: l`    | `value` (analog)   | `fault`          |
+| `flow_tx`      |                             | `value`, `total_l` | `fault`          |
+| `pressure_tx`  |                             | `value` (kPa)      | `fault`          |
+| `temp_tx`      |                             | `value` (C)        | `fault`          |
+| `level_switch` | `at_pct`, `normally_closed` | `tripped` (bool)   | `fault`          |
+
+- **Pipe feeds:** Process feeds accept optional `from_port`, `to_port` (e.g. `top`, `bottom`, `side`, `in`, `out`), `diameter_mm`, `length_mm`, and explicit 3D `waypoints`. Pipes route orthogonally in 3D automatically when `waypoints` are omitted.
+- **Hybrid bridges:** A `filler` fills discrete containers resting on conveyor `on` at `at_mm` from upstream process flow; a `dumper` empties filled containers back into a downstream process vessel. Neither takes `at` or `heading`.
+- **Analog wiring:** Wire analog signals (`value`, `command_pct`, `speed_pct`, `heater_pct`, etc.) directly to `REAL`, `LREAL`, or integer PLC tags (rounded and range-checked for integers). Whole-tag analog wires cannot address single bits.
 
 ### Guides, ends and friction
 

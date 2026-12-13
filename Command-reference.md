@@ -1,6 +1,6 @@
 # Command reference
 
-These pages cover the user-facing commands, arguments and options in **Logicly 0.23.0**.
+These pages cover the user-facing commands, arguments and options in **Logicly 0.24.0**.
 Task guides explain the workflow; command pages give exact syntax and defaults from the released CLI.
 `logicly --help` lists the commands under the same headings as this page, after a line pointing a coding agent at the skill pack (`logicly skills install`).
 

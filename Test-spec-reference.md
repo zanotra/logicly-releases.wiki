@@ -366,7 +366,7 @@ steps:
 - `spawn` places an item of the named layout kind on carrying part `on` (optional `at_mm` and `across_mm` in mm; on an elevator, loads its carrier). Refused if there is no room.
 - `remove` removes a live item by its numeric id.
 - `clear` removes all items (`clear: true`) or every item resting on one part (`clear: CV101`).
-- `force` holds `<part-or-device>.<signal>` at `value: true` or `false` (`jam`, `stuck`, `dead`, `press`, `trip`, `off`, `not_ready`, `no_feedback`, `allow`).
+- `force` holds `<part-or-device>.<signal>` at a boolean `value` (`true` or `false`, for signals such as `jam`, `stuck`, `dead`, `fault`, `press`, `trip`, `off`, `not_ready`, `no_feedback`, `allow`) or a finite numeric `value` for analog process signals (such as `V_WATER.command_pct: 50` or `LT_MIX.value: 80`).
 - `release` returns `<part-or-device>.<signal>` (or all overrides on `<part-or-device>` when `.signal` is omitted) to normal model and wired control.
 - Any `plant` command accepts an optional `layout: <path>` field to target one layout explicitly when a harness hosts multiple layouts (required for `remove` or repeated part/device names across layouts).
 
