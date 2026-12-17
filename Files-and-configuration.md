@@ -8,9 +8,10 @@ Jump to: [Workspace layout](#workspace-layout) · [Project register](#project-re
 
 ```text
 plant/
-  Conveyor/
-    TREE.md
-    RSLogix5000Content/
+  plc/
+    Conveyor/
+      TREE.md
+      RSLogix5000Content/
   tests/
     specs/
     fragments/
@@ -48,7 +49,7 @@ Keep a Git baseline before making changes you want to compare.
 ```json
 {
   "projects": [
-    { "name": "Conveyor", "treeDir": "Conveyor", "source": "Conveyor.L5X", "standard": "line" }
+    { "name": "Conveyor", "treeDir": "plc/Conveyor", "source": "Conveyor.L5X", "standard": "line" }
   ]
 }
 ```
@@ -104,7 +105,7 @@ The target's class is obtained from a live probe, not declared in this file.
 - `project` is the registered project it holds in. A project made from another follows that one's suppressions.
 - `kind` is `rules.<rule>` or `validate.<rule>`. A validation error can never be suppressed.
 - `routine` (`<Program>/<Routine>` or `AOI:<AOI>/<Routine>`) or `tag` says where it holds; with neither, it holds anywhere in the project. A `tag` holds on its members too, and on every tag of that name, the controller's and each program's.
-- `reason` is required, and `until`, a `YYYY-MM-DD` date, is the last day it holds.
+- Write a nonblank `reason` on one line. If you set `until`, use `YYYY-MM-DD` for the last day the suppression holds.
 
 A kind is suppressed once at a place. A mistake is refused with the line it is on, and a check that cannot read the file stops, naming it. One that suppresses nothing, because its day has passed or its tag, routine, rule or validation kind is gone, is a `validate.suppression` warning in the project's check.
 
@@ -113,6 +114,8 @@ To suppress on one rung, write it in that rung's comment instead, so it moves wi
 ```text
 logicly: allow validate.duplicate-writer "the jog and run routines never run together"
 ```
+
+You can mention another directive inside the reason. Separate the closing quote from further text with a space or punctuation.
 
 ## Workspace file
 
@@ -280,7 +283,7 @@ Suppressions are not here: see [Suppressions](#suppressions). A `suppress` key i
 
 #### Shared definitions
 
-`check.shared` names the project that holds the add-on instructions and data types the workspace's other projects carry, such as a library. [`differs-between-projects`](Check-a-change#definitions-that-differ-between-projects) then compares each other project's with that project's alone, and says which is the source. Without it, each project is compared with every other.
+`check.shared` names the project that holds the add-on instructions and data types the workspace's other projects carry, such as a library. Where the project's standard names [`differs-between-projects`](Check-a-change#definitions-that-differ-between-projects), it then compares each other project's with that project's alone, and says which is the source. Without it, each project is compared with every other.
 
 - Each key is optional, and both may name the same project.
 - In a Micro800 workspace, `add-on-instructions` names where the user-defined function blocks and functions come from.
@@ -338,6 +341,8 @@ The configuration folder's `ladder.json` holds the viewer's [appearance settings
 
 `LOGICLY_HOME` moves them to one folder you choose, on every platform: its `config`, `logs`, `data` and `run` folders take the places above, and on Linux and macOS the install command puts a CLI installed alone in its `bin`.
 Windows service paths belong to its service account.
+
+On Windows, Logicly can check and repair the log folder's permissions while the daemon uses it as its working directory. Run `logicly stop` before moving or renaming that folder.
 
 **Upgrading from pre-0.22 on macOS/Linux:** Run `logicly stop` before installing 0.22+. The first 0.22+ command migrates `~/.config/logicly`, `~/.local/share/logicly`, and `~/.local/state/logicly` into `~/.logicly` once (`XDG_*` variables are no longer read). If an older release upgraded in place without restarting, the first `logicly start` prints the command to restart with your previous options.
 

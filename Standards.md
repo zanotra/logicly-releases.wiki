@@ -98,13 +98,20 @@ A version names one text: `save` refuses the version your library holds with oth
 
 ## What a check holds a project to
 
-`logicly standard show` in a workspace, and the **Standard** page in the viewer, list every rule `logicly check` runs on the project, in the order it runs them, each with:
+`logicly standard show` in a workspace, and the **Standard** page in the viewer, list every rule `logicly check` holds the project to, in three groups:
+
+- **Rules:** the rules the standard names, including those it turns off, then its own rules. A project with no standard has none.
+- **Defaults:** Logicly's default rules that the standard does not name. They run on every project, with or without a standard.
+- **Rules not run** shows the count. When the picker shows **None**, only the defaults run. Expand it to see which rules require a standard to name them.
+
+Each rule shows:
 
 - what it holds the project to, in the words of the project's vendor;
-- the severity a finding of it takes, or **Not run** and why;
-- where that severity comes from: the standard, Logicly's default where the standard does not name the rule, or the strict profile, which raises a warning to an error;
+- the severity a finding of it takes, or why it does not run, and **Strict profile** where that profile raises a warning to an error;
 - its options, or an own rule's query;
 - each suppression of it in `.logicly/suppressions.json` that still holds for the project, with **Remove** to take it out.
+
+`--json` gives the same groups as `rules`, `defaults` and `notRun`.
 
 Then the documents its conventions cite, and the conventions themselves.
 They resolve each rule the way a check does, so what they say is what a check will do.
@@ -116,9 +123,9 @@ Your coding agent reads `logicly standard show` before it writes logic: it learn
 Press **Standard** in the activity rail, below **Review**, to open the project's Standard page.
 The Review page's **Rules** step links to it.
 
-![The Standard page: the standard the project is written to, its rules and where each severity comes from](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
+![The Standard page: the standard the project is written to, the rules it names, Logicly's defaults and the rules not run](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/standard-page.png)
 
-- **In the viewer:** The header shows the active standard (derived projects follow their parent, so the picker is disabled). Pick a workspace standard, **None**, or **Bring in from the library**. **In this workspace** shows each carried standard, any newer library version (**Update to** previews the diff before applying), **Save to library**, and **Remove**. Below sit the effective rules, **Cited** documents (`ref/`), and conventions. (In the desktop app, cited PDFs/text/images open in their default app; macro-capable files like `.doc`/`.xls`/`.ppt`/CSV open in your file manager instead.)
+- **In the viewer:** The header shows the active standard (derived projects follow their parent, so the picker is disabled). Pick a workspace standard, **None**, or **Bring in from the library**. **In this workspace** shows each carried standard, any newer library version (**Update to** previews the diff before applying), **Save to library**, and **Remove**. Below sit the rules in their three groups, **Cited** documents (`ref/`), and conventions. A cited PDF opens in a tab as its pages, as a PDF does from **Files**. (In the desktop app, other cited text and images open in their default app; macro-capable files like `.doc`/`.xls`/`.ppt`/CSV open in your file manager instead.)
 
 The viewer selects which standard a project uses; edit `rules.yaml` and `conventions.md` in your editor or with your agent and commit the change.
 
@@ -171,7 +178,9 @@ Logicly refuses a mistake with the line it is on. The standard's name is its fol
 
 ### Built-in rules
 
-`logicly check` runs five built-in defect/drift rules by default on Logix (`latch-without-unlatch`, `storage-reused`, `written-by-several-tasks`, `unused-tag`, `differs-between-projects`) and four on Micro800 (which has no multi-task schedule, so `written-by-several-tasks` does not apply); `tag-name` and `rung-comment` run only when named by a standard. See [Check a change](Check-a-change#rules) for defaults and definitions. Set any rule to `error`, `warning`, `info`, or `off`. Two rules take options when enabled:
+Logicly's default rules run on every project the standard does not name them for: `latch-without-unlatch` (info), `storage-reused` and `written-by-several-tasks` (warning). Micro800 has no multi-task schedule, so `written-by-several-tasks` does not apply there. Each finds a defect in any program, whatever the house style.
+`unused-tag`, `tag-name`, `rung-comment` and `differs-between-projects` run only when a standard names them: whether a tag is used may depend on an HMI, and naming, comments and shared definitions are site policy.
+See [Check a change](Check-a-change#rules) for what each finds. A standard that names a rule sets it to `error`, `warning`, `info`, or `off`; named without a severity, it runs at the default in that table. Two rules take options when enabled:
 
 - **`tag-name`:** `pattern` (required regex matching the whole tag name, e.g. `'[A-Z][A-Za-z0-9]*'`).
 - **`rung-comment`:** `rungs` (`all` default, or `writing-shared` for rungs writing a tag another program reads).

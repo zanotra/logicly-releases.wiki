@@ -1331,7 +1331,7 @@
       "additionalProperties": false
     },
     "powerStep": {
-      "description": "Turns the Echo controller off and on again, as a power failure would: its program and every tag's value are kept, and it starts in the mode it was in, running a first scan where that is Run. Echo restarts it on its own clock, so the controller time it took is not stepped. An Echo controller's only: a run on hardware refuses the spec. Version 2.",
+      "description": "Turns the Echo controller off and on again. It starts in the same mode and runs a first scan in Run. Echo can bring back older tag values. The controller runs on its own clock during restart, so the case clock does not advance. Echo only. A run on hardware refuses the spec. Version 2.",
       "type": "object",
       "properties": {
         "power": {

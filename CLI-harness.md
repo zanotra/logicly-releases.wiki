@@ -16,11 +16,13 @@ logicly harness start record --target Echo-1
 
 The `harness` section of `logicly.yaml` declares the project (or system), models, fragments, spec root, [plant layouts](Plant-layouts), part definitions, and start state. See [Files and configuration](Files-and-configuration#harness).
 
-- **`check` (offline):** Validates layouts, models (loading, wiring, watched/wired tags, and `io`), and the start reset without touching a target. Layouts are checked before models load; exits `0` when clean or `1` on findings. See [Build a plant from a layout](Build-a-plant-from-a-layout).
+- **`check` (offline):** Validates layouts, models (loading, wiring, watched/wired tags, and `io`), fragments and the start reset without touching a target. Even if the harness declares only a `fragments` folder, `check` selects the harness project or the one named by `--project` and checks the fragment files for errors. Layouts are checked before models load. Exits `0` when clean or `1` on findings. See [Build a plant from a layout](Build-a-plant-from-a-layout).
 - **`layout`:** Asks the daemon for each checked layout (exit `1` on findings; `--json` emits the resolved data a model's `Line` uses). Does not start a physics world; world build errors show in the [Plant view](Plant-view).
 - **`schema` (offline):** Writes a workspace-specific `layout.schema.json` combining stock kinds and custom part definitions for editor completion (exits `1` if a definition has findings). See [Define your own parts](Define-your-own-parts#check-it).
 - **`init` (offline):** Adds a `harness` section to `logicly.yaml` (preserving existing keys, refusing if `harness` already exists), migrating legacy `harness.yaml`, `.logicly/harnesses.json`, target-attached models, and single-string `via` entries. Safe to re-run if interrupted; `--project` selects the project when multiple exist.
 - **`start record`:** Runs the `reset` fragment as a one-case run with models hosted (without restoring at the end), verifies every model's `assumes`, saves each controller's Echo snapshot in harness order, and writes `.logicly/state/starts.json`. Re-run after every download or reset edit; download the checked tree before recording so `logicly check` sees a matching load. See [Start every run from a start state](Run-tests#start-every-run-from-a-start-state).
+
+Start a new session to pick up changes to the harness's spec roots or fragments folder. A running session still reads each fragment's contents when you use it.
 
 ## harness
 

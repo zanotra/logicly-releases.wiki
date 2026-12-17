@@ -11,7 +11,9 @@ logicly start --host 127.0.0.1
 
 ## What to know
 
-The default host is `0.0.0.0`. Remote access uses HTTPS and a token. Use `127.0.0.1` for local-only access.
+An explicit `logicly start` defaults to `0.0.0.0`. Remote access uses HTTPS and a token. Use `127.0.0.1` for local-only access.
+
+When a CLI command or the Python SDK starts a daemon automatically, it listens only on `127.0.0.1` and requires a token. Commands that start together share one daemon. If a previous daemon is still stopping, retry the command after it exits.
 
 If a daemon already runs, `start` reuses it. Stop it before changing its host or port. `--foreground` keeps it attached to the terminal. Its output omits the token.
 After a crash, start normally: `start` replaces the crashed daemon's record, never a running daemon's.

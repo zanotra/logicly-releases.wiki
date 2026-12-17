@@ -1,19 +1,22 @@
 # rung
 
-Read project references, export a rung drawing, or inspect one live rung.
+Read project references, draw rungs to an image, or inspect one live rung.
 
 ## Example
 
 ```sh
 logicly rung MainProgram
 logicly rung MainProgram/Main
-logicly rung MainProgram/Main:0 --render rung.svg
+logicly rung MainProgram/Main:0 --render rung.png
+logicly rung MainProgram/Main --rungs 2-5,9 --render rungs.png
 logicly rung state MainProgram/Main:0 --target echo --project Conveyor --json
 ```
 
 ## What to know
 
-A rung is numbered as the project's tool numbers it: from 0 in Logix Designer and Design Workbench, from 1 in CCW. Program and routine references list their contents. `AOI:Debounce/Logic:0` addresses add-on instruction logic, and in a [Micro800 project](Micro800-projects) `UDFB:Debounce/Debounce:1` a user-defined function block's first rung in CCW. `--render` needs one rung and writes SVG.
+A rung is numbered as the project's tool numbers it: from 0 in Logix Designer and Design Workbench, from 1 in CCW. Program and routine references list their contents. `AOI:Debounce/Logic:0` addresses add-on instruction logic, and in a [Micro800 project](Micro800-projects) `UDFB:Debounce/Debounce:1` a user-defined function block's first rung in CCW.
+
+`--render` draws a rung, or a routine's rungs, as the ladder draws them: one width, with comments, descriptions and the values the project stores. A `.png` file is for looking at, and an agent can read it; a `.svg` file keeps the drawing's text and element IDs. `--rungs` picks rungs of a routine by number. A rung that will not parse is drawn as the reason, its comment and its text. A routine too large for one PNG is refused; draw fewer rungs or write SVG. To draw what changed, use [`logicly changes <routine> --render`](CLI-changes).
 
 For **rung state**, supply a complete rung reference and an explicit target. Partial and element references are refused. The report includes values, quality, timestamps, instruction states and load provenance. `true`, `false` and `unknown` are all valid results. A fresh report does not imply a single atomic controller scan.
 
@@ -34,10 +37,11 @@ logicly rung [OPTIONS] <ref> [stateRef]
 
 ### Options
 
-| Name                 | Description                                                 |
-| -------------------- | ----------------------------------------------------------- |
-| `--project <name>`   | Which registered project to read (default: the one implied) |
-| `--target <name>`    | Explicit target for rung state                              |
-| `--render <out.svg>` | Also draw the rung, as SVG, to this file                    |
+| Name                 | Description                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--project <name>`   | Which registered project to read (default: the one implied)                                                        |
+| `--target <name>`    | Explicit target for rung state                                                                                     |
+| `--render <out.png>` | Also draw the rung, or a routine's rungs, to this file: .png to look at, or .svg                                   |
+| `--rungs <list>`     | The routine's rungs --render draws, by the numbers the project's tool shows: 4, 2-6 or 1,4-7 (default: every rung) |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

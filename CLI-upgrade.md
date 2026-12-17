@@ -21,7 +21,9 @@ The daemon of the new release prepares scripting for it by itself as it starts, 
 
 `--carry <AGENT>` carries an engine agent of this daemon with the upgrade: once the new release is up, it offers the agent its release, as **Update to** in the viewer does. Repeat it for each agent. Each must be connected and carry no hold, arm or Studio operation, or the upgrade is refused before anything is installed, naming it. `logicly agent list` follows each agent's upgrade. `--json` lists them as `carried`.
 
-On a Windows computer with the `LogiclyEngineAgent` service or task, an upgrade leaves the engine on the release it is on: an engine agent takes its daemon's release, from that daemon, and one upgraded ahead of its daemon would be routed nothing. The upgrade says which release the service or task is on, and whether its daemon routes it nothing now. To bring the agent to its daemon's release, run `logicly agent upgrade <name>` where the daemon runs, or `logicly agent install` here once the daemon is on this release. `--json` reports this as `agent`, with `runner` (`service` or `session`), and `version`, `state` and `lastError` from what the engine last wrote.
+On Windows, `logicly upgrade` updates a separate CLI installation and leaves the `LogiclyEngineAgent` service or task on its own release. The CLI in the agent's directory (usually `C:\Program Files\logicly`) refuses this command because replacing its files would replace the agent too. Run `logicly agent upgrade <name>` on the daemon computer to bring the agent to the daemon's release. For a stopped agent, run `logicly agent install` from a separate copy of that release in an elevated Windows terminal.
+
+After a separate CLI upgrade, `--json` reports the agent as `agent`, with `runner` (`service` or `session`), and `version`, `state` and `lastError` from what the engine last wrote.
 
 This command acts on the local installation and refuses a `LOGICLY_DAEMON` that names a daemon. An empty or blank `LOGICLY_DAEMON` counts as unset, as it does for every command. See [Install and update](Install-and-update).
 

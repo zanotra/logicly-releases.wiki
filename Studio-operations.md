@@ -45,6 +45,8 @@ logicly verify --project Conveyor --last
 
 The first command validates, imports and compiles the project in Studio.
 The second reads the last saved result.
+**Build result stale** on Verify means the last result belongs to an earlier version of the project, even if verification failed. **Checking tree**, **Tree unread** and **Not watched** mean the viewer cannot confirm a match. Open Verify for the recorded verdict, any error and the build duration. If the Studio engine disconnects, the last result stays available while the viewer can still read the journal. Starting another build requires a connected engine.
+
 Read Studio's warnings as well as the verdict. Studio may expose only one build error at a time, so fix it and verify again.
 
 The result records the project hash and engine. After an edit, the viewer marks the result as belonging to an earlier tree.
@@ -79,8 +81,18 @@ Before you use an older copy, open it in that revision of Studio, verify it, and
 ## Download to a target
 
 A download replaces the controller program.
-Choose the intended project and target, then confirm their identities in the viewer's download dialog.
-Hardware needs an arm. All targets need Program mode and a matching processor/revision.
+Check the target, engine and project in the download dialog. The controller must already be in Program mode.
+Hardware needs an arm. All targets need a matching processor and revision.
+
+Download stays disabled while the dialog refreshes the probe. When the last probe confirms Program mode, the dialog explains that the controller stays in that mode after a successful download.
+
+**Download blocked** names the target and puts the reason and available recovery actions first. The address, last probe and selected project follow. When a validation finding blocks an unarmed emulator with no pairing mismatch, expand **Download details** for the workspace, engine, loaded and proposed programs and replacement warning. Hardware and ready downloads always show those details.
+
+When validation blocks Download, the dialog groups the finding count, first diagnosis and recovery link under **Validation**. **Open finding** goes to the first problem, or **Review findings** opens Review when the location is unavailable. **Set to Program** opens a separate confirmation when offered. Reopen Download after resolving the problem. Neither action resumes the download.
+
+Under **Loads**, **No validation findings** covers project validation only.
+Open [Review](Review-changes) to check Rules and Specs. If you see **Validation unread**,
+the viewer could not read the result. The server still validates the project before loading it.
 
 For an already prepared Echo target and [simulation project](Simulation-projects):
 
@@ -107,7 +119,9 @@ logicly upload --project ConveyorSim --target echo
 ```
 
 The first engine the target lists that has Studio uploads the controller project for comparison.
-`holds` means it matches; `differs` means it does not.
+`holds` means the program definitions match. Studio can change the export owner and software
+version or fill in missing alias defaults and exchange IDs. A different controller firmware
+revision, alias target or access setting still reports `differs`.
 This operation neither replaces your project tree nor saves an ACD backup.
 It is a point-in-time comparison and does not create a load record.
 

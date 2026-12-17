@@ -17,7 +17,7 @@ Online, the controller's values replace them.
 An instruction's highlight comes from its own operands. It does not show power flow through the complete rung.
 An unreadable operand makes its state **unknown**, not false.
 
-Historical rungs, and add-on instruction logic read as no instance, show no values. Pick an **Instance** above the logic, or open the logic from a call, to see that instance's values.
+Historical rungs and add-on instructions without a selected instance show no live values. Italic values come from the project. Pick an **Instance** above the logic, or open the logic from a call, to see that instance's values.
 
 ## Go online in the viewer
 
@@ -48,6 +48,7 @@ logicly tag watch LineRunning Motor.Stop --target echo --snapshot --interval 200
 ```
 
 `--snapshot` prints initial values. Later output reports changes. Ctrl+C ends the watch.
+If a tag leaves the shared watch and rejoins, its next reading appears in the new snapshot even if the value is unchanged.
 The interval is milliseconds, with a 100 ms minimum.
 
 ## Read values

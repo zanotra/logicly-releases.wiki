@@ -80,8 +80,8 @@ It loads the models to know their actions, so it needs scripting.
 
 ## 4. Run it by hand
 
-Open the [Plant view](Plant-view#sessions) and press **Start**: each action is a button under the session bar.
-Press **trip**. An action with a parameter asks for it first.
+Open the [Plant view](Plant-view#sessions), select an emulator and press **Start**.
+Open **Actions** beside the playback controls and choose **trip**. An action with a parameter asks for it first.
 
 At the prompt, type the action as a step once the session is ready:
 

@@ -63,7 +63,7 @@
           }
         ]
       },
-      "description": "logicly's built-in rules this standard sets, each by its id; one it does not name runs at its own severity, apart from tag-name and rung-comment, which run only where named. tag-name takes pattern, a regular expression a whole name matches; rung-comment takes rungs, all or writing-shared. A finding of one is of the kind rules.<id>."
+      "description": "logicly's built-in rules this standard sets, each by its id, at the severity it gives, else the rule's own. One it does not name runs at its own severity only where it is a default rule: latch-without-unlatch (info), storage-reused and written-by-several-tasks (warning). unused-tag, tag-name, rung-comment and differs-between-projects run only where named. tag-name takes pattern, a regular expression a whole name matches; rung-comment takes rungs, all or writing-shared. A finding of one is of the kind rules.<id>."
     },
     "own-rules": {
       "type": "object",

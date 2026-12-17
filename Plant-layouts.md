@@ -83,7 +83,8 @@ CV301:
   }
 ```
 
-- **Meets:** Any join connecting two already-placed parts (or closing a loop) must meet within **1 mm** and **0.01 degrees** end-to-start (side joins must cross inward/outward). Side joins default square to the side; state explicit `at` and `heading` for angled spurs (30 or 45 degrees).
+- **Side feeds:** On a feed into or out of a side, `offset_mm` runs along that side: a positive one puts the part that joins the side that far upstream of `at_mm` on a left side and that far downstream of it on a right side. The side's guide opens about where that part lies.
+- **Meets:** Any join connecting two already-placed parts (or closing a loop) must meet within **1 mm** and **0.01 degrees** end-to-start (side joins must cross inward/outward). Side joins default square to the side. For an angled spur (30 or 45 degrees), state its `end: { angle_deg }`: the join places it at that angle to the side, its end cut to lie along it.
 - **Version 1 compatibility:** `version: 1` requires explicit `at`/`heading` on every part, has a 10 mm meet tolerance, and does not support `curve`, `repeats`, shared `motor`, `guides`/`end`/`friction`, or custom parts. Neither version accepts `gap_mm` on a `chain` or `drop_ms` on an `elevator`.
 
 ### Stock devices and signals
@@ -223,10 +224,20 @@ parts:
 
 `end` holds:
 
-| Field     | Default                               | Meaning                                                                        |
-| --------- | ------------------------------------- | ------------------------------------------------------------------------------ |
-| `wall_mm` | 120                                   | Where the part feeds nothing: how high the wall across its end stands          |
-| `drop_mm` | 500 mm below the layout's lowest part | Where it feeds an exit: how far below its end an item falling from it has left |
+| Field       | Default                               | Meaning                                                                                                           |
+| ----------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `wall_mm`   | 120                                   | Where the part feeds nothing: how high the wall across its end stands                                             |
+| `drop_mm`   | 500 mm below the layout's lowest part | Where it feeds an exit: how far below its end an item falling from it has left                                    |
+| `angle_deg` | 90, a square end                      | Where a straight, level part feeds into a side: the angle its end makes with its path, more than 0 and at most 90 |
+
+An end at an `angle_deg` is cut to lie along the side it feeds, its longer edge on the side the feed names, so items cross onto the fed part with no corner over it and no gap before it. The part's `length_mm` runs down its middle to the cut, and the feed's `at_mm` is where the middle of the cut meets the side. The fed part is straight and level too.
+
+```yaml
+SPUR:
+  belt: { length_mm: 2000, width_mm: 600, speed_mms: 500 }
+  end: { angle_deg: 45 }
+  feeds: { part: MAIN, side: left, at_mm: 1500 }
+```
 
 `logicly harness check` refuses physically impossible settings as `world` findings (such as zero friction on both bed and items, an elevator prox too narrow to catch a 100 ms tick, a pusher paddle extending into the next part, or a funnel narrower than all items) and tells you the exact minimum or change required.
 
@@ -341,6 +352,12 @@ logicly harness layout --json
 | `reference`, `placement`, `connection` | Missing targets, 10 km world bound, device bounds, join meet tolerances (1 mm / 0.01 deg) |
 | `device`, `world`, `definition`        | Motor/valve/switch assignments, physical constraints, workspace custom part definitions   |
 | `wiring`, `overlay`                    | Missing or mistyped PLC tags, model-owned word conflicts, 256-tag overlay limit           |
+
+The final `world` check names the first placement that cannot be built. Generated guides and ends appear under their part. Correct the layout and check again.
+
+- A belt's rounded ends have a fixed 10 mm radius. Its length along the slope and its width must both exceed 20 mm.
+- An inside guide needs room between the belt and the centre of a curve. Increase the radius or narrow the belt.
+- A photo eye's beam must fit within 10 km even when both ends are in bounds. Its length comes from the width of the part it crosses.
 
 Written words whose type the project does not declare (such as raw module addresses like `Local:1:I.Data`) are refused at runtime: wire the simulation's `SIM_` tag instead.
 

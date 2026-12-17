@@ -22,8 +22,8 @@ logicly echo start echo
 Requires a Windows engine with FactoryTalk Logix Echo and its SDK. See [Echo controllers](Echo-controllers) for workflows and recovery details.
 
 - **`list` & `create`:** `list` shows free adapter addresses, slots, controller modes (including emulator errors and `low fidelity`), and loaded projects. `create` requires a free adapter address and slot (inheriting the adapter's netmask unless `--netmask` is given), registers the target locally in `.logicly/state/targets.json` (use `--shared` for committed `.logicly/targets.json`; reported in JSON `registry`), appends a connected Studio engine to `via` if the Echo host lacks Studio, and pairs the target with the new controller.
-- **`remove`:** Deletes the controller, unregisters the target, drops its pairing for that controller (keeping any pairing to another controller), and removes empty chassis. Refused during active runs, sessions, or downloads.
-- **`snapshot`:** Saves/restores logic, data, time, and execution state for a single controller. Saving restarts the controller and is refused while paused; restore restarts it on PC time. Save, restore, and delete are refused during a test run or lockstep session.
+- **`remove`:** Deletes the controller, unregisters the target, drops its pairing for that controller (keeping any pairing to another controller), and removes empty chassis. Refused during active runs, sessions, or downloads. Snapshots block removal unless you pass `--with-snapshots` to delete them too. A shared snapshot always blocks removal.
+- **`snapshot`:** Saves/restores logic, data, time, and execution state for a single controller. Saving restarts the controller and is refused while paused; restore restarts it on PC time. Save, restore, and delete through a target are refused during a test run or lockstep session. Use `snapshot list --orphans` and `snapshot delete --orphan <name>` for snapshots whose controllers are all gone.
 - **Clock (`clock`, `pause`, `step`, `resume`):** `clock` is read-only; `step` requires a paused controller; `resume` returns to PC time. Manual clock controls are refused during a test run or lockstep session.
 - **Power & key (`stop`, `start`, `key`):** `stop` and `key` are refused while paused, and `key` while off; all three are refused during a test run or lockstep session. A controller left off for minutes may lose its program in Echo (restore a snapshot or download again). Setting `key` to `run` or `program` blocks mode changes and downloads until returned to `remote`.
 
@@ -89,6 +89,12 @@ Delete a target's Echo controller, the target, and its chassis once empty
 | Name       | Description                                      |
 | ---------- | ------------------------------------------------ |
 | `<TARGET>` | The registered target whose Echo controller goes |
+
+### Options
+
+| Name               | Description                                                                      |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `--with-snapshots` | Also delete this controller's snapshots. Shared snapshots always prevent removal |
 
 ## echo list
 
@@ -214,12 +220,12 @@ Save, restore, list and delete snapshots of a target's Echo controller
 
 ### Commands
 
-| Name                                | Description                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| [`save`](#echo-snapshot-save)       | Save the whole state of a target's Echo controller as a named snapshot   |
-| [`restore`](#echo-snapshot-restore) | Restore a snapshot onto a target's Echo controller, back on the PC clock |
-| [`list`](#echo-snapshot-list)       | List the snapshots of a target's Echo controller                         |
-| [`delete`](#echo-snapshot-delete)   | Delete a snapshot of a target's Echo controller                          |
+| Name                                | Description                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| [`save`](#echo-snapshot-save)       | Save the whole state of a target's Echo controller as a named snapshot           |
+| [`restore`](#echo-snapshot-restore) | Restore a snapshot onto a target's Echo controller, back on the PC clock         |
+| [`list`](#echo-snapshot-list)       | List a controller's snapshots or the Echo box's orphan snapshots                 |
+| [`delete`](#echo-snapshot-delete)   | Delete a snapshot through its controller, or by name if every controller is gone |
 
 ## echo snapshot save
 
@@ -254,30 +260,44 @@ Restore a snapshot onto a target's Echo controller, back on the PC clock
 ## echo snapshot list
 
 ```text
-logicly echo snapshot list [OPTIONS] <TARGET>
+logicly echo snapshot list [OPTIONS] [TARGET]
 ```
 
-List the snapshots of a target's Echo controller
+List a controller's snapshots or the Echo box's orphan snapshots
 
 ### Arguments
 
 | Name       | Description                                       |
 | ---------- | ------------------------------------------------- |
-| `<TARGET>` | The registered target whose Echo controller it is |
+| `[TARGET]` | The registered target whose Echo controller it is |
+
+### Options
+
+| Name             | Description                                                     |
+| ---------------- | --------------------------------------------------------------- |
+| `--orphans`      | List snapshots whose controllers are all gone from the Echo box |
+| `--via <ENGINE>` | The Echo box to check for orphans (local or an agent name)      |
 
 ## echo snapshot delete
 
 ```text
-logicly echo snapshot delete [OPTIONS] <TARGET> <NAME>
+logicly echo snapshot delete [OPTIONS] [TARGET] [NAME]
 ```
 
-Delete a snapshot of a target's Echo controller
+Delete a snapshot through its controller, or by name if every controller is gone
 
 ### Arguments
 
-| Name       | Description                                                                            |
-| ---------- | -------------------------------------------------------------------------------------- |
-| `<TARGET>` | The registered target whose Echo controller it is                                      |
-| `<NAME>`   | The snapshot's name: at most 40 characters, and for a save not already on the Echo box |
+| Name       | Description                                       |
+| ---------- | ------------------------------------------------- |
+| `[TARGET]` | The registered target whose Echo controller it is |
+| `[NAME]`   | The name of the target's snapshot                 |
+
+### Options
+
+| Name              | Description                                                                 |
+| ----------------- | --------------------------------------------------------------------------- |
+| `--orphan <NAME>` | Delete this snapshot only if none of its controllers remain on the Echo box |
+| `--via <ENGINE>`  | The Echo box (local or an agent name). Required if any agent is enrolled    |
 
 [All commands and common options](Command-reference) · [Troubleshooting](Troubleshooting)

@@ -23,7 +23,7 @@ logicly test trace <run-id> --tag Motor.Sts.Running --from 2s --to 5s
 
 ### Trace JSON
 
-`trace` exits `2` when a trace cannot be read (missing, damaged, or missing a requested `--tag`) and `0` even for cut, stopped, or unclosed traces (reporting that in `ended` and `cut`). Values appear directly, as `{value, quality, reason}` on read issues, or `{nonFinite}` (`nan`, `inf`, `-inf`). If all cases passed and no case is named, `--json` returns `{run, case: null, running, cases}`. Otherwise:
+`trace` exits `2` when a trace cannot be read (missing, damaged, or missing a requested `--tag`) and `0` even for cut, stopped, or unclosed traces (reporting that in `ended` and `cut`). Values appear directly, as `{value, quality, reason}` on read issues, as `{integer}` with decimal text at or beyond ±2^53 for integer tags, or as `{nonFinite}` (`nan`, `inf`, `-inf`). If all cases passed and no case is named, `--json` returns `{run, case: null, running, cases}`. Otherwise:
 
 | Field                 | What                                                                                                                                         |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |

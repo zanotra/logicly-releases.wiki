@@ -11,7 +11,7 @@ Do not turn an exception into a successful test or assume that every failed oper
 | `SaveFailed`         | `report`, `message`               | Inspect `writtenFiles`, `removedFiles` and `unwrittenFiles`; save may be partial                 |
 | `DaemonUnavailable`  | Message                           | Check daemon URL, release and connectivity                                                       |
 | `HoldLost`           | `reason`                          | Stop using that hold; the engine session ended it                                                |
-| `OutcomeUnknown`     | `tags`, `reason`                  | Read actual values; the sent write may have landed                                               |
+| `OutcomeUnknown`     | `tags`, `reason`, `report`        | Inspect the report if available and read the unconfirmed tags before deciding whether to retry   |
 | `ExpectationFailed`  | `tag`, `condition`, `lastReading` | Read the settling sample and expected window                                                     |
 | `ReadingUnavailable` | `tag`, `quality`, `reason`        | Strict value access found no current good reading; fix the input instead of treating it as false |
 | `WriteFailed`        | `report`, `code`, `message`       | A confirmed batch has failed tags; inspect every ordered outcome, including successful writes    |
@@ -23,7 +23,7 @@ Do not turn an exception into a successful test or assume that every failed oper
 import logicly
 
 try:
-    with logicly.project.transform("Conveyor", dryRun=True) as tree:
+    with logicly.project.transform("plc/Conveyor", dryRun=True) as tree:
         logicly.project.renameTag(tree, "LineRunning", "ConveyorRunning", scope="controller")
 except logicly.errors.ValidationFailed as error:
     for finding in error.report.findings:
@@ -40,6 +40,7 @@ The exception is re-raised so the script retains a failing exit status.
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | References            | `no_such_routine`, `not_ladder`, `aoi_edit`, `removed_rung`, `not_a_rung`, `protected`, `no_such_instruction`                          |
 | Declarations          | `no_such_scope`, `no_such_tag`, `ambiguous_name`, `duplicate_tag`, `invalid_name`, `shadowed_name`, `alias`, `in_use`, `invalid_value` |
+| Safety content        | `sealed`                                                                                                                               |
 | Files and lifecycle   | `file_in_the_way`, `finished`, `broken`, `tree`                                                                                        |
 | Workspace and target  | `bad_ref`, `no_such_workspace`, `no_workspace`                                                                                         |
 | Engine and connection | `engine_unavailable`, `engine_lost`, `target_unreachable`, `controller_busy`                                                           |
@@ -47,13 +48,16 @@ The exception is re-raised so the script retains a failing exit status.
 | Live values           | `tag_unreadable`, `tag_unwritable`, `bad_value`                                                                                        |
 
 The exact message names the failed object and reason. Additional daemon and engine codes can pass through unchanged.
+`sealed` means the operation would change [safety content of a safety-locked or signed controller](Python-project-reference#safety-content-on-a-sealed-controller): the message names that content and how the controller is sealed.
 A transform operation refused before mutation leaves its current in-memory state intact, except `broken`, which abandons saving after a partial in-memory failure.
 
 A controller-wide gate refusal changes nothing. A confirmed batch with failed tags raises `WriteFailed`,
 not `Refused`. Its report retains successful `TagWrite` and failed `TagWriteFailure` records in order;
 `code` is the first failure code. The batch is not atomic and successful writes are not rolled back.
-`OutcomeUnknown` is different: the write was sent, but no confirmation arrived.
-Neither condition should trigger an automatic blind retry.
+For `OutcomeUnknown`, `tags` lists only the unconfirmed writes. A controller timeout includes
+the whole `WriteReport`, including confirmed values and any hardware audit path. If the engine
+answer was lost, `report` is `None` and every requested write is uncertain.
+The controller may apply the write later. Never retry a batch automatically.
 
 Workspace cleanup attempts every owned hold and watch. Cleanup failures and any body failure are
 retained together in an exception group. A write interrupted with Ctrl+C keeps its confirmed failure

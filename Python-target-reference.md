@@ -86,7 +86,10 @@ The Python `expect` interface takes a literal comparison value; YAML also suppor
 A gate refusal prevents the entire write and raises `Refused`. A confirmed batch with failed tags raises
 `WriteFailed`, retaining every success and failure in `error.report.writes` in native order.
 Its `code` is the first failure code; it is not a `Refused` and does not imply rollback or an atomic batch.
-`OutcomeUnknown` means a sent write was not confirmed. Read the affected tags before deciding to retry.
+A sent write without confirmation raises `OutcomeUnknown`. On a controller timeout,
+`error.report` holds the whole `WriteReport` and `error.tags` names only the unconfirmed writes.
+If no report came back, `error.report` is `None` and `error.tags` names every requested tag.
+The controller may still apply a write. Read the affected tags before deciding to retry.
 
 ## Watches and frames
 

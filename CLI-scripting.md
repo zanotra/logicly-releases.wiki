@@ -6,13 +6,13 @@ Run your automation scripts with scripting, which also runs models and transform
 
 ```sh
 logicly scripting status
-logicly scripting run rename_tag.py Conveyor
+logicly scripting run rename_tag.py plc/Conveyor
 logicly scripting run -c "import logicly; print(logicly.__all__)"
 ```
 
 ## What to know
 
-The rename example runs from the workspace containing the imported Conveyor tree and the [downloaded script](Examples). It defaults to a dry run.
+The rename example runs from the root of a workspace holding Conveyor in `plc/Conveyor/` and the [downloaded script](Examples). It defaults to a dry run.
 
 Logicly prepares scripting by itself: the daemon does it as it starts after an install or an update. It installs this release's Python interpreter and the Logicly SDK, nothing else, from the kit the installation carries, and downloads nothing. A test run, a session or a script's hold on a target started meanwhile waits for it.
 

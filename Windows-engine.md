@@ -98,7 +98,8 @@ Installation asks for that account's password interactively.
 The engine takes its daemon's release from that daemon, whether the service or the task runs it. Beside the daemon, `logicly agent upgrade studio` upgrades it to the daemon's release, and `logicly upgrade --carry studio` upgrades the daemon and then the engine with it.
 When the two are on different releases, `logicly agent list` and `logicly status` say which is older and the command that brings them level.
 
-`logicly upgrade` on the Windows computer replaces its CLI and leaves the engine on its release, saying which that is.
+`logicly upgrade` on the Windows computer replaces a separately installed CLI and reports the agent's release.
+The CLI in the agent's directory refuses `logicly upgrade` because the upgrade would overwrite the agent's engine.
 To move the engine to the CLI's release from there, once the daemon is on that release, run `logicly agent install` in an elevated Windows terminal.
 It stops the engine, puts the new engine and its PLC library (`plctag.dll`) in place, and starts it again, under the service or the task, if it was running.
 The new engine has 90 seconds to report itself connected; otherwise the previous engine is put back and started, and the command says so.

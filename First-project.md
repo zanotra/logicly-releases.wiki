@@ -34,8 +34,8 @@ Paths entered in the viewer refer to the daemon computer, which may differ from 
 
 ## 3. Import the L5X
 
-A new workspace goes straight on to **Add a project**. Under **This computer**, choose **Choose an L5X or ACD**, select `Conveyor.L5X`, then choose **Explode**.
-The app calls this operation **Explode**: one export becomes a folder of editable files.
+A new workspace goes straight on to **Add a project**. Under **This computer**, choose **Choose an L5X or ACD**, select `Conveyor.L5X`, then choose **Create project**.
+Logicly writes the editable files to `plc/Conveyor/` in your workspace.
 
 ![The Add a project dialog with the Conveyor L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/import-project.png)
 

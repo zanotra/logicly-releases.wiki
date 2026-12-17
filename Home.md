@@ -59,7 +59,7 @@ Import a project, review its ladder, check changes and test behavior on an emula
 You can keep the viewer on macOS or Linux and connect a [Windows engine](Windows-engine) for Studio and Echo operations.
 Logicly does not include Rockwell software or licenses.
 
-This guide covers **Logicly 0.24.0**. Screenshots show that release running generic examples.
+This guide covers **Logicly 0.25.0**. Screenshots show that release running generic examples.
 Use `logicly --version` to check your installation.
 
 [Download Logicly](https://github.com/zanotra/logicly-releases/releases/latest) · [Report a problem](https://github.com/zanotra/logicly-releases/issues)

@@ -68,11 +68,13 @@ That changes the viewer location, not the online state.
 ## Pins, notes and images
 
 Pins are shared by the workspace and survive restarts.
+If a pin is unconfirmed, check **Pins** before trying again. A lost response can follow a saved pin. In the inspector, the draft stays beside the failed pin. Expand **Details** for the reason.
 Logicly regenerates `.logicly/context.md` when pins change. Do not edit that file directly.
 A missing object is marked **Gone** so the note remains visible.
 
 Use **Copy as context** for a one-time chat message.
 Use **Annotate** to mark a screenshot and save or copy the PNG.
+An agent can draw rungs itself, with no viewer open: `logicly rung MainProgram/Main:4 --render rung.png` draws a rung, `--rungs 2-6` picks rungs of a routine, and `logicly changes MainProgram/Main --render changes.png` draws what changed.
 For a removed rung, pin its baseline row in Changes. The pin keeps the original commit and text.
 
 ## Controller work

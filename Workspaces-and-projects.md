@@ -4,7 +4,8 @@ A **workspace** is a folder containing your projects, tests, and target registra
 
 ```text
 plant/
-  Conveyor/
+  plc/
+    Conveyor/
   .logicly/
   tests/
     specs/
@@ -16,14 +17,15 @@ plant/
 
 ## Add a workspace
 
-Choose **Add a workspace** in the viewer (or the header workspace switcher), pick a folder, and click **Add workspace**. Or from a terminal:
+Choose **Add a workspace** in the viewer (or the header workspace switcher), pick a folder, check the path above the folder list, and click **Add workspace**. Or from a terminal:
 
 ```sh
 logicly workspace add ./plant --name plant
 ```
 
 - Missing folders are created; existing files are untouched. If neither `tests/specs/` nor `specs/` exists, Logicly creates `tests/specs/` as the default spec root (other folders are created as needed and referenced by path in `logicly.yaml` or specs).
-- Do not nest workspaces. The daemon remembers workspaces across restarts (disconnected drives show **Unavailable** until their path returns).
+- The daemon refuses a folder inside a held workspace or containing one. Git worktrees of the same workspace are checkouts, even inside the workspace.
+- The daemon remembers workspaces across restarts (disconnected drives show **Unavailable** until their path returns).
 
 ## Work in a git worktree
 
@@ -37,13 +39,17 @@ logicly validate
 
 - Each checkout keeps its own changes, baseline, pins, runs, and history, using the targets committed on its branch. Switch checkouts from the workspace list or the project header menu.
 - Checkouts load on demand and unload after 15 minutes idle. Removing the worktree with `git worktree remove` removes the checkout automatically.
-- Running a command in a worktree before its main repo is registered adds the main worktree as the workspace and registers the worktree as its checkout.
+- When the main worktree has a register, running a command in another worktree can add the main one and use the other as its checkout. If an inner worktree was registered first on its own, [adding the outer workspace](CLI-workspace#what-to-know) makes the inner one a checkout.
 
 ## Add another project
 
-![The plant workspace with Conveyor and two derived projects under unit-bench, each drawn with the derived icon. All is chosen beside Add a workspace.](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
+![The plant workspace with Conveyor and two derived projects under unit-bench, each drawn with the derived icon. All projects is selected beside Add a workspace.](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/workspaces.png)
 
-Click **+** on a workspace header (or **Add a project** in the project menu), choose **Explode a file**, pick an L5X or ACD from **This computer** or **The server**, optionally change the target folder under **Into** (defaults to the controller name), and click **Explode**.
+Choose **Add a project** on the workspace row or in the project menu, choose **Import an L5X or ACD**, pick an L5X or ACD from **This computer** or **The server**, use **Change folder** under **Into** to override the default `plc/<project>` folder if needed, and click **Create project**.
+
+If the project already exists, **Review replacement** takes the place of **Create project**. Review opens a separate confirmation for the file you tried and the registered project folder. Changing the file or destination hides the offer and lets you try **Create project** again.
+
+In **Add a workspace**, enter a unique **Name** without `@`. Logicly reserves that character for checkouts. If the folder name contains it, type a name instead of accepting the default.
 
 ![Add a project with The server's browser open on a folder of L5X exports, MotorBench.L5X selected](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/add-project-server.png)
 
@@ -53,7 +59,9 @@ Or from the workspace folder:
 logicly explode /path/to/Mixer.L5X
 ```
 
-- Destinations must be empty (import never merges). Give each project a distinct controller name; importing an existing controller name into another folder repoints the registration with a warning.
+- Logicly creates `plc/Mixer/` under the workspace root, even when you run the command from a subfolder. Use `git log -- plc/` or `git diff main -- plc/` to review all imported projects together.
+- The destination must be absent or empty. Use `--dest <dir>` to choose another path relative to your current directory or give an absolute path.
+- Existing projects stay where they are. Use `--replace` to update a registered tree in place. Choosing a different destination explicitly repoints the registration with a warning.
 - If the daemon cannot watch the new folder (for example, Linux inotify limits), the project still registers as **Not watched** and retries automatically.
 
 ## Start a new project
@@ -69,7 +77,7 @@ logicly project processors --revision 36
 logicly project new Line1 --processor 1756-L85E --revision 36
 ```
 
-Studio saves the project as `<name>.L5X` and Logicly explodes it into the workspace.
+Studio saves the project as `<name>.L5X` and Logicly explodes it into `plc/<name>/` by default.
 
 ## Projects built from others
 
@@ -106,16 +114,18 @@ logicly project list
 
 ```text
 NAME              KIND       TREE
-Conveyor          source     Conveyor
+Conveyor          source     plc/Conveyor
   ConveyorSim     derived    .logicly/derived/ConveyorSim/tree
   Conveyor38      derived    v38/Conveyor38
-Mixer             source     Mixer
+Mixer             source     plc/Mixer
 unit-bench        generated
   PumpBench       derived    build/unit/PumpBench
     PumpBenchSim  derived    .logicly/derived/PumpBenchSim/tree
 ```
 
-Pass `--sources` to list source projects alone. In the viewer, derived projects display a copy icon; toggle **Sources** / **All** (or **Show derived projects** in the project menu / **Settings > Appearance**) to hide or show them (hidden projects can still be opened by name and checked).
+Pass `--sources` to list source projects alone. When a workspace has derived projects, choose **Sources only** or **All projects** in the viewer. You can also toggle **Show derived projects** in the project menu or **Settings > Appearance**. You can still open hidden projects by name and check them.
+
+The project menu lists the current checkout’s projects and highlights the open one, even when hidden by the filter. A copy icon marks a derived project. If its tree fails to load, the icon turns amber and the menu shows **Unreadable**.
 
 ## Replace a project with a newer backup
 
@@ -145,7 +155,7 @@ CLI commands resolve the project in this order:
 3. The only registered project in the workspace.
 
 ```sh
-cd plant/Conveyor && logicly validate
+cd plant/plc/Conveyor && logicly validate
 # or from anywhere in the workspace:
 logicly validate --project Conveyor
 ```

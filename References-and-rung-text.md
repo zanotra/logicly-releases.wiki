@@ -58,10 +58,12 @@ The project's `TREE.md` explains its file conventions.
 ## Export a drawing
 
 ```sh
-logicly rung MainProgram/Main:0 --render rung.svg
+logicly rung MainProgram/Main:0 --render rung.png
+logicly rung MainProgram/Main --rungs 0-3 --render rungs.png
+logicly changes MainProgram/Main --render changes.png
 ```
 
-This writes SVG for one rung.
-For a PNG of the current view, use **Annotate** in the viewer and save the image.
+These draw rungs as the ladder draws them, to a PNG or an SVG file, without the viewer.
+To mark up what is on screen, use **Annotate** in the viewer and save the image.
 
 [Rung commands](CLI-rung) · [Browse a project](Browse-a-project)

@@ -167,9 +167,17 @@ tests/parts/turntable.yaml:25 parts.turntable.bodies.0.shape.block.size.2: error
 Validation enforces:
 
 - Valid arithmetic, positive sizes/times/forces, parameter bounds, and 10 km world bounds.
+- A `nose` smaller than half the straight strip's shortest dimension. Measure length along the slope.
+- Eye beams at most 10 km long, even when both ends are within the world bounds.
 - Declared signal directions with no unused or colliding signals.
 - Non-overlapping bodies at rest and across swept strokes, unobstructed surfaces, valid eye beams across the part, and side feeds matching where turned surfaces carry.
 - File bounds: up to 64 definition files (256 KiB each), 256 definitions total.
+
+Review each finding, including those on the same line. A deck with an oversized nose can also overlap its base. The reader can check clearances and how far a stroke reaches even if its timing is invalid. If a nose is invalid, the reader can still flag a body centre beyond the 10 km limit. Correct the nose and recheck the full outline. A zero height can still leave findings about friction, timing or drive direction.
+
+The reader checks how far each cycle pose reaches even if a key is out of order. Correct the `at` values and recheck the turns, including the return to the first key.
+
+A strip of zero width can still have a nose too large for its height. A sensor zone with no length can still extend past a side edge. After correcting the dimensions, run `logicly harness check` again to check clearances. If a forced stroke reports no movement, check that its displacement expression puts the far end at a different position.
 
 Generate a workspace-specific JSON schema (merging stock kinds and your custom parts) for editor completion and commit it alongside your definitions:
 

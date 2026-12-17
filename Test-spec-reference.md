@@ -159,6 +159,11 @@ Ordering still requires numbers. `eq: Predicted` compares literal text, not a ta
 | REAL    | `85.0`                    |
 | STRING  | `"Small batch"`           |
 
+For a LINT, ULINT or LWORD at or beyond ±2^53, quote the decimal digits in a `set` or equality check,
+for example `Count: "9007199254740993"`. A bare number can round in YAML.
+Run and session records and trace JSON report that reading as `{"integer":"9007199254740993"}`.
+A STRING of digits stays a string.
+
 ### NaN and infinity
 
 A failed analog input reads NaN, and a runaway calculation reaches infinity.
@@ -340,7 +345,9 @@ steps:
   before the next step, on each controller of a system as a model's tick writes it.
 - A `set` of a word and an action that writes one bit of it land in the order the steps run: the
   later write wins for that bit, and the other bits keep what the earlier one wrote.
-- A refused action, or one that throws, is the case's error.
+- If the model raises [`ActionRefused`](Python-model-reference#actions), the case ends with
+  `error` and its reason. Later cases still run unless `--fail-fast` is set. An unexpected
+  exception faults the model and stops the run.
 - Models run only on Echo, so a spec with a `do` step runs only there.
 
 The report shows the step as `do jam (station=4)`.
@@ -375,6 +382,8 @@ steps:
 `restore: true` is the default, including on a failed or cancelled case.
 Supported Echo runs restore their starting snapshot, including program state changed by logic.
 Other targets restore only the tags the spec set. Model writes and physical effects are not undone.
+If a controller write times out, the case records `outcome_unknown` and still tries to restore
+the tag. The controller may apply the write later. Read the affected tags before acting.
 `restore: false` skips case restoration; clock and run shutdown cleanup still apply.
 Read the restore and cleanup outcomes in the result.
 
@@ -405,10 +414,17 @@ Each step has a pass or fail, is in the report and the run record with the mode 
 answered in, and, for a download, the revision it loaded. The case's snapshot restore puts the mode,
 the program and every value back afterwards, so such a spec cannot say `restore: false`.
 
+If Echo cannot apply the snapshot, the load journal records the download the
+controller kept. If Echo restores the snapshot but cannot return to co-simulation,
+the run stops and the original program is back. The journal keeps its prior load.
+If Echo is still restoring, the run stops before the next case and reports the
+program as unconfirmed. The temporary download stays out of the load journal.
+Check the controller before relying on a previous load record.
+
 ### A plant across a restart
 
 - **Case clock vs. controller clock:** `power: cycle` and `download` add no case time (the plant stands still while Echo restarts; `mode` steps tick models normally during key-turn pauses). After a restart, the controller's internal clock runs on PC wall time rather than the case clock.
-- **What survives a `power: cycle`:** Echo runs unstepped on static inputs while restarting, and does **not** guarantee program tag retention: in testing (50 cycles on Echo), most cycles returned in ~2 to 5 s keeping tag values, while ~14% took ~14 s and reverted all tags to starting values. After a power cycle, assert only model-owned tags or values the program recomputes from them.
+- **What survives a `power: cycle`:** Echo runs unstepped on static inputs while restarting, and does **not** guarantee program tag retention. A tag can return to the value in the case's snapshot or, after repeated cycles, the value at the previous startup. Either may differ from the project default. Restart time cannot tell you which values survived. After a power cycle, assert only model-owned tags or values the program recomputes from them.
 - **Model-owned rewrites:** After `mode`, `power`, or `download`, each model automatically rewrites its owned tags (and runs any `restarted` hook) before the step completes; non-owned tags, program state, and earlier spec `set`s are not restored (use a model `@action` to persist state across restarts). Attended `drives` tags are left to the operator. Any failed restart read or rewrite ends the case as `error`. See [Restarts](Python-model-reference#restarts).
 - **Download checks:** The run verifies the download project before starting (validating it and refusing unregistered projects); `logicly test validate` flags a `download` missing a preceding `mode: program`.
 

@@ -112,7 +112,7 @@ logicly upgrade
 ```
 
 - Upgrades refuse to interrupt active work and restart a daemon they stopped (when upgrading from pre-0.22 to 0.22+ on macOS/Linux, stop the old daemon first; see [Per-user locations](Files-and-configuration#per-user-locations)).
-- Keep the server, CLI, and Windows engines on the same release: use **Update to** in [Targets](Targets#an-engine-on-another-release) or **Settings > Engines**, or run `logicly agent upgrade <name>` / `logicly upgrade --carry <name>`. Running `logicly upgrade` on a Windows engine box updates only its CLI; the engine service takes updates from its server.
+- Keep the server, CLI, and Windows engines on the same release: use **Update to** in [Targets](Targets#an-engine-on-another-release) or **Settings > Engines**, or run `logicly agent upgrade <name>` / `logicly upgrade --carry <name>`. On a Windows engine box, `logicly upgrade` updates only a separately installed CLI. The CLI in the engine service directory refuses it.
 
 **Automatic checks and installs** (off by default; servers install after 5 minutes idle, desktop apps install on quit when idle):
 

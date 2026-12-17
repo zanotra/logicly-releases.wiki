@@ -32,8 +32,9 @@ A session holds its target(s) and plays the harness's models interactively; its 
 | Other emulators                                                                      | Wall clock (1x)                                                                                            | As found (`--as-found` required if harness declares a start state)                    | Refuses `speed`, `pause`, `resume`, `reset`, `record`                                                              |
 
 - **Lockstep pacing:** If the controller and plant cannot keep the requested speed, the session runs as fast as possible and prints `Reached <x> of <asked>`, then `Back at <asked>` when caught up. A stalling step (such as `expect` polling) is forgiven rather than caught up in a burst.
+- **Wall-clock tag reads** can take about 15 s to time out if a controller stops answering. Models wait for the first controller's poll. If another controller stalls, models can keep ticking with its last readings until the failed poll returns. A short outage can pass without a warning.
 - **Wall-clock pauses and recovery:** If a controller stops answering or leaves Run mode (Program/faulted), models stand still and `session list` shows `running; <controller> not answering` or `not running its logic`. The segment record keeps the **latest 8 pauses** (plus a dropped count). After contact loss, the daemon retries at 1 s, then every 5 s for one minute, then every 30 s (if models read no tags, loss is detected after 3 unanswered probes, ~17 s). When contact or Run mode returns, each model gets a [restart turn](Python-model-reference#restarts) that rewrites its owned tags. Controller mode is checked every 10 polls.
-- **Wall-clock startup fault:** If the first controller produces no poll within 10 s (or models never tick because it is not running), the session faults before becoming ready.
+- **Wall-clock startup fault:** Models wait for every controller to finish a poll covering the requested model tags, then tick on the first controller's polls. If polling or a controller's state prevents the first tick for 10 s, the session faults before becoming ready.
 
 ### Prompt and scripts
 
@@ -48,14 +49,22 @@ Once ready, the prompt accepts one step per line:
 
 - **Active holds:** Interactive `logicly tag write` and viewer writes are allowed (in lockstep the session dispatches them on the next tick as outside `set` steps; writes during start, reset, or stop are refused). Test runs, other sessions, downloads, and (in lockstep) mode changes or Echo commands are refused while held.
 - **Automation (`start` / `send` / `stop`):** `session start` prints the session ID once ready and leaves it running (stopping it if stdout closes before printing). `session send` accepts `--json` before or after the step words.
-- **Stop timeouts & cleanup:** `session stop` waits for the daemon to finish cleanup (up to 10 s for an active step, 2 min for engine cancel, 2 min per Echo target; if Echo is still restoring after 75 s, the session ends with `left` populated and the controller stays `controller_busy` until Echo finishes, up to 10 min). Losing the engine link or running `logicly stop` ends the session faulted and records the segment; a daemon crash drops the active segment (see [Troubleshooting](Troubleshooting#a-session-ended-when-the-daemon-died)).
+- When any client stops a session, the prompt stops accepting steps and reports any queued lines it drops. A stop from another client that cuts a step or drops a queued line gives exit code `2`, even if you press Ctrl+C during cleanup.
+- While cleanup waits, the prompt and `session follow` print `Stopping: waits for <what>` (`stopping` with `waiting` in JSON). `session list` shows the outcome once the targets are released, even if the last trace is still closing. In lockstep, `segmentEnded` waits for Echo cleanup. If the daemon stops during cleanup, the segment and session both report `faulted`.
+- If the final journal write fails, the prompt and Plant view report the error. A provisional record from before Echo cleanup may still contain the steps.
+- A failed cancellation during Echo snapshot setup or restore names the request and the affected controller address, including in a system with several targets.
+- If the engine link drops during cleanup of a system, `left` names the targets where Echo confirmed the end and those still unconfirmed. It also says which engine handles recovery.
+- **Stop timeouts & cleanup:** `session stop` waits for the daemon to finish cleanup (up to 10 s for an active step, at once for a lockstep segment that is not ready yet, 2 min for engine cancel, 2 min per Echo target; if Echo is still restoring after 75 s, the session ends with `left` populated and the controller stays `controller_busy` until Echo finishes, up to 10 min). Losing the engine link or running `logicly stop` ends the session faulted and records the segment; a daemon crash drops the active segment (see [Troubleshooting](Troubleshooting#a-session-ended-when-the-daemon-died)).
 
 ### Recording and drafting
 
 - `record` drafts the current segment from its start into a v2 spec when `record stop`, `reset`, `stop`, or a fault ends recording; see [Record a session into a spec](Plant-models#record-a-session-into-a-spec).
-- `session send <id> reset` and `session stop` print the resulting `record stop` line (second JSON line for `send`; `recordStop` field for `stop`) and exit `2` if the draft was not written.
-- `session draft` regenerates a draft from the journal offline once the segment ends (using the latest recording, the recording matching `--to`, or the full segment if none was recorded). It refuses to overwrite an existing file and journals the written path back to the session record.
-- Values beyond 2^53 (`LINT`/`ULINT`) are flagged in `rounded`; marks or outside writes occurring inside a running `use`, action, or `expect` record `inside` (`kind`, `atMs`) and appear as comments in the draft.
+- `session send <id> reset` and `session stop` print the resulting `record stop` line (second JSON line for `send`; `recordStop` field for `stop`) and exit `2` if the draft was not written. If the journal lacks the final segment, `session stop` reports which segment is missing and exits `2` after confirming the stop.
+- `session draft` regenerates a draft from the journal offline once the segment ends (using the latest recording, the recording matching `--to`, or the full segment if none was recorded). It refuses to overwrite an existing file and journals the written path back to that recording. The Plant view shows the new path even when you chose a different destination.
+- In lockstep, an outside write must address the same controller slot. Writes refused at the gate or during validation leave no step. A write that might have landed still appears as an error. Drafts preserve literal dollar signs in strings.
+- Send each JSON key only once in a step. The prompt and `session send` also refuse duplicate keys inside a JSON assignment such as `Count={"gt":10,"gt":20}`.
+- Marks and outside writes keep all 64 integer bits. Drafts quote decimal digits at or beyond ±2^53, for example `Count: "9007199254740993"`. Older records that flagged a tag in `rounded` leave a comment in the draft.
+- Marks or outside writes occurring inside a running `use`, action, or `expect` record `inside` (`kind`, `atMs`) and appear as comments in the draft.
 
 ### Exit codes
 
@@ -67,31 +76,31 @@ The prompt, piped scripts, and `session send` share these exit codes (stderr's l
 | `1`   | An `expect` was not met                                                                                           |
 | `2`   | A step failed or was refused/dropped by another client; a draft failed to write (including on `stop`); or faulted |
 | `130` | Ctrl+C during `session start` (stops the session), or a second Ctrl+C (exits without waiting; use `follow`)       |
-| `141` | `session start` stdout closed before the session ID was printed (stops the session)                               |
+| `141` | Stdout closed at the prompt or before `session start` printed the ID. The command stops its session.              |
 
 ### JSON output
 
 With `--json`, the prompt and `follow` emit one NDJSON object per line keyed by `event`:
 
-| `event`         | Fields                                                                                                                           |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `started`       | `id`, `target`, `controllers`, `models`, `clock`, `speed`, `start`                                                               |
-| `ready`         | `segment`, `from` (`start` or `reset`), `linksUnwaited`                                                                          |
-| `step`          | `record` (same shape as `session send --json`)                                                                                   |
-| `pace`          | `asked`, `reached`                                                                                                               |
-| `watched`       | `t`, `values` (`{tag, value}` or `{tag, unread}`)                                                                                |
-| `log`           | `model`, `t`, `text`                                                                                                             |
-| `overrun`       | `model`, `t`, `ms`                                                                                                               |
-| `modelsWaiting` | `tick`, `models`, `waitedMs`                                                                                                     |
-| `still`         | `controller`, `since`, `t`, `cause` (`notAnswering`, `notRunning`, `unknown`), `reason`                                          |
-| `moving`        | `controller`, `t`                                                                                                                |
-| `stopping`      | `waiting`                                                                                                                        |
-| `segmentEnded`  | `segment`, `ended` (`reset`, `stopped`, `faulted`), `unrecorded`                                                                 |
-| `traceLacks`    | `segment`, `lacks`                                                                                                               |
-| `ended`         | `state`, `fault` (`model`, `message`, `stack`), `left`                                                                           |
-| `dropped`       | `count`                                                                                                                          |
-| `historyError`  | `message`                                                                                                                        |
-| `--plant` extra | `world`, `poses`, `plant`, `tags` (added when `--plant` is passed; see [Plant models](Plant-models#play-the-plant-in-a-session)) |
+| `event`         | Fields                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `started`       | `id`, `target`, `controllers`, `models`, `clock`, `speed`, `start`                                                                               |
+| `ready`         | `segment`, `from` (`start` or `reset`), `linksUnwaited` (a system with links on the wall clock with no harness reset, so nothing waits for them) |
+| `step`          | `record` (same shape as `session send --json`)                                                                                                   |
+| `pace`          | `asked`, `reached`                                                                                                                               |
+| `watched`       | `t`, `values` (`{tag, value}` or `{tag, unread}`)                                                                                                |
+| `log`           | `model`, `t`, `text`                                                                                                                             |
+| `overrun`       | `model`, `t`, `ms`                                                                                                                               |
+| `modelsWaiting` | `tick`, `models`, `waitedMs`                                                                                                                     |
+| `still`         | `controller`, `since`, `t`, `cause` (`notAnswering`, `notRunning`, `unknown`), `reason`                                                          |
+| `moving`        | `controller`, `t`                                                                                                                                |
+| `stopping`      | `waiting`                                                                                                                                        |
+| `segmentEnded`  | `segment`, `ended` (`reset`, `stopped`, `faulted`), `unrecorded`                                                                                 |
+| `traceLacks`    | `segment`, `lacks`                                                                                                                               |
+| `ended`         | `state`, `fault` (`model`, `message`, `stack`), `left`                                                                                           |
+| `dropped`       | `count`                                                                                                                                          |
+| `historyError`  | `message`                                                                                                                                        |
+| `--plant` extra | `world`, `poses`, `plant`, `tags` (added when `--plant` is passed; see [Plant models](Plant-models#play-the-plant-in-a-session))                 |
 
 Other subcommands with `--json`:
 

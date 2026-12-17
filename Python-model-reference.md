@@ -71,6 +71,7 @@ A wire written to one bit makes the whole word the model's: the line writes ever
 On a controller the line writes each word as its tag's type holds those bits: a SINT with only bit 7 on is -128, a UDINT with only bit 31 on is 2147483648.
 A word a wire reads or writes is an integer of any width, SINT to LINT or their unsigned forms, whose wired bits are below its width, or a BOOL a bit's signal is read or written whole; any other is a `wiring` finding at validate and before a run or a session starts.
 A spec that writes such a word, or a bit of it, is refused at validate and before a run holds anything.
+If the word aliases a rack slot, this also covers the rack image, the slot and its bits.
 A person's write to it under a session while the model runs is not refused: the model writes the word again when the signal next changes.
 
 | `logicly.plant.Line` member  | Meaning                                                                                                    |
@@ -141,6 +142,8 @@ class Chain(logicly.model.Model):
     def feed(self, act, items: int):
         """Load this many more items."""
         remaining = logicly.model.requireValue(act, "SIM_FeedRemaining")
+        if remaining + items > 10:
+            raise logicly.model.ActionRefused("the feeder holds at most 10 items")
         logicly.model.write(act, {"SIM_FeedRemaining": remaining + items})
 
     @logicly.model.action(rate=Choice("off", "steady"))
@@ -156,15 +159,24 @@ assert logicly.bench.requireValue(bench, "SIM_JamOut") == 1 << 4
 assert logicly.bench.requireValue(bench, "SIM_FeedRemaining") == 3
 ```
 
-| `logicly.model` name | Meaning                                                                         |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `action(**bounds)`   | Marks a method as an action; `bounds` gives a parameter a `Range` or a `Choice` |
-| `Range(low, high)`   | The lowest and the highest an `int` or `float` parameter takes, both included   |
-| `Choice(*values)`    | The only values a parameter takes                                               |
+| `logicly.model` name     | Meaning                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `action(**bounds)`       | Marks a method as an action; `bounds` gives a parameter a `Range` or a `Choice` |
+| `ActionRefused(message)` | Decline an action and tell the caller why                                       |
+| `Range(low, high)`       | The lowest and the highest an `int` or `float` parameter takes, both included   |
+| `Choice(*values)`        | The only values a parameter takes                                               |
 
 - **Signature:** `def name(self, act, ...)` taking `act` (`Turn`) followed by required parameters annotated `int`, `float`, `bool`, or `str` (no defaults). Names cannot be `setup`, `tick`, start with `_`, or collide across models in a harness; docstrings appear as button tooltips in Plant view.
 - **Reads (`act`):** Reads the latest poll overlaid with the model's own landed writes (from earlier ticks or actions) at the last tick's timestamp (`deltaSeconds == 0`). Unhealthy/stale readings are never overlaid; reading an unwatched or non-`ok` tag raises a fault.
-- **Writes & timing:** Writes land before the next tick (single-bit writes like `SIM_JamOut.4` modify only that bit). Actions before the first tick are refused; exceptions become `ModelFault`. To update a line immediately inside an action (such as `self.line.remove(item)`), call `self.line.report(act)`.
+- **Writes & timing:** Writes land before the next tick (single-bit writes like `SIM_JamOut.4` modify only that bit). Actions before the first tick are refused. To update a line immediately inside an action (such as `self.line.remove(item)`), call `self.line.report(act)`.
+
+Raise `logicly.model.ActionRefused(message)` inside an action when the plant cannot do what was asked.
+The caller sees the reason. The Plant session keeps running. A spec records an `error` for this case
+and runs the next one unless `--fail-fast` is set. Other exceptions fault the model, as does
+`ActionRefused` raised in `setup`, `tick` or `restarted`.
+
+Check before changing the model or its line. Refusing discards the action's queued tag writes
+and frame. Changes to Python objects, changes already made to the line and log entries remain.
 
 ## Restarts
 
@@ -205,6 +217,7 @@ assert logicly.bench.requireValue(bench, "Panel.LevelLamp") is True
 | Wall-clock [session](CLI-session#clocks-and-startup) | On Run/Program mode change or recovery from contact/read loss | Mode polled every 10 ticks; network gaps trigger a restart turn just like power cycles, rewriting owned tags |
 
 - **Scope & faults:** Only restarted controllers' tags are rewritten; program tags and earlier spec `set`s are not (use a model `@action` to persist state across restarts). Exceptions, refused/unconfirmed writes, deadline overruns, or failed post-restart reads end the case as `error` (or fault a session).
+- **Loss of contact:** If a controller stops answering during a tag read, the poll can take about 15 s to time out. Models wait for the first controller's poll. If another controller stalls, models can keep ticking with its last readings until the failed poll returns. The session can still show `running` without a `still` event. A short outage can pass without a warning.
 - **Wall-clock limits:** Rapid Program-and-back transitions between 10-poll mode checks are missed; external Echo dashboard restarts are unseen in lockstep. See [CLI session](CLI-session#clocks-and-startup) for poll-retry intervals.
 
 ## TagDeclaration
@@ -305,7 +318,7 @@ assert logicly.bench.requireValue(bench, "SIM_MotorFeedback") is True
 
 - Time starts at `0` (`advance(bench, 0)` runs the first tick), rounds to milliseconds, never skips polls, and ignores tag case. Missing watched tags return error-quality readings; after any `ModelFault`, later advances re-raise it.
 - Bit addresses (`SIM_JamOut.4`) read/write against their word's declared `ownedTags` type (default `DINT`, or `BOOL` for whole-tag bit wires); out-of-range bits raise `ValueError` / `ModelFault` (and invalid read wires raise `Refused(code="wiring")` at creation).
-- `restart(bench, lose=..., controllers=...)` adds no time and seeds `lose` into the table before running the restart turn. `act` refuses unknown actions, invalid/missing arguments, or calls before the first tick (`ValueError`).
+- `restart(bench, lose=..., controllers=...)` adds no time and seeds `lose` into the table before running the restart turn. `act` raises `logicly.model.ActionRefused` (a `ValueError`) for an unknown action, invalid or missing arguments, a call before the first tick or a refusal from the action itself. You can catch it and continue using the bench.
 - Runs in process without enforcing the hosted wall-time kill deadline.
 
 ## Controller callback

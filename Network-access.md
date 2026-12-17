@@ -1,7 +1,7 @@
 # Network access
 
 Logicly can serve a browser on the same computer or on another computer.
-The default bind is `0.0.0.0` on port 4680, with authentication required.
+An explicit `logicly start` defaults to `0.0.0.0` on port 4680. Automatic startup by a CLI command or the Python SDK binds only to `127.0.0.1` on that port. Both require authentication.
 
 ## Local-only use
 

@@ -53,6 +53,7 @@ Don't edit the record by hand. Logicly honours it, but the edit is a diff anyone
 | `duplicate-tag`          | Duplicate declarations within a scope                                                                                    |
 | `consumed-producer`      | The producer module each consumed tag names is in the project                                                            |
 | `module-type`            | A module of the project defines each module-defined type in use                                                          |
+| `safety-tag-map`         | Each safety tag map entry names two controller tags of one data type                                                     |
 | `data-type-layout`       | Hidden BOOL storage layout in data types                                                                                 |
 | `stored-data`            | Stored data in the layout Studio imports: every member in order, a string as its text                                    |
 | `structured-text-syntax` | Structured-text statements Studio refuses, at their line and column, and an expression passed to JSR or an AOI           |
@@ -65,6 +66,16 @@ A finding there names the step, transition or action, and the line and column in
 A `module-type` finding names a tag, add-on instruction parameter or data type member of a module-defined type, such as a drive's `AB:PowerFlex525V_EENET_Drive:I:0`, when no module of the project defines it.
 Studio opens and exports such a project, an add-on instruction library among them, but does not verify it, and does not say why.
 Add a module that defines the type to the I/O configuration: one of that drive or card.
+
+A `safety-tag-map` finding names an entry of a safety controller's tag map, such as `ResetRequest=ResetRequestSafe`, and what is wrong with it:
+
+- The standard or the safety tag is not declared at controller scope. A program's tag of the same name does not count.
+- The standard or the safety tag is an alias.
+- The two tags differ in data type or dimensions.
+- The entry is not one standard tag and one safety tag joined by `=`, each named whole. A member such as `Timer.PRE` is not a whole tag.
+
+The controller copies each standard tag into its safety tag at the start of the safety task, so an entry naming a tag that is gone leaves the safety logic reading a value nothing feeds.
+A project with no map, or an empty one, has no finding.
 
 Errors block export, Studio verification, download and test execution.
 Duplicate-writer warnings remain visible but do not block those operations.
@@ -86,6 +97,9 @@ Not checked (their members are not described):
 
 Validation does not establish runtime behavior or timing. It does not check expression evaluation, module configuration, FBD routines, an SFC routine beyond its structured text, or the types of a structured-text FOR's counter and bounds.
 It also leaves other items listed by the installed version unchecked.
+
+Validation does not hold a tree to its safety signature: Logicly cannot compute one, so safety content edited by hand after signing validates clean, and Studio or the controller is what says the signature no longer matches.
+A Python transform refuses to make such a change: see [Safety content on a sealed controller](Python-project-reference#safety-content-on-a-sealed-controller).
 
 Keep the coverage statement (`--json`'s `coverage`) with an exported project.
 Use Studio verification and behavior tests for checks beyond static validation.

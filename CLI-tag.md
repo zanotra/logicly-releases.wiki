@@ -18,7 +18,15 @@ logicly tag watch LineRunning Motor.Start --snapshot --interval 200 --target ech
 
 The other commands use the live target. `list --program` lists that program's tag table. Read and write atomic values, structure members, constant array elements, integer bits and STRING values. Live program tags use `Program:MainProgram.StartPressed`, unlike the project-reference form `MainProgram:StartPressed`. `read` also takes a whole structure or array and prints each value it holds by its own path, up to 10,000 in one read; `write` and `watch` refuse one.
 
+Integer bits start at 0. A DINT has bits 0 to 31. Reading `Faults.32` on a DINT fails with `tag_unreadable`.
+
 Write arguments use `Tag=value`. Quote the whole argument when text contains spaces. BOOL accepts `0`, `1`, `true` or `false`. A batch can partially succeed. Failed members are reported and the command exits `2`. Hardware writes require an arm.
+
+If a value fails validation, the engine sends none of the batch. A timeout after sending
+is `outcome_unknown` (exit `2`). The CLI still prints confirmed changes. When the engine
+returns a report, `--json` includes each write in order, with `error.code` set to
+`outcome_unknown` for each unconfirmed write, plus the gate and hardware audit path.
+The controller may apply the write later. Read the affected tags before deciding whether to write again.
 
 Under a [session](CLI-session) in lockstep on the target, the session sends your write itself at its next tick, with the clock still, and records it as a `set` from outside; the write answers as ever. A session that is starting, resetting or stopping refuses it, naming the session, as does one whose Reset or stop came before the write was sent, which says the write was not sent. Each exits `2`.
 

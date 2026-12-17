@@ -1,6 +1,14 @@
 # Settings and shortcuts
 
-Open **Settings** from the header, or from the activity rail's foot on a project's pages. **Help** beside it links here, to the [keyboard shortcuts](#keyboard-shortcuts).
+Open **Settings** from the header, or from the activity rail's foot on a project's pages. Choose **Help** then **Keyboard shortcuts** for a quick reference in the viewer. **All shortcuts** opens the [full list](#keyboard-shortcuts).
+
+Workbench follows your device’s reduced motion setting. Tab and panel markers appear in place, switches and arrows change position immediately, and panels open without sliding. A brief fade can still show which view opened.
+
+The status bar reads **Global settings** while Settings is open. In **Engines**, unavailable or pending capabilities appear first. The SDK status names the affected operations. Open its details for the diagnostic.
+
+**Back** returns to the page you left, including the selected tag scope. On a narrow window, **Escape** leaves the current section first.
+
+In Search, choosing a page focuses its tab. A rung jump focuses the rung itself. **Escape** closes Search and returns focus to where you started.
 
 ![Appearance settings with a live ladder preview](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/settings.png)
 
@@ -14,12 +22,14 @@ Open **Settings** from the header, or from the activity rail's foot on a project
 | HTTPS      | Current certificate, daemon CA download and custom certificate                                                              |
 | Agents     | Whether Logicly's instructions are installed for your user's coding agents, and installing them                             |
 
-**General** also shows **Scripting** with **Repair** when scripting is not ready.
+In **General**, switches save changes immediately. Enable automatic update checks before turning on **Install automatically**.
+
+**General** shows **Scripting** with **Repair** when scripting is not ready. **Repair** uses the Python kit bundled with the installation and needs no download. To see the installation folder, expand **Location** in General or **Scripting** beside **Not prepared** in Tests.
 Completion alerts and the desktop app's settings apply to this browser or app; the rest apply to everyone using the server.
 
 ## Appearance
 
-Select a dark or light preset and inspect the preview before continuing.
+Select a dark or light preset and inspect the sample ladder in **Preview** before continuing.
 The presets include Logicly, High Contrast, Gruvbox, Nord, Catppuccin Mocha and Solarized variants.
 Expand **Colour overrides** to customize individual colors or reset overrides.
 
@@ -37,7 +47,7 @@ Ladder zoom belongs to this browser, not the shared server theme.
 
 ![The project tree in the Material icon set](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/images/tree-icons.png)
 
-**Projects > Show derived projects** (on by default, shared on the server) controls whether derived projects appear in the workspace list and project menu (also toggled via **Sources** / **All**; hidden projects still open by name and run in checks). See [List the projects](Workspaces-and-projects#list-the-projects).
+**Projects > Show derived projects** (on by default, shared on the server) controls whether derived projects appear in the workspace list and project menu (also toggled via **Sources only** / **All projects**; hidden projects still open by name and run in checks). See [List the projects](Workspaces-and-projects#list-the-projects).
 
 ## Keyboard shortcuts
 
@@ -62,15 +72,20 @@ Ladder zoom belongs to this browser, not the shared server theme.
 | `Ctrl` + mouse wheel          | Zoom the ladder                                   | Over the drawing                        |
 | `Ctrl` + click, `Cmd` + click | Add a rung to the selection, or take it out       | Over the drawing                        |
 | `Shift` + click               | Select every rung from the last one clicked       | Over the drawing                        |
-| `Space`                       | Play or pause the replay                          | Replay's scrubber focused               |
-| `Left`, `Right`               | Previous or next tick                             | Replay's scrubber focused               |
-| `Shift+Left`, `Shift+Right`   | Previous or next step, or where one failed        | Replay's scrubber focused               |
-| `Home`, `End`                 | First or last tick                                | Replay's scrubber focused               |
+| `Shift+M`                     | Open Watch or mark the confirmed list             | Plant and its tree while recording      |
+| `Shift+Space`                 | Pause or resume the session                       | Live Plant and its tree in Lockstep     |
+| `Shift+Space`                 | Play or pause the recording                       | Replay, including the recorded tree     |
+| `Space`                       | Play or pause the replay                          | Replay, including the inspector         |
+| `Left`, `Right`               | Previous or next tick                             | Replay, including the inspector         |
+| `Shift+Left`, `Shift+Right`   | Previous or next step, or where one failed        | Replay, including the inspector         |
+| `Home`, `End`                 | First or last tick                                | Replay, including the inspector         |
 | `Escape`                      | Close an open menu or dialog                      | Menu/dialog                             |
 | `Escape`                      | Leave Settings, or a section on a narrow window   | Settings                                |
 | `Left`, `Right`               | Previous or next tab                              | Tab focused                             |
 | `Home`, `End`                 | First or last tab                                 | Tab focused                             |
 | `Delete`                      | Close the tab                                     | Tab focused                             |
+
+In replay, fields and menus keep their keys, the equipment tree keeps its navigation keys and Space activates a focused button.
 
 On macOS, Alt is Option. Panel shortcuts use the physical bracket keys.
 Ctrl+` is Ctrl on macOS too, and works from inside a terminal. A terminal's own copy and paste keys are in [Desktop app](Desktop-app#terminal).
@@ -79,7 +94,7 @@ Middle-click a view tab to close it. Its context menu offers splitting, moving a
 
 ## Notifications
 
-In **General**, enable **Tell me when a long job finishes**, then grant browser permission if requested.
+In **General**, select **Enable notifications**, then grant browser permission if requested.
 Alerts cover verifications, runs, imports and downloads started in that window.
 Click an alert to open its result.
 Desktop alerts use the operating system's notification settings; browser alerts need a secure origin.

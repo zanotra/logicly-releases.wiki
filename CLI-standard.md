@@ -50,7 +50,7 @@ The standards in your library, and the ones this workspace carries with the proj
 logicly standard show [OPTIONS] [NAME]
 ```
 
-The standard a project is written to: every rule a check holds it to and where each one's severity comes from, the documents its conventions cite, then the conventions. With a name, that standard: the workspace's where it carries it, else your library's
+The standard a project is written to: the rules it names, logicly's default rules it leaves as they are, the rules that run only where a standard names them, the documents its conventions cite, then the conventions. With a name, that standard: the workspace's where it carries it, else your library's
 
 ### Arguments
 

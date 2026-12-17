@@ -27,6 +27,16 @@ Run `target probe` inside the intended workspace. `engine` checks the local engi
 | Studio cannot sign in to FactoryTalk | If running as LocalSystem, switch to [user-session mode](Windows-engine#run-the-engine-in-your-session); if `RxSEC_E_CANT_LOGIN`, check FactoryTalk Security on the Studio host                                                      |
 | Scripting not prepared               | Check `logicly scripting status` or **Settings > General**, then click **Repair** or run `logicly scripting prepare`                                                                                                                 |
 
+### Viewer updates stopped
+
+The viewer retries a lost connection after one second. If a run stops updating before its
+result arrives, the viewer reconnects to that run automatically. You can leave the tab open.
+Live watches resume when the engine reconnects, even if you stay on the same target.
+In **Review**, you can still read the current report if updates from outside checks stop.
+
+If the daemon refuses the request permanently or the viewer cannot read an answer, follow the displayed
+reason and reload the page after fixing the problem. If prompted, sign in again.
+
 ## Workspace and project
 
 | Symptom                           | Check or action                                                                                             |
@@ -56,15 +66,17 @@ Run `target probe` inside the intended workspace. `engine` checks the local engi
 | Symptom                               | Check or action                                                                                                                                                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `target_unreachable`                  | Check IP, slot, and network path from the target's engine (on Echo, verify the controller exists with `logicly echo list` or create it)                                                                                 |
+| `emulator_exited`                     | An Echo controller's emulator has exited. Run `logicly echo start <target>`, then reload or reset what the run needs ([Echo controllers](Echo-controllers))                                                             |
 | `identity_mismatch`                   | Confirm the controller is the intended replacement, then run `logicly target repair <name>`                                                                                                                             |
 | `write_refused` on hardware           | Arm the target interactively or configure a dedicated bench entry ([Hardware writes](Hardware-writes))                                                                                                                  |
 | Echo classified as hardware           | Unknown emulator identities default to hardware for safety; report the `target probe` output                                                                                                                            |
 | `write_hold` or `controller_busy`     | Check `logicly status` for active work or an Echo restore finishing after a stopped run/session, and wait for cleanup                                                                                                   |
-| Wall-clock session models stand still | Check `logicly session list` (`not answering` or `not running its logic`); models resume automatically once the controller responds in Run mode (within 5 s to 30 s; see [CLI session](CLI-session#clocks-and-startup)) |
+| `Stopping: waits for ...`             | The `stopping` JSON event names the same wait in `waiting`. See [Holds and stopping](CLI-session#holds-and-stopping).                                                                                                   |
+| Wall-clock session models stand still | Prompt says `stopped answering` or `stopped running its logic` (`still` in JSON). See `logicly session list`. Models resume when the controller answers in Run mode within [5 to 30 s](CLI-session#clocks-and-startup). |
 | Write reverted after a session gap    | A restart turn rewrites model-owned tags after key turns, power cycles, or network gaps ([Restarts](Python-model-reference#restarts)); write again afterwards or let the model own the tag                              |
 | Tag value changes back immediately    | Running ladder is overwriting it; a write is not a force, so drive the buffered input tag                                                                                                                               |
 | Live values are stale or unknown      | Check connection and per-tag quality (`unknown` does not mean `false`)                                                                                                                                                  |
-| Test is `setup-failed`                | Inspect `require` or the first failed precondition; starting state was not reached                                                                                                                                      |
+| Test is `setup-failed`                | Inspect `require`, the first failed precondition or the link the report names; starting state was not reached                                                                                                           |
 | Test is `error`                       | Check the operational cause, tag address, or model traceback before editing assertions                                                                                                                                  |
 | Test fails intermittently             | Check start state, loaded tree, poll interval, model overruns, and timing windows ([When Echo runs part](Results-and-history#when-two-runs-on-an-echo-controller-part))                                                 |
 | Model refused on hardware             | Plant models require an emulator target                                                                                                                                                                                 |

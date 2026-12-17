@@ -40,13 +40,13 @@ The desktop app includes a built-in terminal running your local shell (PowerShel
 
 **Settings > General** in the desktop app (Windows and Linux show "tray" instead of "menu bar"):
 
-| Setting                            | When off                                                            |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| Open at login                      | Logicly starts only when you open it (default)                      |
-| Show the window (at login)         | Login launches Logicly in the menu bar/tray only                    |
-| Close to the menu bar              | Closing the window quits Logicly and stops the daemon               |
-| Reachable from other computers     | Daemon listens on loopback only (off blocks remote Windows engines) |
-| Tell me when a long job finishes … | Notifications disabled (default)                                    |
+| Setting                        | When off                                                            |
+| ------------------------------ | ------------------------------------------------------------------- |
+| Open at login                  | Logicly starts only when you open it (default)                      |
+| Show the window (at login)     | Login launches Logicly in the menu bar/tray only                    |
+| Close to the menu bar          | Closing the window quits Logicly and stops the daemon               |
+| Reachable from other computers | Daemon listens on loopback only (off blocks remote Windows engines) |
+| Enable notifications           | Notifications disabled (default)                                    |
 
 **Open at login** and notifications start off; the rest start on. **Reachable from other computers** takes effect on the next daemon start. A browser's **Settings > General** shows only notifications and updates.
 
@@ -58,7 +58,7 @@ Run `logicly start` and open the printed URL. Browser and desktop viewers share 
 
 ## Notifications
 
-Enable **Tell me when a long job finishes** in **Settings > General** to get OS notifications when verifications, test runs, imports, or downloads finish. See [Settings and shortcuts](Settings-and-shortcuts#notifications).
+Select **Enable notifications** in **Settings > General** to get OS notifications when verifications, test runs, imports, or downloads finish. See [Settings and shortcuts](Settings-and-shortcuts#notifications).
 
 ## Updates
 

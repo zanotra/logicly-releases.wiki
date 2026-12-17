@@ -45,7 +45,7 @@ See [Build a plant from a layout](Build-a-plant-from-a-layout) for a full walkth
 An action is an intentional fault or intervention declared with `@logicly.model.action` (such as a jam, tripped overload, air loss, or hand-removed item):
 
 - In a test spec: [`do` step](Test-spec-reference#run-an-action).
-- In a [session](#play-the-plant-in-a-session): prompt (`do <action> [k=v ...]`), `logicly session send`, or buttons in the [Plant view](Plant-view#actions).
+- In a [session](#play-the-plant-in-a-session): prompt (`do <action> [k=v ...]`), `logicly session send`, or the **Actions** menu in the [Plant view](Plant-view#actions).
 - Offline: [`logicly.bench.act`](Python-model-reference#create-and-bench).
 
 See [Break a plant with an action](Break-a-plant-with-an-action) for a worked example and [Python model reference](Python-model-reference#actions) for parameter rules.
@@ -135,7 +135,7 @@ Key recording rules:
 
 - **Starts from segment start:** The draft captures the full segment from its start (not from `record`), with a comment marking where `record` ran and `wait` steps for elapsed case time.
 - **Assertions come from `mark`:** Each `mark` writes `expect` steps (`within: 0ms`) for currently watched tags. Watch tags first, or the draft will assert nothing.
-- **Edge cases flagged as comments:** Failed, errored, cut, or still-running steps, marks or outside writes occurring inside a running `use`/action/`expect`, and `LINT`/`ULINT` values beyond 2^53 are emitted as comments (the header warns if the draft will not reproduce the session verbatim). Outside writes to model-owned words are omitted because specs cannot write them.
+- **Edge cases flagged as comments:** Failed, errored, cut, or still-running steps, marks or outside writes occurring inside a running `use`/action/`expect`, and values flagged as `rounded` in older records are emitted as comments (the header warns if the draft will not reproduce the session verbatim). Outside writes to model-owned words are omitted because specs cannot write them.
 - **File paths & recovery:** Pass `record <path>` (under a spec root, outside `fragments/`) or accept the default `recorded/<session>-<segment>.yaml`. Drafts never overwrite existing files. `reset`, `stop`, or a fault ends recording and writes the draft; if writing fails, re-export after the segment ends with `logicly session draft <session> <segment> --to <path>`.
 - **Timing precision:** Piped scripts pause the lockstep clock between lines (up to 5 s) so waits are reproducible at any speed; interactive typing and `session send` land at current case time.
 
@@ -149,7 +149,7 @@ Bind each controller in a [system of controllers](Files-and-configuration#a-syst
 logicly session --target line=echo-line --target skid=echo-skid
 ```
 
-One session holds all targets through one engine on a shared clock (lockstep with link steps when Echo steps all of them; wall-clock otherwise). Models read across all controllers and route each write to the named controller; `reset` resets each controller in harness order.
+One session holds all targets through one engine on a shared clock (lockstep with link steps when Echo steps all of them; wall-clock otherwise). Models read across all controllers and route each write to the named controller; `reset` resets each controller in harness order. In lockstep, a system with links is restored together and each segment waits for its links before it is ready, as [a run's case does](Run-tests#test-a-system-of-controllers).
 
 ## Use models in tests
 
@@ -157,6 +157,7 @@ Declare models in `logicly.yaml`, not inside specs. Each case gets fresh model i
 
 - **Lockstep required:** Test runs with models step Echo's clock and wait for model writes before advancing; targets without lockstep are refused before holding anything. Restarts (`power: cycle`, `download`) add no case time (see [A plant across a restart](Test-spec-reference#a-plant-across-a-restart)). If an Echo clock jumps backwards, the case ends as `error`.
 - **Poll cadence and 1000 ms turn cap:** Modelled test runs have a 100 ms minimum poll interval; wall-clock sessions floor at 20 ms (using the fastest declared model interval before falling back to 50 ms, or `--tick-ms`). Models in a harness share the fastest requested interval. On the wall clock, skipped polls accumulate into `deltaSeconds` (reported in `skippedPolls`), and each turn advances a model's clock by at most 1000 ms (logging any lag beyond 1000 ms).
+- A model can decline an action with [`logicly.model.ActionRefused`](Python-model-reference#actions). Only that case ends with `error` unless `--fail-fast` is set.
 - **Faults stop the run:** Unhandled exceptions, refused model writes, or turns exceeding `tickDeadlineSeconds` end the case as `error` and mark all remaining cases `not-run` even without `--fail-fast`.
 
 ## Check a model offline

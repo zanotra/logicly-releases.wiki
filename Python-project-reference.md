@@ -9,7 +9,7 @@ Paths name exploded project trees, not L5X files or workspace roots.
 ```python
 import logicly
 
-with logicly.project.transform("Conveyor", dryRun=False) as tree:
+with logicly.project.transform("plc/Conveyor", dryRun=False) as tree:
     logicly.project.declareTag(tree, "RunPermissive", "BOOL", value=True)
 print(tree.report)
 ```
@@ -36,6 +36,29 @@ Use the handles inside the block; the transform is finished afterward.
 A rung that cannot parse contributes no match to `getRungsNaming`.
 Inspect validation and the transform report rather than treating an empty search as proof of absence.
 AOI routines can be addressed for inspection, but AOI rung edits are refused.
+
+## Safety content on a sealed controller
+
+A controller is sealed while it is safety-locked or carries a safety signature.
+Studio then lets none of its safety content change, and a signature covers that content as it was signed.
+An operation that would change safety content of a sealed controller refuses `sealed`, changes nothing and names what it would have changed.
+Standard logic stays editable.
+
+Safety content is:
+
+- A safety program's routines and tags
+- A controller tag of safety class
+- The safety tag map
+- A data type that a safety tag holds
+- A safety add-on instruction, the safety task and a CIP Safety module, none of which these operations edit
+
+An operation that reaches both kinds is refused whole. Renaming a standard tag that a safety rung names would rewrite that rung, so nothing is renamed.
+Make the change in Studio, with the controller unlocked and its signature deleted.
+A [simulation copy](Simulation-projects) clears the lock and the signature of the copy, never of its parent.
+
+```text
+sealed: this would change safety content (the safety routine SafetyProgram/SafetyMain), and SkidCtl is safety-locked and carries a safety signature, under which none of it changes. Make the change in Studio, with the controller unlocked and its signature deleted
+```
 
 ## Routine and Rung
 
@@ -67,7 +90,7 @@ References written as strings remain positional.
 ```python
 import logicly
 
-with logicly.project.transform("Conveyor", dryRun=True) as tree:
+with logicly.project.transform("plc/Conveyor", dryRun=True) as tree:
     routine = logicly.project.getRoutine(tree, "MainProgram/Main")
     rung = logicly.project.getRoutineRungs(routine)[0]
     logicly.project.setRungComment(rung, "Run until the stop command is active.")
@@ -121,8 +144,14 @@ They do not edit AOI parameter or local-tag declarations.
 
 Renaming a controller tag respects program-local names that shadow it.
 Supported structured-text references are updated too.
-The report's `unreachedReferences` lists references the operation did not update, such as unsupported content.
+A controller tag that the safety tag map names, as the standard or the safety tag of an entry, is renamed in the map in the same save.
+On a [sealed controller](#safety-content-on-a-sealed-controller), a rename of a tag the map names, or one that would rewrite a safety routine or a safety tag, refuses `sealed`: rename the tag in Studio.
+The report's `unreachedReferences` lists references the operation did not update, such as unsupported content or a map entry it could not read.
 Do not assume a rename reached every routine language.
+
+Deleting a mapped tag, making it an alias, or changing the data type or dimensions of one tag of a mapped pair, is not refused.
+Final validation reports the entry as `safety-tag-map`, and the finding stops the save.
+On a sealed controller the safety tag of the pair is safety content, so these changes to it refuse `sealed` instead; the standard tag of the pair still ends in the finding.
 
 `logicly.project.TagValue` describes stored values: BOOL or number, a `str` for a string, nested lists/tuples for arrays, or a map of member paths.
 A STRING or string-type tag, member or element takes a `str` of ASCII characters; its `LEN` follows the text, and a path into its `LEN` or `DATA` is refused.
@@ -135,7 +164,7 @@ An incompatible value is refused. Partial member updates need readable stored da
 ```python
 import logicly
 
-with logicly.project.transform("Conveyor", dryRun=True) as tree:
+with logicly.project.transform("plc/Conveyor", dryRun=True) as tree:
     logicly.project.declareTag(tree, "Samples", "DINT", dimensions=(3,), value=[0, 0, 0])
     logicly.project.setTagValue(tree, "Motor", {"Start": False, "Stop": True})
     logicly.project.declareTag(tree, "Loop", "PID", value={"SWM": True, "KP": 2.5})
@@ -165,7 +194,7 @@ Read the returned list and `tree.report.discardedValues`.
 ```python
 import logicly
 
-with logicly.project.transform("Conveyor", dryRun=True) as tree:
+with logicly.project.transform("plc/Conveyor", dryRun=True) as tree:
     logicly.project.upsertDataType(tree, "Demand", members=[
         logicly.project.DataTypeMember("Enabled", "BOOL"),
         logicly.project.DataTypeMember("Speed", "REAL", description="Requested speed"),
@@ -184,7 +213,7 @@ with logicly.project.transform("Conveyor", dryRun=True) as tree:
 ```python
 import logicly
 
-exported = logicly.project.exportInstruction("Conveyor", "Debounce", "Debounce.L5X")
+exported = logicly.project.exportInstruction("plc/Conveyor", "Debounce", "Debounce.L5X")
 print(exported.byteCount, exported.notChecked)
 ```
 

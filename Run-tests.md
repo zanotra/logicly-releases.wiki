@@ -3,6 +3,12 @@
 A test spec writes controller tags and checks sampled values over time.
 Use it to show that the program starts, stops and holds state as intended.
 
+If **Tests** shows **No spec folder**, save your first YAML spec under `tests/specs`. If it shows **No specs yet**, use one of the folders listed below the heading. Create the folder if needed. **Spec guide** opens this page.
+
+**Run options** appears once there are specs to run. Its summary shows attendance and whether the run stops at the first failure. Expand it to change either setting. You can still record a configured start state and repair scripting before adding specs. **History** appears when there are records or a problem reading them. It uses the space below the specs. Long lists scroll independently. A check mark indicates a complete pass in Tests and History. In Tests, **Partial** means the cases with results passed and others have never run. **Unreadable** means a case result could not be read. **Incomplete** also covers a finished run that lists a case but has no record for it.
+
+By default, Tests looks in `tests/specs` and `specs` if they exist. Set `harness.specs` in [logicly.yaml](Files-and-configuration#harness) to use just the folder you name.
+
 ## 1. Prepare the example
 
 Download [MotorBench.L5X](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/MotorBench.L5X) and [motor-seal-in.yaml](https://raw.githubusercontent.com/wiki/zanotra/logicly-releases/examples/tests/specs/motor-seal-in.yaml).
@@ -65,7 +71,9 @@ This checks YAML, supported fields, names, fragment references and controller ta
 It needs no target. A clean report does not mean the spec passes: a member typo or an invalid runtime value can still fail during execution. `logicly test validate --help` lists what it checks.
 
 The viewer checks a spec the same way whenever you open it from the **Files** panel or the **Tests** view, and again each time it changes on disk.
-Beside its path it says **No findings**, or how many it has; a fragment says **Fragment**, since it is checked through the specs that use it.
+**Valid** means the spec passed validation. Only a run tests the controller. **No expect steps** means none of the compiled cases has an `expect` step after setup. The count includes steps from fragments. When every expect comes from a fragment, a warning such as **1 expect, only from fragments** replaces **Valid**. Read the included steps to see what they check. A reset fragment may check only the setup. Older daemons may omit one or both counts. An attended `ask` can still check a response. Add an `expect` for a value the controller should produce.
+
+A file with findings shows the count beside its path. A fragment says **Fragment** because it is checked through the specs that use it.
 Each finding is listed above the text with its line, which is marked in the text; click the line to scroll to it.
 
 ## 4. Run
@@ -189,20 +197,30 @@ logicly test run tests/specs --target line=LineEcho --target skid=SkidEcho
 - Before holding anything, the run checks that each link module in the project each target last loaded reaches the target its partner runs on. Load the project derived with [`--link`](Simulation-projects#link-two-controllers) when it does not.
 - Each pause steps every controller together, one link step at a time: the shortest RPI of the system's links, or the harness's [`link: { step }`](Files-and-configuration#a-system-of-controllers). After each step the run waits the longest RPI plus 5 ms of wall time, so data one controller produces reaches the other before either steps again. A system without links steps each pause whole.
 - If a controller's clock ends a step more than 1 ms behind the others, the case is an error naming it.
-- Each case restores every controller from its own starting snapshot.
+- Each case restores every controller from its own starting snapshot. A system with links takes every controller out of co-simulation and turns it off before restoring any, so no link reconnects to a controller that is about to be replaced.
+- Before a case's first step, the run waits until every link reads running on the controller that consumes it, for up to 30 s. The case's `took` line and the run's page say how long that took (`linksWaitedMs` in `--json`). The project needs no logic for it.
+- A link that is inhibited, missing from the controller or still down after 30 s makes the case `setup-failed`, naming the link. Nothing of the case runs.
 - A [start state](#start-every-run-from-a-start-state) names a snapshot for each controller, and `logicly harness start record` saves each one. A refusal names the controller it is about.
 - Echo will not save a paused controller, so the controllers are saved in the harness's order, as a run saves its own snapshots: the first as the reset left it, and each later one while those before it are paused. A later controller's start state therefore holds its links to the earlier ones as lost, until its logic sees them back.
-- After a restore, whether from the start state or a run's own snapshot, a link usually runs again in under 1 s of controller time, and sometimes takes 4 to 15 s. A spec that needs a link waits for it in its steps, with a window longer than that, for example until a heartbeat has crossed each way:
+- A lockstep [session](CLI-session) restores a system with links the same way and waits for its links before each segment is ready, at its start and after each `reset`. A link that is inhibited, missing or still down after 30 s ends the session faulted, naming the link.
+- A wall-clock session does not wait for links. Where it plays no harness reset first, its `ready` line says so. In a fragment it plays, such as the harness's reset, a consumed tag can still hold the last value from before a restore, even when the link alarm is clear. If both controllers send a periodic heartbeat counter, wait for two changes in each direction before relying on the link.
 
   ```yaml
+  version: 2
   steps:
-    - capture: { lineBeat: skid/FromLine.Heartbeat, skidBeat: line/FromSkid.Heartbeat }
+    - capture: { lineFirst: skid/FromLine.Heartbeat, skidFirst: line/FromSkid.Heartbeat }
     - expect:
-        { skid/FromLine.Heartbeat: { gt: $lineBeat }, line/FromSkid.Heartbeat: { gt: $skidBeat } }
+        skid/FromLine.Heartbeat: { ne: $lineFirst }
+        line/FromSkid.Heartbeat: { ne: $skidFirst }
+      within: 20s
+    - capture: { lineNext: skid/FromLine.Heartbeat, skidNext: line/FromSkid.Heartbeat }
+    - expect:
+        skid/FromLine.Heartbeat: { ne: $lineNext }
+        line/FromSkid.Heartbeat: { ne: $skidNext }
       within: 20s
   ```
 
-  A link-healthy bit is no wait: it can read healthy for as long as its own timeout while the link is still down.
+  The first change can be a stale value arriving once. The second checks that the heartbeat keeps moving. Use `ne` because restoring a snapshot can move the counter backwards. A `gt` check can wait for the counter to catch up long after the link is running. The two waits each have their own timeout.
 
 - Where a controller latches an alarm when a link is lost, its start state holds it latched. Use the harness's reset as a precondition to clear it; from the start state it changes little else. A model that `assumes` such a tag names it as the run's cause, and no case runs.
 - The report names each controller's project and target under **System**.
@@ -215,12 +233,25 @@ A 100 ms poll can miss a shorter pulse or violation. A pass describes the sample
 On an Echo controller the run steps, an expect with [`every: millisecond`](Test-spec-reference#sample-every-millisecond) is sampled after every millisecond instead, and the report says so.
 
 By default, each case restores what it set when it ends, including after a failure.
-On supported Echo runs, this is a full starting-snapshot restore.
+On supported Echo runs, this is a full starting-snapshot restore. If it fails, the case keeps its verdict and the remaining cases are marked `not-run`.
 Elsewhere it restores only tags written by the spec, not changes made by logic, a model or the physical plant.
 `restore: false` leaves the case's changes in place.
 Read any restore or clock-cleanup failure before relying on the final state.
 
+If an Echo controller's emulator exits during a run, the case that met it is an `error` saying `the emulator of <target> has exited` and the run stops: the remaining cases are marked `not-run`, and the closing line says it once.
+The run does not start the emulator again, and that case's snapshot is not restored.
+A case whose steps all passed is still an `error` if its restore is what finds the emulator gone.
+Run `logicly echo start <target>` to turn the controller on again. It comes back as after any restart, so load or reset what the run needs before running again.
+
 Ctrl+C on `test run` requests cancellation and waits for cleanup.
 Closing the viewer does not cancel a run. Use its **Cancel** action or `logicly test cancel <id>`.
+If you cancel while Echo takes the starting snapshots, the daemon waits for the engine to confirm cancellation before it asks for cleanup. The first case's error names the request and controller address if cancellation fails.
+
+The viewer shows **Controller cleanup is pending** when the last case records `runEndLeft`.
+If cleanup misses its deadline, the engine continues while its link stays open.
+If the link drops, including when the engine fails to stop the request, the agent or the next local engine takes over.
+A system reports a lost link once, naming the targets with confirmed and unconfirmed ends. `runEndFailure` reports a cleanup failure such as a refusal from Echo.
+
+If every case passes but the engine still owes cleanup, the CLI says `controller cleanup is pending` and exits 2. Check the controller before relying on its state.
 
 **Next:** [Read results](Results-and-history) · [Every spec field](Test-spec-reference) · [Test command options](CLI-test)

@@ -1011,6 +1011,12 @@
                 "type": "number",
                 "minimum": 2.2250738585072014e-308,
                 "description": "Where it feeds an exit: how far below its end an item falling from it has left by the exit, in mm. Without it, an item leaves once it falls 500 mm below the layout's lowest part."
+              },
+              "angle_deg": {
+                "type": "number",
+                "description": "Where it feeds into a side: the angle its end makes with its path, in degrees, cut so the end lies along that side, its longer edge on the side the feed names. A straight, level part's only. Square, 90, without it.",
+                "maximum": 90,
+                "exclusiveMinimum": 0
               }
             },
             "additionalProperties": false,
@@ -2470,6 +2476,12 @@
                           "type": "number",
                           "minimum": 2.2250738585072014e-308,
                           "description": "Where it feeds an exit: how far below its end an item falling from it has left by the exit, in mm. Without it, an item leaves once it falls 500 mm below the layout's lowest part."
+                        },
+                        "angle_deg": {
+                          "type": "number",
+                          "description": "Where it feeds into a side: the angle its end makes with its path, in degrees, cut so the end lies along that side, its longer edge on the side the feed names. A straight, level part's only. Square, 90, without it.",
+                          "maximum": 90,
+                          "exclusiveMinimum": 0
                         }
                       },
                       "additionalProperties": false,

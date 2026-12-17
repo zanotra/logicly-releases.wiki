@@ -13,9 +13,11 @@ logicly workspace remove --gone
 
 ## What to know
 
-`add` creates missing directories and the workspace register. It preserves existing files. The default name is the directory name. Nested workspaces, the home directory, a name already used for another folder and a name containing `@` are refused.
+`add` creates missing directories and the workspace register. It preserves existing files. The default name is the directory name. The daemon refuses a folder inside a held workspace or containing one. The refusal names the other workspace and its register. The home directory, a name already used for another folder and a name containing `@` are also refused.
 
-A git worktree of a held workspace's repository is its checkout and needs no `add`: any command run in it works there. `add` in one answers `holding plant@fix-valve at <root>, a checkout of plant`; `--name` names a workspace, and a checkout is named by its branch. See [Work in a git worktree](Workspaces-and-projects#work-in-a-git-worktree).
+A Git worktree of a held workspace's repository is its checkout, even inside the workspace. Run commands there without an `add`. Adding one answers `holding plant@fix-valve at <root>, a checkout of plant`. The branch names the checkout. `--name` names a workspace.
+
+If the inner worktree was held first because the outer folder had no register, adding the outer workspace makes the inner one its checkout. Its files and history stay in place. If changing the names would interrupt work in the inner workspace or its checkouts, the daemon keeps the existing registration. Finish the work or release the hold or arm, then try again. See [Work in a git worktree](Workspaces-and-projects#work-in-a-git-worktree).
 
 `list` answers at once, even just after the daemon starts. A workspace the daemon is still reading is marked `(loading)`, with `"loading": true` in `--json`; a command about that workspace waits for it.
 

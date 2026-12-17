@@ -16,13 +16,13 @@ If scripting is not ready, **Settings > General** shows its state (**Not prepare
 ## Run a script
 
 ```sh
-logicly scripting run rename_tag.py Conveyor
+logicly scripting run rename_tag.py plc/Conveyor
 logicly scripting run -c "import logicly; print(logicly.__all__)"
 logicly scripting run -m your_module
 ```
 
 Arguments after `run` pass through to Python; `-` reads from standard input. The command returns the script's exit code and refuses `--json`.
-The first example uses `rename_tag.py` from [Examples](Examples) inside a workspace containing the imported `Conveyor` tree.
+The first example uses `rename_tag.py` from [Examples](Examples) from the root of a workspace with Conveyor imported to `plc/Conveyor/`.
 
 A matching SDK wheel is also published for compatible CPython 3.15+ environments. Keep the SDK, CLI and daemon on the same release. Logicly-hosted plant models always run with built-in scripting.
 
@@ -31,7 +31,7 @@ A matching SDK wheel is also published for compatible CPython 3.15+ environments
 ```python
 import logicly
 
-with logicly.project.transform("Conveyor", dryRun=True) as tree:
+with logicly.project.transform("plc/Conveyor", dryRun=True) as tree:
     logicly.project.renameTag(tree, "LineRunning", "ConveyorRunning", scope="controller")
 
 print(tree.report)
