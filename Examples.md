@@ -2,7 +2,7 @@
 
 These are generic projects for learning Logicly.
 Download each file using **Save link as**, preserving the folder layout shown below.
-The examples target Logicly 0.25.0, including its Python SDK.
+The examples target Logicly 0.25.1, including its Python SDK.
 
 ## Conveyor: browse and edit
 
@@ -90,9 +90,9 @@ The specs include public schema URLs for compatible YAML editors.
 
 ## What was checked
 
-The L5X files were imported, validated and exported with Logicly 0.25.0.
+The L5X files were imported, validated and exported with Logicly 0.25.1.
 The specs were validated against MotorBench, including fragment expansion.
-The rename and offline bench scripts were run with 0.25.0's scripting.
+The rename and offline bench scripts were run with 0.25.1's scripting.
 The Line standard was put in a library, Conveyor written to it with `logicly standard use` and checked with `logicly check`.
 These checks do not claim an Echo or physical-controller execution of the downloadable tests.
 
